@@ -39,13 +39,14 @@ export async function bloodPath() {
     rmSync(home, { recursive: true, force: true });
     renameSync(from, home);
   } finally { rmSync(tmp, { recursive: true, force: true }); }
+  // Blood only builds with packages it has fetched and checked against package.lock.
+  run(exe, ['pkg', 'fetch']);
   return exe;
 }
 
-export async function blood(args, opts = {}) {
-  const exe = await bloodPath();
-  return execFileSync(exe, args, { cwd: join(root, 'core'), stdio: 'inherit', ...opts, env: { ...process.env, BLOOD_HOME: join(root, '.cache', 'blood', 'home'), BLOOD_TOOLCHAIN: 'local' } });
-}
+const run = (exe, args) => execFileSync(exe, args, { cwd: join(root, 'core'), stdio: 'inherit', env: { ...process.env, BLOOD_HOME: join(root, '.cache', 'blood', 'home'), BLOOD_TOOLCHAIN: 'local' } });
+
+export const blood = async (args) => run(await bloodPath(), args);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try { await blood(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exit(e.status || 1); }
