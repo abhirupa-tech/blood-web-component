@@ -45,7 +45,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npx playwright test --trace off --project=${{ matrix.browser }}
-        env: { PLAYWRIGHT_JSON_OUTPUT_FILE: results/report-${{ matrix.browser }}.json }
+        env: { PLAYWRIGHT_JSON_OUTPUT_FILE: "results/report-${{ matrix.browser }}.json" }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "report-${{ matrix.browser }}", path: "results/report-${{ matrix.browser }}.json" }
