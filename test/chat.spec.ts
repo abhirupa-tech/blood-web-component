@@ -4,7 +4,8 @@ import { expect, mount, test } from './helpers.ts';
 test.describe('message', () => {
   test('the person sits right in a bubble, the agent left at full width, and sides can change', async ({ strict: page }) => {
     await mount(page, 'message', 'agentry-message', { textContent: 'Hi there', from: 'user' });
-    const box = () => page.locator('.body').evaluate((el) => { const b = el.getBoundingClientRect(), h = (el.getRootNode() as ShadowRoot).host.getBoundingClientRect(); return { start: Math.round(b.left - h.left), end: Math.round(h.right - b.right), filled: getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)' }; });
+    // `+ 0` turns a rounded -0 into 0.
+    const box = () => page.locator('.body').evaluate((el) => { const b = el.getBoundingClientRect(), h = (el.getRootNode() as ShadowRoot).host.getBoundingClientRect(); return { start: Math.round(b.left - h.left) + 0, end: Math.round(h.right - b.right) + 0, filled: getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)' }; });
     const set = (props: object) => page.evaluate((p) => { Object.assign(document.querySelector('agentry-message')!, p); }, props);
     const user = await box();
     expect(user).toMatchObject({ end: 0, filled: true });
