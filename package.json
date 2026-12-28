@@ -1,0 +1,95 @@
+{
+  "name": "blood-wc",
+  "version": "0.1.0-alpha.0",
+  "description": "Web components that display AI agent output safely and fast. Parsing runs in Blood, compiled to WebAssembly.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abhirupa-tech/blood-web-component.git"
+  },
+  "keywords": [
+    "web-components",
+    "ai-agents",
+    "markdown",
+    "streaming",
+    "webassembly",
+    "ag-ui",
+    "a2ui"
+  ],
+  "sideEffects": true,
+  "files": [
+    "dist",
+    "custom-elements.json",
+    "llms.txt",
+    "skills"
+  ],
+  "customElements": "custom-elements.json",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./markdown": {
+      "types": "./dist/types/markdown.d.ts",
+      "default": "./dist/markdown.js"
+    },
+    "./sources": {
+      "types": "./dist/types/sources.d.ts",
+      "default": "./dist/sources.js"
+    },
+    "./diff": {
+      "types": "./dist/types/diff.d.ts",
+      "default": "./dist/diff.js"
+    },
+    "./reasoning": {
+      "types": "./dist/types/reasoning.d.ts",
+      "default": "./dist/reasoning.js"
+    },
+    "./json": {
+      "types": "./dist/types/json.d.ts",
+      "default": "./dist/json.js"
+    },
+    "./tool-call": {
+      "types": "./dist/types/tool-call.d.ts",
+      "default": "./dist/tool-call.js"
+    },
+    "./request": {
+      "types": "./dist/types/request.d.ts",
+      "default": "./dist/request.js"
+    },
+    "./table": {
+      "types": "./dist/types/table.d.ts",
+      "default": "./dist/table.js"
+    },
+    "./ag-ui": {
+      "types": "./dist/types/ag-ui.d.ts",
+      "default": "./dist/ag-ui.js"
+    },
+    "./a2ui": {
+      "types": "./dist/types/a2ui/index.d.ts",
+      "default": "./dist/a2ui.js"
+    },
+    "./a2ui/catalog.json": "./dist/a2ui/catalog.json",
+    "./custom-elements.json": "./custom-elements.json"
+  },
+  "scripts": {
+    "blood": "node scripts/blood.mjs",
+    "build": "node scripts/build.mjs",
+    "build:wasm": "node scripts/build.mjs wasm",
+    "build:js": "node scripts/build.mjs js",
+    "size": "node scripts/size.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:blood": "node scripts/blood.mjs test",
+    "test": "playwright test --trace off",
+    "bench": "node bench/run.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "axe-core": "^4.14.1",
+    "binaryen": "^134.0.0",
+    "commonmark-spec": "^0.31.2",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

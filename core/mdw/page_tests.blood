@@ -1,0 +1,68 @@
+namespace mdw
+
+priv fn show(src: str) -> str {
+    let page = wire.Page.new(1_000_000)
+    build(src, mut page)
+    page.outline()
+}
+
+test "block elements" {
+    assert show("# Hi\n\ntext") == "<2>Hi</><1>text</>"
+    assert show("> a\n>\n> b") == "<8><1>a</><1>b</></>"
+    assert show("- a\n- b") == "<9><11>a</><11>b</></>"
+    assert show("3. a\n\n4. b") == "<10|3><11><1>a</></><11><1>b</></></>"
+    assert show("- a\n  - b") == "<9><11>a<9><11>b</></></></>"
+    assert show("- [x] a\n- [ ] b") == "<9><11><29:1/>a</><11><29/>b</></>"
+    assert show("---") == "<28/>"
+}
+
+test "code keeps its language and text" {
+    assert show("```ts x\nlet a = 1 < 2\n```") == "<12><13|ts>let a = 1 < 2\n</></>"
+    assert show("``` c\\+\\+\nx\n```") == "<12><13|c++>x\n</></>"
+}
+
+test "inline marks" {
+    assert show("*a* **b** ~~c~~ `d`") == "<1><21>a</> <22>b</> <23>c</> <24>d</></>"
+    assert show("a  \nb\nc") == "<1>a<27/>b\nc</>"
+}
+
+test "links and images carry address and title" {
+    assert show("[a](/x \"t\")") == "<1><25|/x^t>a</></>"
+    assert show("<a@b.co> www.a.co") == "<1><25|mailto:a@b.co^>a@b.co</> <25|http://www.a.co^>www.a.co</></>"
+    assert show("![a *b*](https://e.test/i.png)") == "<1><26|https://e.test/i.png^^a b/></>"
+}
+
+test "raw HTML is text" {
+    assert show("<div onclick=x>\n<b>hi</b>\n</div>") == "<1><div onclick=x>\n<b>hi</b>\n</div></>"
+    assert show("a <img src=x> b") == "<1>a <img src=x> b</>"
+}
+
+test "tables align, unescape pipes, and fill or drop cells" {
+    assert show("| a | b |\n|:-|-:|\n| `x \\| y` |\n| 1 | 2 | 3 |") ==
+        "<14><15><16><18><19:1>a</><19:2>b</></></><17><18><20:1><24>x | y</></><20:2></></><18><20:1>1</><20:2>2</></></></></>"
+}
+
+test "a wide header over short rows can't multiply the page" {
+    let src = std.bytes.Bytes.new()
+    for _ in 0..2000u64 { src.push_str("|a") }
+    src.push_str("\n")
+    for _ in 0..2000u64 { src.push_str("|-") }
+    src.push_str("\n")
+    for _ in 0..2000u64 { src.push_str("|x\n") }
+    let page = wire.Page.new(wire.output_limit(src.len()))
+    build(src.view_of(), mut page)
+    assert page.count() < 40_000
+}
+
+test "deep nesting is flattened and stays balanced" {
+    let src = std.bytes.Bytes.new()
+    for _ in 0..500u64 { src.push_str("> ") }
+    src.push_str("x")
+    let page = wire.Page.new(1_000_000)
+    build(src.view_of(), mut page)
+    assert page.count() == 2 * wire.MAX_NEST + 1
+}
+
+test "a later definition reaches an earlier link" {
+    assert show("[a]\n\n[a]: /x") == "<1><25|/x^>a</></>"
+}

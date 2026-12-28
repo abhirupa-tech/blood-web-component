@@ -1,0 +1,44 @@
+namespace mdw
+
+/// One streamed document. It keeps the source and the last page, so each update returns only what
+/// follows the first difference.
+priv struct Session {
+    priv src: std.bytes.Bytes
+    priv old: wire.Page
+    priv new: wire.Page
+    priv patch: std.bytes.Bytes
+}
+
+priv const NO_SESSION: i64 = -2
+
+@export("wc_md_open")
+pub fn c_open() -> u64 {
+    let s = Session { src: std.bytes.Bytes.new(), old: wire.Page.new(0), new: wire.Page.new(0), patch: std.bytes.Bytes.new() }
+    match std.hot.try_box_new<Session>(move s) { .Ok(h) => h, .Err(_) => 0 }
+}
+
+/// Adds `chunk` to the source and writes the patch. Returns the bytes needed: when that is more
+/// than `out` holds, call `wc_md_read` with a larger buffer.
+@export("wc_md_append")
+pub fn c_append(h: u64, chunk: [u8], mut out: [u8]) -> i64 {
+    let .Some(s) = std.hot.try_box_take<Session>(h) else { return NO_SESSION }
+    s.src.push_bytes(chunk)
+    s.new.clear(wire.output_limit(s.src.len()))
+    build(s.src.view_of(), mut s.new)
+    wire.write_patch(s.old, s.new, mut s.patch)
+    std.mem.swap(mut s.old, mut s.new)
+    let n = wire.answer(s.patch.view_of(), mut out)
+    std.hot.box_put<Session>(h, move s)
+    n
+}
+
+@export("wc_md_read")
+pub fn c_read(h: u64, mut out: [u8]) -> i64 {
+    let .Some(s) = std.hot.try_box_take<Session>(h) else { return NO_SESSION }
+    let n = wire.answer(s.patch.view_of(), mut out)
+    std.hot.box_put<Session>(h, move s)
+    n
+}
+
+@export("wc_md_free")
+pub fn c_free(h: u64) { let _ = std.hot.try_box_drop<Session>(h) }

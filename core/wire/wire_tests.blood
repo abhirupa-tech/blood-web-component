@@ -1,0 +1,81 @@
+namespace wire
+
+priv fn page() -> Page { Page.new(1_000_000) }
+
+priv struct Seen { path: Vec<u32>, ops: Vec<u32>, text: str, status: u32 }
+
+priv fn patch(old: Page, new: Page) -> Seen {
+    let out = std.bytes.Bytes.new()
+    write_patch(old, new, mut out)
+    let v = out.view_of()
+    let np = std.bytes.load_u32_le(v, 4).to_u64(); let no = std.bytes.load_u32_le(v, 8).to_u64()
+    let path: Vec<u32> = []; let ops: Vec<u32> = []
+    for i in 0..np { path.push(std.bytes.load_u32_le(v, HEADER + 4 * i)) }
+    for i in 0..2 * no { ops.push(std.bytes.load_u32_le(v, HEADER + 4 * np + 4 * i)) }
+    let at = HEADER + 4 * np + 8 * no
+    assert v.len == at + std.bytes.load_u32_le(v, 12).to_u64()
+    Seen { path, ops, text: std.text.from_utf8_lossy(v[at..v.len]), status: std.bytes.load_u32_le(v, 0) }
+}
+
+test "neighbouring text joins and lengths are UTF-16" {
+    let p = page()
+    p.push("a\u{E9}"); p.push("\u{1F600}")
+    let s = patch(page(), p)
+    assert s.ops.len() == 2 && s.ops[0] == TEXT && s.ops[1] == 4
+    assert s.text == "a\u{E9}\u{1F600}"
+}
+
+test "NUL never reaches the page" {
+    let p = page()
+    p.push(b"a\x00b")
+    assert patch(page(), p).text == "a\u{FFFD}b"
+}
+
+test "nesting past the limit is flattened" {
+    let p = page()
+    for _ in 0..40u64 { p.open(7, 0, true, "") }
+    p.push("x")
+    for _ in 0..40u64 { p.close() }
+    assert p.count() == 2 * MAX_NEST + 1
+}
+
+test "a patch resumes at the first difference" {
+    let old = page(); let new = page()
+    for i in 0..2u64 {
+        let text = if i == 0 { "one" } else { "1" }
+        if i == 0 { old.open(1, 0, false, ""); old.push("same"); old.close(); old.open(1, 0, false, ""); old.open(2, 0, true, ""); old.push(text); old.close(); old.close() }
+        else { new.open(1, 0, false, ""); new.push("same"); new.close(); new.open(1, 0, false, ""); new.open(2, 0, true, ""); new.push(text); new.close(); new.close() }
+    }
+    let s = patch(old, new)
+    assert s.path.len() == 3 && s.path[0] == 1 && s.path[1] == 0 && s.path[2] == 0
+    assert s.ops[0] == TEXT && s.text == "1"
+}
+
+test "grown text is an append; equal pages are an empty patch" {
+    let old = page(); let new = page()
+    old.push("he"); new.push("hello")
+    let s = patch(old, new)
+    assert s.ops[0] == APPEND && s.ops[1] == 3 && s.text == "llo" && s.path[0] == 0
+    assert patch(new, new).ops.len() == 0
+}
+
+test "a changed payload rebuilds its element" {
+    let old = page(); let new = page()
+    old.open(9, 0, true, "http://a"); old.push("x"); old.close()
+    new.open(9, 0, true, "http://ab"); new.push("x"); new.close()
+    let s = patch(old, new)
+    assert s.ops[0] == (OPEN | (9u32 << 8u32)) && s.text == "http://abx"
+}
+
+test "output stops at the limit and stays balanced" {
+    let p = Page.new(400)
+    for _ in 0..50u64 { p.open(1, 0, false, ""); p.push("abc"); p.close() }
+    assert p.is_full()
+    let s = patch(page(), p)
+    let depth: i64 = 0
+    for i in 0..s.ops.len() / 2 {
+        let op = s.ops[2 * i] & 0xFFu32
+        if op == OPEN { depth += 1 } else if op == CLOSE { depth -= 1 }
+    }
+    assert depth == 0 && s.status == 1
+}

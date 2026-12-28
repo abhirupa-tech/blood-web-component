@@ -1,0 +1,8 @@
+/// The Markdown module: Blood's own parser, turned into page instructions.
+Package {
+    name: "mdw"
+    src: "."
+    caps: []
+    deps: [Dep { name: "wire" }, Dep { name: "md", source: .Blood, caps: [] }]
+    ffi: Ffi { symbols: ["wc_*"] }
+}

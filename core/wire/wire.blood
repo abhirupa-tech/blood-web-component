@@ -1,0 +1,203 @@
+namespace wire
+
+// Instruction kinds. Keep in step with src/shell/builder.ts.
+pub const OPEN: u32 = 1
+pub const CLOSE: u32 = 2
+pub const TEXT: u32 = 3
+pub const APPEND: u32 = 4
+pub const VOID: u32 = 5
+
+/// Containers and inline marks nested deeper than this are flattened into their parent.
+pub const MAX_NEST: u64 = 32
+pub const HEADER: u64 = 20
+/// What one instruction counts for against the output limit: about one short tag pair.
+priv const OP_COST: u64 = 32
+
+/// One page as a flat list of instructions plus the text they consume in order.
+/// Each open, text or void instruction creates exactly one node.
+pub struct Page {
+    /// Two words per instruction: `op | tag << 8 | aux << 16`, then UTF-16 text length.
+    priv ops: Vec<u32> = []
+    /// Byte end in `text` per instruction.
+    priv ends: Vec<u64> = []
+    priv text: std.bytes.Bytes
+    /// One entry per open element: whether it counts towards MAX_NEST.
+    priv stack: Vec<bool> = []
+    priv nest: u64 = 0
+    /// Opens skipped because the page is too deep or full. They nest, so a count is enough.
+    priv over: u64 = 0
+    priv limit: u64
+    priv full: bool = false
+}
+
+/// `limit` bounds the output in bytes; what comes after it is dropped and `is_full` reports it.
+pub fn Page.new(limit: u64) -> Page { Page { text: std.bytes.Bytes.new(), limit } }
+pub fn Page.is_full(p: Page) -> bool { p.full }
+pub fn Page.count(p: Page) -> u64 { p.ends.len() }
+
+pub fn Page.clear(mut p: Page, limit: u64) {
+    p.ops.clear(); p.ends.clear(); p.text.clear(); p.stack.clear()
+    p.nest = 0; p.over = 0; p.limit = limit; p.full = false
+}
+
+priv fn word(op: u32, tag: u32, aux: u32) -> u32 { op | (tag << 8u32) | (aux << 16u32) }
+
+priv fn room(mut p: Page, bytes: u64) -> bool {
+    if p.full { return false }
+    if p.text.len() + bytes + (p.ends.len() + 1) * OP_COST > p.limit { p.full = true }
+    !p.full
+}
+
+priv fn emit(mut p: Page, w: u32, units: u32) {
+    p.ops.push(w); p.ops.push(units); p.ends.push(p.text.len())
+}
+
+/// Copies `s`, replacing NUL because payloads use it as a separator. Returns UTF-16 units.
+@overflow(wrap)
+priv fn put(mut p: Page, s: [u8]) -> u32 {
+    let units: u32 = 0
+    for b in s {
+        if (b & 0xC0u8) != 0x80u8 { units += 1 }
+        if b >= 0xF0u8 { units += 1 }
+    }
+    let at: u64 = 0
+    loop {
+        let z = std.bytes.find_byte(s, at, s.len, 0u8)
+        p.text.push_bytes(s[at..z])
+        if z == s.len { break }
+        p.text.push_str("\u{FFFD}")
+        at = z + 1
+    }
+    units
+}
+
+/// Opens an element. `nests` marks containers and inline marks, which count towards MAX_NEST.
+pub fn Page.open(mut p: Page, tag: u32, aux: u32, nests: bool, payload: [u8]) {
+    if p.over > 0 || (nests && p.nest >= MAX_NEST) || !room(mut p, payload.len) { p.over += 1; return }
+    let units = put(mut p, payload)
+    emit(mut p, word(OPEN, tag, aux), units)
+    p.stack.push(nests)
+    if nests { p.nest += 1 }
+}
+
+pub fn Page.close(mut p: Page) {
+    if p.over > 0 { p.over -= 1; return }
+    if p.stack.try_pop() is .Some(nests) {
+        if nests { p.nest -= 1 }
+        emit(mut p, word(CLOSE, 0, 0), 0)
+    }
+}
+
+/// Neighbouring text joins into one node.
+pub fn Page.push(mut p: Page, s: [u8]) {
+    if s.len == 0 || !room(mut p, s.len) { return }
+    let units = put(mut p, s)
+    let n = p.ends.len()
+    if n > 0 && p.ops[2 * n - 2] == TEXT {
+        p.ops[2 * n - 1] = p.ops[2 * n - 1] + units
+        p.ends[n - 1] = p.text.len()
+    } else { emit(mut p, TEXT, units) }
+}
+
+/// An element without children. `fields` are its payload, joined with NUL.
+pub fn Page.void(mut p: Page, tag: u32, aux: u32, fields: [[u8]]) {
+    let size: u64 = 0
+    for f in fields { size += f.len + 1 }
+    if !room(mut p, size) { return }
+    let units: u32 = 0
+    for i in 0..fields.len {
+        if i > 0 { p.text.push_byte(0u8); units += 1 }
+        units += put(mut p, fields[i])
+    }
+    emit(mut p, word(VOID, tag, aux), units)
+}
+
+/// `open` with two payload fields.
+pub fn Page.open2(mut p: Page, tag: u32, aux: u32, nests: bool, a: [u8], b: [u8]) {
+    if p.over > 0 || (nests && p.nest >= MAX_NEST) || !room(mut p, a.len + b.len + 1) { p.over += 1; return }
+    let units = put(mut p, a)
+    p.text.push_byte(0u8)
+    units += 1 + put(mut p, b)
+    emit(mut p, word(OPEN, tag, aux), units)
+    p.stack.push(nests)
+    if nests { p.nest += 1 }
+}
+
+/// Writes what turns `old` into `new`: where to resume (child indexes from the root), then every
+/// instruction from there on. An empty patch keeps the page as it is.
+///
+/// Layout, little-endian: status, path length, instruction count, text bytes, 0; path; instructions; text.
+pub fn write_patch(old: Page, new: Page, mut out: std.bytes.Bytes) {
+    let same_text = std.bytes.common_prefix_len(old.text.view_of(), new.text.view_of())
+    let most = std.num.min(old.ends.len(), new.ends.len())
+    let path: Vec<u32> = []
+    let at: u32 = 0
+    let i: u64 = 0
+    let old_ops = old.ops.view_of(); let new_ops = new.ops.view_of()
+    let old_ends = old.ends.view_of(); let new_ends = new.ends.view_of()
+    while i < most && old_ops[2 * i] == new_ops[2 * i] && old_ends[i] == new_ends[i] && new_ends[i] <= same_text {
+        let op = new_ops[2 * i] & 0xFFu32
+        if op == OPEN { path.push(at); at = 0 }
+        else if op == CLOSE { at = (path.try_pop() ?? 0u32) + 1 }
+        else { at += 1 }
+        i += 1
+    }
+    path.push(at)
+    let n = new_ends.len
+    let from = if i == 0 { 0u64 } else { new_ends[i - 1] }
+    let first_units: u32 = 0
+    // Text that only grew keeps its node, so a reader's selection survives.
+    let grows = i < most && old_ops[2 * i] == TEXT && new_ops[2 * i] == TEXT && new_ends[i] > old_ends[i] && old_ends[i] <= same_text
+    if grows {
+        from = old_ends[i]
+        first_units = new_ops[2 * i + 1] - old_ops[2 * i + 1]
+    }
+    let text = new.text.view_of()[from..new.text.len()]
+    out.clear()
+    out.reserve(HEADER + 4 * path.len() + 8 * (n - i) + text.len)
+    out.push_u32_le(if new.full { 1u32 } else { 0u32 })
+    out.push_u32_le(path.len().to_u32())
+    out.push_u32_le((n - i).to_u32())
+    out.push_u32_le(text.len.to_u32())
+    out.push_u32_le(0u32)
+    for x in path { out.push_u32_le(x) }
+    for k in i..n {
+        if k == i && grows { out.push_u32_le(APPEND); out.push_u32_le(first_units) }
+        else { out.push_u32_le(new_ops[2 * k]); out.push_u32_le(new_ops[2 * k + 1]) }
+    }
+    out.push_bytes(text)
+}
+
+/// Copies `src` when it fits; always returns the size needed.
+pub fn answer(src: [u8], mut out: [u8]) -> i64 {
+    if src.len <= out.len { let _ = std.slice.copy_bytes(mut out, src) }
+    src.len.to_i64()
+}
+
+/// Output limit for a source: 16 MB, or 64 times the source if smaller. Short sources get 64 KB.
+pub fn output_limit(source: u64) -> u64 {
+    std.num.min(16_777_216u64, std.num.max(65_536u64, source * 64))
+}
+
+/// A readable form for tests: `<tag:aux|payload>text</>`, with void elements as `<tag:aux|payload/>`.
+pub fn Page.outline(p: Page) -> str {
+    let out = std.bytes.Bytes.new()
+    let from: u64 = 0
+    for i in 0..p.ends.len() {
+        let w = p.ops[2 * i]
+        let op = w & 0xFFu32
+        let text = p.text.view_range(from, p.ends[i])
+        from = p.ends[i]
+        if op == TEXT { out.push_bytes(text); continue }
+        if op == CLOSE { out.push_str("</>"); continue }
+        out.push_byte('<')
+        out.push_u64(((w >> 8u32) & 0xFFu32).to_u64())
+        if w >> 16u32 != 0 { out.push_byte(':'); out.push_u64((w >> 16u32).to_u64()) }
+        if text.len > 0 {
+            out.push_byte('|')
+            for b in text { out.push_byte(if b == 0u8 { '^' } else { b }) }
+        }
+        out.push_str(if op == VOID { "/>" } else { ">" })
+    }
+    out.into_str_lossy()
+}

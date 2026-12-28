@@ -1,0 +1,210 @@
+namespace mdw
+
+// Element numbers. Keep in step with src/shell/builder.ts.
+priv const P: u32 = 1
+priv const H1: u32 = 2          // to 7
+priv const QUOTE: u32 = 8
+priv const UL: u32 = 9
+priv const OL: u32 = 10         // payload: start number, when it isn't 1
+priv const LI: u32 = 11
+priv const PRE: u32 = 12
+priv const CODE_BLOCK: u32 = 13 // payload: language
+priv const TABLE_BOX: u32 = 14
+priv const TABLE: u32 = 15
+priv const THEAD: u32 = 16
+priv const TBODY: u32 = 17
+priv const TR: u32 = 18
+priv const TH: u32 = 19         // aux: alignment
+priv const TD: u32 = 20         // aux: alignment
+priv const EM: u32 = 21
+priv const STRONG: u32 = 22
+priv const DEL: u32 = 23
+priv const CODE: u32 = 24
+priv const LINK: u32 = 25       // payload: address NUL title
+priv const IMAGE: u32 = 26      // payload: address NUL title NUL description
+priv const BR: u32 = 27
+priv const HR: u32 = 28
+priv const TASK: u32 = 29       // aux: 1 when done
+
+/// Short rows are filled with empty cells, but only this many per document: a wide header over
+/// many short rows would otherwise multiply a small source.
+priv const MAX_FILL: u64 = 10_000
+
+priv struct Filled { priv cells: u64 }
+
+/// Parses `src` and writes the page it describes.
+pub fn build(src: [u8], mut page: wire.Page) {
+    let filled = Filled { cells: 0 }
+    let text = std.text.from_utf8_slice(src) catch { _ => return }
+    md.parse_events(text, .Gfm, |batch, mut inlines| { blocks(batch, mut inlines, mut page, mut filled) })
+}
+
+priv fn blocks(batch: md.Batch, mut inlines: md.Inlines, mut page: wire.Page, mut filled: Filled) {
+    for i in 0..batch.events.len {
+        match batch.events[i] {
+            .Quote { count } => { for _ in 0..count { page.open(QUOTE, 0, true, "") } }
+            .EndQuote { count } => { for _ in 0..count { page.close() } }
+            .Item { kind, position, task } => {
+                if position is .First { .. } { list(kind, mut page) }
+                page.open(LI, 0, false, "")
+                if task is .Checked { page.void(TASK, 1, []) }
+                else if task is .Unchecked { page.void(TASK, 0, []) }
+            }
+            .EndItem => page.close(),
+            .EndList { count, .. } => { for _ in 0..count { page.close(); page.close() } }
+            .Heading { level, text } => {
+                page.open(H1 + level.to_u32() - 1, 0, false, "")
+                line(text.slice(batch.text), false, mut inlines, mut page)
+                page.close()
+            }
+            .Para { text, .. } => {
+                let tight = md.is_tight_para(batch.events, i)
+                if !tight { page.open(P, 0, false, "") }
+                line(text.slice(batch.text), false, mut inlines, mut page)
+                if !tight { page.close() }
+            }
+            .Rule => page.void(HR, 0, []),
+            .Code { info, text } => {
+                let lang = std.bytes.Bytes.new()
+                language(info.slice(batch.text), mut inlines, mut lang)
+                page.open(PRE, 0, false, "")
+                page.open(CODE_BLOCK, 0, false, lang.view_of())
+                page.push(text.slice(batch.text))
+                page.close(); page.close()
+            }
+            .Raw { text } => {
+                page.open(P, 0, false, "")
+                page.push(trim_end(text.slice(batch.text)))
+                page.close()
+            }
+            .Table { text, layout } => table(text.slice(batch.text), batch.columns[layout.start..layout.end], layout.body, mut inlines, mut page, mut filled),
+        }
+    }
+}
+
+priv fn trim_end(s: [u8]) -> [u8] {
+    let n = s.len
+    while n > 0 && s[n - 1] == '\n' { n -= 1 }
+    s[0..n]
+}
+
+priv fn list(kind: md.ListKind, mut page: wire.Page) {
+    match kind {
+        .Bullet => page.open(UL, 0, true, ""),
+        .Ordered { start } => {
+            let n = std.bytes.Bytes.new()
+            if start != 1 { n.push_u64(start) }
+            page.open(OL, 0, true, n.view_of())
+        }
+    }
+}
+
+/// The first word of a fence's info string, with escapes and character references decoded.
+priv fn language(info: [u8], mut inlines: md.Inlines, mut out: std.bytes.Bytes) {
+    if std.bytes.find_byte2(info, 0, info.len, '\\', '&') == info.len { out.push_bytes(info) }
+    else { inlines.parse(info, |ev| { if ev is .Text { text } { out.push_bytes(text) } }) }
+    let v = out.view_of()
+    let from: u64 = 0
+    while from < v.len && v[from] <= ' ' { from += 1 }
+    let to = from
+    while to < v.len && v[to] > ' ' { to += 1 }
+    let word = std.bytes.Bytes.new()
+    word.push_bytes(v[from..to])
+    out.clear()
+    out.push_bytes(word.view_of())
+}
+
+priv fn align(a: md.Align) -> u32 { match a { .None => 0, .Left => 1, .Right => 2, .Center => 3 } }
+
+priv fn table(s: [u8], heads: [md.TableColumn], body: u64, mut inlines: md.Inlines, mut page: wire.Page, mut filled: Filled) {
+    page.open(TABLE_BOX, 0, false, "")
+    page.open(TABLE, 0, false, "")
+    page.open(THEAD, 0, false, "")
+    page.open(TR, 0, false, "")
+    for h in heads {
+        page.open(TH, align(h.align), false, "")
+        line(h.cell.slice(s), true, mut inlines, mut page)
+        page.close()
+    }
+    page.close(); page.close()
+    let at = body
+    let cells: Vec<md.Span> = []
+    if at < s.len {
+        page.open(TBODY, 0, false, "")
+        while at < s.len && !page.is_full() {
+            let nl = std.bytes.find_byte(s, at, s.len, '\n')
+            let row = s[at..nl]
+            md.split_table_row(row, mut cells)
+            page.open(TR, 0, false, "")
+            for k in 0..heads.len {
+                if k >= cells.len() {
+                    if filled.cells >= MAX_FILL { break }
+                    filled.cells += 1
+                }
+                page.open(TD, align(heads[k].align), false, "")
+                if k < cells.len() { line(cells[k].slice(row), true, mut inlines, mut page) }
+                page.close()
+            }
+            page.close()
+            at = nl + 1
+        }
+        page.close()
+    }
+    page.close(); page.close()
+}
+
+/// Inline content of one paragraph, heading or table cell.
+priv fn line(s: [u8], cell: bool, mut inlines: md.Inlines, mut page: wire.Page) {
+    let pic = Picture {}
+    if cell { inlines.parse_cell(s, |ev| { inline(ev, mut pic, mut page) }) }
+    else { inlines.parse(s, |ev| { inline(ev, mut pic, mut page) }) }
+}
+
+/// An image's description is plain text, so everything inside one is collected here.
+priv struct Picture {
+    priv depth: u64 = 0
+    priv dest: std.bytes.Bytes = std.bytes.Bytes.new()
+    priv title: std.bytes.Bytes = std.bytes.Bytes.new()
+    priv alt: std.bytes.Bytes = std.bytes.Bytes.new()
+}
+
+priv fn inline(ev: md.Inline, mut pic: Picture, mut page: wire.Page) {
+    if pic.depth > 0 {
+        match ev {
+            .Text { text } | .Code { text } | .Html { text } | .Autolink { text, .. } => pic.alt.push_bytes(text),
+            .Break { .. } => pic.alt.push_byte(' '),
+            .Image { .. } => { pic.depth += 1 }
+            .EndImage => {
+                pic.depth -= 1
+                if pic.depth == 0 { page.void(IMAGE, 0, [pic.dest.view_of(), pic.title.view_of(), pic.alt.view_of()]) }
+            }
+            _ => (),
+        }
+        return
+    }
+    match ev {
+        .Text { text } | .Html { text } => page.push(text),
+        .Code { text } => { page.open(CODE, 0, false, ""); page.push(text); page.close() }
+        .Autolink { kind, text, .. } => {
+            let dest = std.bytes.Bytes.new()
+            if kind is .Email { dest.push_str("mailto:") }
+            if kind is .Www { dest.push_str("http://") }
+            dest.push_bytes(text)
+            page.open2(LINK, 0, true, dest.view_of(), "")
+            page.push(text)
+            page.close()
+        }
+        .Open { tag } => page.open(match tag { .Em => EM, .Strong => STRONG, .Del => DEL }, 0, true, ""),
+        .Close { .. } => page.close(),
+        .Link { dest, title, .. } => page.open2(LINK, 0, true, dest, title ?? b""),
+        .EndLink => page.close(),
+        .Image { dest, title, .. } => {
+            pic.depth = 1
+            pic.dest.clear(); pic.dest.push_bytes(dest)
+            pic.title.clear(); pic.title.push_bytes(title ?? b"")
+            pic.alt.clear()
+        }
+        .EndImage => (),
+        .Break { kind } => if kind is .Hard { page.void(BR, 0, []) } else { page.push("\n") },
+    }
+}

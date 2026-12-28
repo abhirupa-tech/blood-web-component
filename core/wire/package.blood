@@ -1,0 +1,6 @@
+/// Builds the numbered instructions that the TypeScript page builder follows. No HTML anywhere.
+Package {
+    name: "wire"
+    src: "."
+    caps: []
+}

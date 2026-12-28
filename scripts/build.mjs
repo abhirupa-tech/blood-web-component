@@ -1,0 +1,49 @@
+// Builds dist/. Usage: node scripts/build.mjs [wasm|js]
+import { build } from 'esbuild';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { blood, root } from './blood.mjs';
+
+const only = process.argv[2];
+const dist = join(root, 'dist');
+/** Blood workspace member to file name. */
+const MODULES = { md: 'mdw', diff: 'diffw', table: 'tablew' };
+export const ENTRIES = ['index', 'markdown', 'sources', 'diff', 'reasoning', 'json', 'tool-call', 'request', 'table', 'ag-ui', 'a2ui/index']
+  .filter((e) => existsSync(join(root, 'src', `${e}.ts`)));
+const present = Object.entries(MODULES).filter(([, dir]) => existsSync(join(root, 'core', dir)));
+mkdirSync(dist, { recursive: true });
+
+if (only !== 'js') {
+  for (const [name, dir] of present) {
+    const out = join(dist, `${name}.wasm`);
+    await blood(['build', dir, '--emit', 'cdylib', '--target', 'wasm32-unknown-unknown', '--opt', 'z', '--lto', 'full', '-o', out]);
+    execFileSync(join(root, 'node_modules/.bin/wasm-opt'), [out, '-Oz', '--all-features', '--strip-debug', '--strip-producers', '-o', out], { stdio: 'inherit' });
+    const bytes = readFileSync(out);
+    const imports = WebAssembly.Module.imports(new WebAssembly.Module(bytes));
+    if (imports.length) throw new Error(`${name}.wasm must import nothing, but imports ${JSON.stringify(imports)}`);
+  }
+}
+
+if (only !== 'wasm') {
+  const hashes = Object.fromEntries(Object.keys(MODULES).map((name) => {
+    const file = join(dist, `${name}.wasm`);
+    return [name, existsSync(file) ? `sha384-${createHash('sha384').update(readFileSync(file)).digest('base64')}` : ''];
+  }));
+  await build({
+    absWorkingDir: root,
+    entryPoints: Object.fromEntries(ENTRIES.map((e) => [e.replace('/index', ''), `src/${e}.ts`])),
+    outdir: 'dist',
+    bundle: true, splitting: true, format: 'esm', target: 'es2022', minify: true, legalComments: 'none',
+    chunkNames: 'chunks/[name]-[hash]',
+    define: { HASHES: JSON.stringify(hashes) },
+    // `new URL('./md.wasm', import.meta.url)` sits in a shared chunk one folder down.
+    plugins: [{ name: 'wasm-path', setup(b) {
+      b.onLoad({ filter: /shell\/loader\.ts$/ }, () => ({ loader: 'ts', contents: readFileSync(join(root, 'src/shell/loader.ts'), 'utf8').replaceAll("'./", (m, at, all) => all.slice(at).match(/^'\.\/\w+\.wasm'/) ? "'../" : m) }));
+    } }],
+  });
+  rmSync(join(dist, 'types'), { recursive: true, force: true });
+  execFileSync(join(root, 'node_modules/.bin/tsc'), ['--noEmit', 'false', '--emitDeclarationOnly', '--declaration', '--rewriteRelativeImportExtensions', '--rootDir', 'src', '--outDir', 'dist/types'], { cwd: root, stdio: 'inherit' });
+  if (existsSync(join(root, 'src/a2ui/catalog.json'))) cpSync(join(root, 'src/a2ui/catalog.json'), join(dist, 'a2ui/catalog.json'));
+}
