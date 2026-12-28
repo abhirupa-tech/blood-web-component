@@ -5,7 +5,7 @@ const HIDDEN = /[\0-\x08\x0b-\x1f\x7f-\x9f\u00ad\u034f\u061c\u115f\u1160\u17b4\u
 const NAMES: Record<string, string> = { '\r': 'CR', '\u00ad': 'soft hyphen', '\u200b': 'zero-width space', '\u202e': 'right-to-left override', '\u2066': 'left-to-right isolate', '\u2067': 'right-to-left isolate', '\ufeff': 'byte order mark' };
 
 export const hiddenCss = `
-.hidden { display: inline-block; padding: 0 .35em; border: 1px solid; border-radius: 4px; font-size: .75em; line-height: 1.4; text-indent: 0; white-space: normal; user-select: none; color: var(--blood-danger, light-dark(#a40e26, #ff9492)); }`;
+.hidden { display: inline-block; padding: 0 .35em; border: 1px solid; border-radius: 4px; font-size: .75em; line-height: 1.4; text-indent: 0; white-space: normal; user-select: none; color: var(--blood-danger, light-dark(#a40e26, #ff9492)); background: Canvas; }`;
 
 /** Adds `text` to `to`, with a labelled badge in place of each hidden character. */
 export function addVisible(to: Node, text: string): void {

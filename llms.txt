@@ -1,0 +1,32 @@
+# blood-wc
+
+> Web components that display AI agent output safely: Markdown, sources, diffs, reasoning, JSON, tool calls, approval requests and tables. No runtime dependencies. Works with any framework.
+
+Import one element per file: `import 'blood-wc/markdown'` defines `<blood-markdown>`. Data goes in through JavaScript properties and methods, not HTML attributes. `custom-elements.json` in this package describes every property, method, event, CSS part and CSS variable.
+
+## Elements
+
+- `blood-wc/markdown`, `<blood-markdown>`: `value`, or `append(chunk)` then `finish()` for streams
+- `blood-wc/sources`, `<blood-sources>`: `sources`, a list of `{ id, title, url }`
+- `blood-wc/diff`, `<blood-diff>`: `oldText`, `newText`, `mode` (`unified` or `split`)
+- `blood-wc/reasoning`, `<blood-reasoning>`: `value`, or `append(chunk)` then `finish()`
+- `blood-wc/json`, `<blood-json>`: `value`, JSON text or any value
+- `blood-wc/tool-call`, `<blood-tool-call>`: `name`, `status`, `args`, `result`
+- `blood-wc/request`, `<blood-request>`: `toolCalls`, then `requests`; listen for `blood-response`
+- `blood-wc/table`, `<blood-table>`: `loadCsv(bytesOrText)`, `columns`, `sort`, `filter`
+
+## Agent protocols
+
+- `blood-wc/ag-ui`: `createAgUiAdapter(host).handle(event)` passes AG-UI events to elements
+- `blood-wc/a2ui`: `createLitCatalog(…)` lets agents choose components through A2UI
+
+## Rules
+
+- Never copy `urlPolicy`, `sources` or `src` from agent output. They decide what is trusted.
+- The server must check every answer from `<blood-request>` again.
+- A strict Content Security Policy needs `'wasm-unsafe-eval'` in `script-src`.
+
+## More
+
+- [Skill with tested examples](skills/blood-wc/SKILL.md)
+- [Storybook](https://abhirupa-tech.github.io/blood-web-component/)

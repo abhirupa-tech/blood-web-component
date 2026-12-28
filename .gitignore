@@ -159,4 +159,8 @@ vite.config.ts.timestamp-*
 # Test output
 test-results/
 playwright-report/
-bench/.out/
+bench/out/
+storybook-static/
+results/tests.json
+results/sizes.json
+results/report-*.json

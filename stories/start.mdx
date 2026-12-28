@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Start here" />
+
+# blood-web-component
+
+Web components that show what AI agents write: formatted replies, code changes, tool calls, approval requests, JSON and tables. The parsing runs in [Blood](https://github.com/anomalyco/blood), compiled to WebAssembly. The package has no runtime dependencies and works with any framework.
+
+```html
+<script type="module">
+  import 'blood-wc/markdown';
+
+  const reply = document.querySelector('blood-markdown');
+  for await (const chunk of streamFromYourAgent()) reply.append(chunk);
+  reply.finish();
+</script>
+
+<blood-markdown></blood-markdown>
+```
+
+## Where to go next
+
+- **Components**: try every element and change its settings.
+- **Security lab**: paste an attack and see what is blocked, and why.
+- **Agent playground**: replay AG-UI events or send A2UI messages, without a model or key.
+- **Performance**: run the benchmark in your own browser.
+- **Test results**: the latest results, including missed targets.
+
+Nothing you type here is uploaded or saved.

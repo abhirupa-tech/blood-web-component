@@ -1,0 +1,15 @@
+:root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; }
+:root[data-scheme='dark'] { color-scheme: dark; }
+:root[data-scheme] body, :root[data-scheme] .docs-story { background: Canvas; color: CanvasText; }
+.lab { display: grid; gap: 1rem; max-inline-size: 70rem; }
+.lab h1 { font-size: 1.5rem; margin: 0; } .lab h2 { font-size: 1.1rem; margin: 0; } .lab p { margin: 0; max-inline-size: 44rem; }
+.lab .columns { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+.lab .columns > * { min-inline-size: 0; }
+.lab label { display: grid; gap: .3rem; font-weight: 600; }
+.lab textarea, .lab select, .lab button { font: inherit; color: inherit; background: Field; border: 1px solid GrayText; border-radius: 6px; padding: .4rem .7rem; }
+.lab textarea { font: .85rem/1.5 ui-monospace, monospace; min-block-size: 14rem; resize: vertical; }
+.lab button { justify-self: start; cursor: pointer; } .lab button:disabled { opacity: .7; cursor: default; }
+.lab .panel { border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; padding: 1rem; display: grid; gap: .8rem; }
+.lab table { border-collapse: collapse; inline-size: 100%; } .lab th, .lab td { padding: .4rem .7rem; text-align: start; border-block-end: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.lab .scroll { overflow-x: auto; } .lab .number { text-align: end; font-variant-numeric: tabular-nums; }
+.lab .missed { font-weight: 700; } .lab ul { margin: 0; padding-inline-start: 1.2rem; }

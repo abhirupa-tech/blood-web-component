@@ -1,0 +1,1003 @@
+{
+  "schemaVersion": "2.1.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "dist/markdown.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "BloodMarkdown",
+          "tagName": "blood-markdown",
+          "description": "Shows Markdown from an agent, all at once or as it arrives. HTML in the text is shown as text.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The whole document. Setting it replaces the document and ends any stream."
+            },
+            {
+              "kind": "method",
+              "name": "append",
+              "parameters": [
+                {
+                  "name": "...chunks",
+                  "type": {
+                    "text": "string[]"
+                  }
+                }
+              ],
+              "description": "Adds text to the end. It appears on the next frame."
+            },
+            {
+              "kind": "method",
+              "name": "finish",
+              "parameters": [],
+              "description": "Ends the stream. The last block’s links and citations become active."
+            },
+            {
+              "kind": "method",
+              "name": "reset",
+              "parameters": [],
+              "description": "Removes all text."
+            },
+            {
+              "kind": "method",
+              "name": "retry",
+              "parameters": [],
+              "description": "Tries again after a failed download."
+            },
+            {
+              "kind": "field",
+              "name": "urlPolicy",
+              "type": {
+                "text": "UrlPolicy"
+              },
+              "description": "Which hosts links and images may use. Only your code can set this, never the content. Images are blocked unless `images` lists their host.",
+              "default": "{}"
+            },
+            {
+              "kind": "field",
+              "name": "sources",
+              "type": {
+                "text": "Source[]"
+              },
+              "description": "Sources that markers such as `[1]` refer to. Other markers stay plain text.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "incomplete",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Marks a reply that stopped before its end.",
+              "default": "false"
+            }
+          ],
+          "events": [
+            {
+              "name": "blood-link",
+              "type": {
+                "text": "CustomEvent<{ href: string, host: string }>"
+              },
+              "description": "Before a link opens. Call `preventDefault()` to stop it."
+            },
+            {
+              "name": "blood-cite",
+              "type": {
+                "text": "CustomEvent<{ id: string }>"
+              },
+              "description": "The reader pressed a citation."
+            },
+            {
+              "name": "blood-blocked",
+              "type": {
+                "text": "CustomEvent<{ kind: 'link' | 'image', host: string }>"
+              },
+              "description": "A link or image was not allowed."
+            },
+            {
+              "name": "blood-error",
+              "type": {
+                "text": "Event"
+              },
+              "description": "A module or file could not be loaded or crashed. Markdown and diffs fall back to plain text."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "content"
+            },
+            {
+              "name": "notice"
+            },
+            {
+              "name": "cite"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--blood-accent",
+              "description": "Links, focus rings and selection"
+            },
+            {
+              "name": "--blood-border",
+              "description": "Lines and outlines"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, headings and hover"
+            },
+            {
+              "name": "--blood-muted",
+              "description": "Secondary text"
+            },
+            {
+              "name": "--blood-radius",
+              "description": "Corner size"
+            },
+            {
+              "name": "--blood-mono",
+              "description": "Font for code"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "blood-markdown",
+          "declaration": {
+            "name": "BloodMarkdown",
+            "module": "dist/markdown.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/sources.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "BloodSources",
+          "tagName": "blood-sources",
+          "description": "Lists the sources behind a reply with their real web addresses.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "sources",
+              "type": {
+                "text": "Source[]"
+              },
+              "description": "Each source has an `id`, `title` and `url`.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "urlPolicy",
+              "type": {
+                "text": "UrlPolicy"
+              },
+              "description": "Which hosts links and images may use. Only your code can set this, never the content. Images are blocked unless `images` lists their host.",
+              "default": "{}"
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Highlights and focuses one source, for example after a `blood-cite` event."
+            }
+          ],
+          "events": [
+            {
+              "name": "blood-link",
+              "type": {
+                "text": "CustomEvent<{ href: string, host: string }>"
+              },
+              "description": "Before a link opens. Call `preventDefault()` to stop it."
+            },
+            {
+              "name": "blood-blocked",
+              "type": {
+                "text": "CustomEvent<{ kind: 'link' | 'image', host: string }>"
+              },
+              "description": "A link or image was not allowed."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "heading"
+            },
+            {
+              "name": "list"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--blood-accent",
+              "description": "Links, focus rings and selection"
+            },
+            {
+              "name": "--blood-border",
+              "description": "Lines and outlines"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, headings and hover"
+            },
+            {
+              "name": "--blood-muted",
+              "description": "Secondary text"
+            },
+            {
+              "name": "--blood-radius",
+              "description": "Corner size"
+            },
+            {
+              "name": "--blood-mono",
+              "description": "Font for code"
+            },
+            {
+              "name": "--blood-danger",
+              "description": "Labels for hidden characters"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "blood-sources",
+          "declaration": {
+            "name": "BloodSources",
+            "module": "dist/sources.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/diff.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "BloodDiff",
+          "tagName": "blood-diff",
+          "description": "Shows what changed between two texts, by line and by word.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "oldText",
+              "type": {
+                "text": "string"
+              },
+              "description": "The text before the change."
+            },
+            {
+              "kind": "field",
+              "name": "newText",
+              "type": {
+                "text": "string"
+              },
+              "description": "The text after the change."
+            },
+            {
+              "kind": "field",
+              "name": "mode",
+              "type": {
+                "text": "'unified' | 'split'"
+              },
+              "description": "One column, or both versions side by side.",
+              "default": "'unified'"
+            },
+            {
+              "kind": "field",
+              "name": "context",
+              "type": {
+                "text": "number"
+              },
+              "description": "Unchanged lines kept around each change. `Infinity` shows both texts in full.",
+              "default": "3"
+            },
+            {
+              "kind": "field",
+              "name": "stats",
+              "type": {
+                "text": "DiffStats | null"
+              },
+              "description": "Lines added and removed, or null until the first diff is ready.",
+              "readonly": true
+            }
+          ],
+          "events": [
+            {
+              "name": "blood-diff-ready",
+              "type": {
+                "text": "CustomEvent<DiffStats>"
+              },
+              "description": "The diff is on the page."
+            },
+            {
+              "name": "blood-error",
+              "type": {
+                "text": "Event"
+              },
+              "description": "A module or file could not be loaded or crashed. Markdown and diffs fall back to plain text."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "summary"
+            },
+            {
+              "name": "table"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--blood-accent",
+              "description": "Links, focus rings and selection"
+            },
+            {
+              "name": "--blood-border",
+              "description": "Lines and outlines"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, headings and hover"
+            },
+            {
+              "name": "--blood-muted",
+              "description": "Secondary text"
+            },
+            {
+              "name": "--blood-radius",
+              "description": "Corner size"
+            },
+            {
+              "name": "--blood-mono",
+              "description": "Font for code"
+            },
+            {
+              "name": "--blood-add",
+              "description": "Added lines"
+            },
+            {
+              "name": "--blood-add-word",
+              "description": "Added words"
+            },
+            {
+              "name": "--blood-delete",
+              "description": "Removed lines"
+            },
+            {
+              "name": "--blood-delete-word",
+              "description": "Removed words"
+            },
+            {
+              "name": "--blood-danger",
+              "description": "Labels for hidden characters"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "blood-diff",
+          "declaration": {
+            "name": "BloodDiff",
+            "module": "dist/diff.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/reasoning.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "BloodReasoning",
+          "tagName": "blood-reasoning",
+          "description": "Shows an agent’s reasoning in a section that starts closed.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The whole text. Setting it marks the reasoning as done."
+            },
+            {
+              "kind": "method",
+              "name": "append",
+              "parameters": [
+                {
+                  "name": "...chunks",
+                  "type": {
+                    "text": "string[]"
+                  }
+                }
+              ],
+              "description": "Adds text to the end."
+            },
+            {
+              "kind": "method",
+              "name": "finish",
+              "parameters": [],
+              "description": "Marks the reasoning as done."
+            },
+            {
+              "kind": "field",
+              "name": "status",
+              "type": {
+                "text": "'thinking' | 'done'"
+              },
+              "description": "What the label says.",
+              "default": "'thinking'"
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the text is visible.",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "urlPolicy",
+              "type": {
+                "text": "UrlPolicy"
+              },
+              "description": "Which hosts links and images may use. Only your code can set this, never the content. Images are blocked unless `images` lists their host.",
+              "default": "{}"
+            }
+          ],
+          "events": [],
+          "cssParts": [
+            {
+              "name": "details"
+            },
+            {
+              "name": "summary"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "content"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--blood-accent",
+              "description": "Links, focus rings and selection"
+            },
+            {
+              "name": "--blood-border",
+              "description": "Lines and outlines"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, headings and hover"
+            },
+            {
+              "name": "--blood-muted",
+              "description": "Secondary text"
+            },
+            {
+              "name": "--blood-radius",
+              "description": "Corner size"
+            },
+            {
+              "name": "--blood-mono",
+              "description": "Font for code"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "blood-reasoning",
+          "declaration": {
+            "name": "BloodReasoning",
+            "module": "dist/reasoning.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/json.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "BloodJson",
+          "tagName": "blood-json",
+          "description": "Shows JSON as a tree. JSON text is shown exactly, including large numbers and repeated keys.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "unknown"
+              },
+              "description": "JSON text, or any value that can become JSON."
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string | null"
+              },
+              "description": "Why the text isn’t valid JSON, or null.",
+              "readonly": true
+            }
+          ],
+          "events": [],
+          "cssParts": [],
+          "cssProperties": [
+            {
+              "name": "--blood-accent",
+              "description": "Links, focus rings and selection"
+            },
+            {
+              "name": "--blood-border",
+              "description": "Lines and outlines"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, headings and hover"
+            },
+            {
+              "name": "--blood-muted",
+              "description": "Secondary text"
+            },
+            {
+              "name": "--blood-radius",
+              "description": "Corner size"
+            },
+            {
+              "name": "--blood-mono",
+              "description": "Font for code"
+            },
+            {
+              "name": "--blood-key",
+              "description": "JSON keys"
+            },
+            {
+              "name": "--blood-string",
+              "description": "JSON strings"
+            },
+            {
+              "name": "--blood-danger",
+              "description": "Labels for hidden characters"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "blood-json",
+          "declaration": {
+            "name": "BloodJson",
+            "module": "dist/json.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/tool-call.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "BloodToolCall",
+          "tagName": "blood-tool-call",
+          "description": "Shows a tool call: its name, status, inputs and result. It never runs anything.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "description": "The tool’s name."
+            },
+            {
+              "kind": "field",
+              "name": "status",
+              "type": {
+                "text": "'running' | 'waiting' | 'done' | 'failed'"
+              },
+              "description": "Where the call stands.",
+              "default": "'running'"
+            },
+            {
+              "kind": "field",
+              "name": "args",
+              "type": {
+                "text": "string | object"
+              },
+              "description": "The complete inputs, as JSON text or an object."
+            },
+            {
+              "kind": "method",
+              "name": "appendArgs",
+              "parameters": [
+                {
+                  "name": "chunk",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Adds streamed inputs."
+            },
+            {
+              "kind": "field",
+              "name": "result",
+              "type": {
+                "text": "string | { markdown: string } | { json: unknown } | { oldText: string, newText: string } | null"
+              },
+              "description": "What the tool returned. A string is shown as plain text; your app chooses any other form.",
+              "default": "null"
+            }
+          ],
+          "events": [],
+          "cssParts": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "status"
+            },
+            {
+              "name": "inputs"
+            },
+            {
+              "name": "result"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--blood-accent",
+              "description": "Links, focus rings and selection"
+            },
+            {
+              "name": "--blood-border",
+              "description": "Lines and outlines"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, headings and hover"
+            },
+            {
+              "name": "--blood-muted",
+              "description": "Secondary text"
+            },
+            {
+              "name": "--blood-radius",
+              "description": "Corner size"
+            },
+            {
+              "name": "--blood-mono",
+              "description": "Font for code"
+            },
+            {
+              "name": "--blood-key",
+              "description": "JSON keys"
+            },
+            {
+              "name": "--blood-string",
+              "description": "JSON strings"
+            },
+            {
+              "name": "--blood-danger",
+              "description": "Labels for hidden characters"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "blood-tool-call",
+          "declaration": {
+            "name": "BloodToolCall",
+            "module": "dist/tool-call.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/request.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "BloodRequest",
+          "tagName": "blood-request",
+          "description": "Asks a person for approval or an answer. Shows the exact inputs apart from what the agent says about them.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "requests",
+              "type": {
+                "text": "Interrupt[]"
+              },
+              "description": "Every open interrupt of an AG-UI run. All of them are answered together.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "toolCalls",
+              "type": {
+                "text": "RequestToolCall[]"
+              },
+              "description": "The tool calls the requests refer to. Set these first, so readers see the real inputs.",
+              "default": "[]"
+            },
+            {
+              "kind": "method",
+              "name": "respond",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "payload?",
+                  "type": {
+                    "text": "unknown"
+                  }
+                }
+              ],
+              "description": "Answers a request that your app shows its own form for. Leave out `payload` to cancel it."
+            }
+          ],
+          "events": [
+            {
+              "name": "blood-response",
+              "type": {
+                "text": "CustomEvent<{ resume: ResumeEntry[] }>"
+              },
+              "description": "Every request has an answer. Send `resume` to your server, which must check it again."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "request"
+            },
+            {
+              "name": "claim"
+            },
+            {
+              "name": "inputs"
+            },
+            {
+              "name": "state"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--blood-accent",
+              "description": "Links, focus rings and selection"
+            },
+            {
+              "name": "--blood-border",
+              "description": "Lines and outlines"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, headings and hover"
+            },
+            {
+              "name": "--blood-muted",
+              "description": "Secondary text"
+            },
+            {
+              "name": "--blood-radius",
+              "description": "Corner size"
+            },
+            {
+              "name": "--blood-mono",
+              "description": "Font for code"
+            },
+            {
+              "name": "--blood-warning",
+              "description": "The edge of a request"
+            },
+            {
+              "name": "--blood-danger",
+              "description": "Labels for hidden characters"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "blood-request",
+          "declaration": {
+            "name": "BloodRequest",
+            "module": "dist/request.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/table.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "BloodTable",
+          "tagName": "blood-table",
+          "description": "Shows CSV that can be sorted, filtered and scrolled. Only visible rows are on the page, so 100,000 rows stay smooth.",
+          "members": [
+            {
+              "kind": "method",
+              "name": "loadCsv",
+              "parameters": [
+                {
+                  "name": "csv",
+                  "type": {
+                    "text": "Uint8Array | ArrayBuffer | string"
+                  }
+                }
+              ],
+              "description": "Shows CSV held as bytes or text, up to 64 MB. The first line holds the headings."
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "parameters": [],
+              "description": "Frees the data."
+            },
+            {
+              "kind": "field",
+              "name": "src",
+              "type": {
+                "text": "string"
+              },
+              "description": "Where to download CSV from. Only your code should set this, never an agent."
+            },
+            {
+              "kind": "field",
+              "name": "columns",
+              "type": {
+                "text": "Column[]"
+              },
+              "description": "Optional `label`, `type` and `align` for each column, in the CSV’s order.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "filter",
+              "type": {
+                "text": "string"
+              },
+              "description": "Shows only rows that contain this text in any column, ignoring case."
+            },
+            {
+              "kind": "field",
+              "name": "sort",
+              "type": {
+                "text": "{ column: number, descending?: boolean } | null"
+              },
+              "description": "The sorted column, counted from 0.",
+              "default": "null"
+            }
+          ],
+          "events": [
+            {
+              "name": "blood-row-select",
+              "type": {
+                "text": "CustomEvent<{ row: number }>"
+              },
+              "description": "The reader chose a row. `row` is its position in the file, counted from 0."
+            },
+            {
+              "name": "blood-error",
+              "type": {
+                "text": "Event"
+              },
+              "description": "A module or file could not be loaded or crashed. Markdown and diffs fall back to plain text."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "filter"
+            },
+            {
+              "name": "count"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "header"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--blood-accent",
+              "description": "Links, focus rings and selection"
+            },
+            {
+              "name": "--blood-border",
+              "description": "Lines and outlines"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, headings and hover"
+            },
+            {
+              "name": "--blood-muted",
+              "description": "Secondary text"
+            },
+            {
+              "name": "--blood-radius",
+              "description": "Corner size"
+            },
+            {
+              "name": "--blood-mono",
+              "description": "Font for code"
+            },
+            {
+              "name": "--blood-background",
+              "description": "Behind the table’s fixed headings"
+            },
+            {
+              "name": "--blood-danger",
+              "description": "Labels for hidden characters"
+            },
+            {
+              "name": "--blood-table-height",
+              "description": "Height of the table"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "blood-table",
+          "declaration": {
+            "name": "BloodTable",
+            "module": "dist/table.js"
+          }
+        }
+      ]
+    }
+  ]
+}

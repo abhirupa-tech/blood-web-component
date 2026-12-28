@@ -6,17 +6,17 @@ import { copyFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-mkdirSync(`${root}bench/.out`, { recursive: true });
-await build({ absWorkingDir: root, stdin: { contents: "export * from './src/table-engine.ts'; export * from './bench/table-js.js'; export { loadModule } from './src/shell/loader.ts';", resolveDir: root }, bundle: true, format: 'esm', minify: true, outfile: 'bench/.out/table.js', define: { HASHES: '{}' } });
-copyFileSync(`${root}dist/table.wasm`, `${root}bench/.out/table.wasm`);
+mkdirSync(`${root}bench/out`, { recursive: true });
+await build({ absWorkingDir: root, stdin: { contents: "export * from './src/table-engine.ts'; export * from './bench/table-js.js'; export { loadModule } from './src/shell/loader.ts';", resolveDir: root }, bundle: true, format: 'esm', minify: true, outfile: 'bench/out/table.js', define: { HASHES: '{}' } });
+copyFileSync(`${root}dist/table.wasm`, `${root}bench/out/table.wasm`);
 const server = fork(`${root}test/server.mjs`, { env: { ...process.env, PORT: '4181' } });
 await new Promise((r) => setTimeout(r, 400));
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
-  await page.goto('http://localhost:4181/bench/blank.html');
+  await page.goto('http://localhost:4181/bench/frame.html');
   const result = await page.evaluate(async () => {
-    const { BloodEngine, JsEngine, loadModule } = await import('/bench/.out/table.js');
+    const { BloodEngine, JsEngine, loadModule } = await import('/bench/out/table.js');
     await loadModule('table');
     let seed = 5;
     const random = (n) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };

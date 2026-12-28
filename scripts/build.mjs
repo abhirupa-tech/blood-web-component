@@ -33,6 +33,7 @@ if (only !== 'wasm') {
     const file = join(dist, `${name}.wasm`);
     return [name, existsSync(file) ? `sha384-${createHash('sha384').update(readFileSync(file)).digest('base64')}` : ''];
   }));
+  rmSync(join(root, 'dist/chunks'), { recursive: true, force: true }); // names change with their content
   await build({
     absWorkingDir: root,
     entryPoints: Object.fromEntries(ENTRIES.map((e) => [e.replace('/index', ''), `src/${e}.ts`])),

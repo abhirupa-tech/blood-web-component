@@ -11,7 +11,7 @@ try {
   for (const cpu of [1, 4]) {
     // bypassCSP lets the comparison write innerHTML, which the library never does.
     const page = await browser.newPage({ bypassCSP: true });
-    await page.goto('http://localhost:4180/bench/blank.html');
+    await page.goto('http://localhost:4180/bench/frame.html');
     const session = await page.context().newCDPSession(page);
     await session.send('Emulation.setCPUThrottlingRate', { rate: cpu });
     console.log(`CPU ${cpu}x`, JSON.stringify(await page.evaluate(async () => {

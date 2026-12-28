@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: 'test',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  reporter: process.env.CI ? [['list'], ['github']] : 'list',
+  reporter: process.env.CI ? [['list'], ['github'], ['json']] : 'list',
   use: { baseURL: 'http://localhost:4173' },
   webServer: { command: 'node test/server.mjs', url: 'http://localhost:4173/test/page.html', reuseExistingServer: !process.env.CI },
   projects: [

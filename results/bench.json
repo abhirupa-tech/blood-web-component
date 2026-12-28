@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-28",
+  "version": "0.1.0-alpha.0",
+  "commit": "ef327ba",
+  "browser": "Chromium 159.0.8154.112",
+  "machine": "4 cores, Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "repeat": 1,
+  "versions": {
+    "streamdown": "2.8.4",
+    "react": "19.3.1",
+    "react-markdown": "10.1.0",
+    "marked": "18.4.4",
+    "dompurify": "3.5.2"
+  },
+  "settings": [
+    {
+      "id": "cpu1",
+      "label": "Laptop"
+    },
+    {
+      "id": "cpu4",
+      "label": "CPU 4× slower"
+    },
+    {
+      "id": "cpu6",
+      "label": "CPU 6× slower"
+    },
+    {
+      "id": "android",
+      "label": "Pixel 7, emulated, CPU 4× slower"
+    },
+    {
+      "id": "iphone",
+      "label": "iPhone 15, emulated, CPU 4× slower"
+    }
+  ],
+  "setups": {
+    "blood": {
+      "download": 100.6,
+      "cpu1": {
+        "show4": 2.4,
+        "show100": 32.2,
+        "busy": 485,
+        "updates": 60,
+        "worst": 18,
+        "long": 60
+      },
+      "cpu4": {
+        "busy": 2195,
+        "updates": 58.6,
+        "worst": 29
+      },
+      "cpu6": {
+        "busy": 3099,
+        "updates": 56.3,
+        "worst": 30
+      },
+      "android": {
+        "busy": 2283,
+        "updates": 59.8,
+        "worst": 26,
+        "long": 40.6
+      },
+      "iphone": {
+        "busy": 2342,
+        "updates": 59.7,
+        "worst": 27
+      }
+    },
+    "streamdown": {
+      "download": 186.2,
+      "cpu1": {
+        "show4": 12.1,
+        "show100": 224.2,
+        "busy": 1126,
+        "updates": 60,
+        "worst": 19,
+        "long": 60
+      },
+      "cpu4": {
+        "busy": 6585,
+        "updates": 35,
+        "worst": 132
+      },
+      "cpu6": {
+        "busy": 9341,
+        "updates": 24.4,
+        "worst": 255
+      },
+      "android": {
+        "busy": 6279,
+        "updates": 36.2,
+        "worst": 142,
+        "long": 22.6
+      },
+      "iphone": {
+        "busy": 6341,
+        "updates": 35.8,
+        "worst": 142
+      }
+    },
+    "plain": {
+      "download": 30.7,
+      "cpu1": {
+        "show4": 2.9,
+        "show100": 46.1,
+        "busy": 1603,
+        "updates": 59.9,
+        "worst": 19,
+        "long": 35.2
+      },
+      "cpu4": {
+        "busy": 7888,
+        "updates": 25.2,
+        "worst": 75
+      },
+      "cpu6": {
+        "busy": 12209,
+        "updates": 16.3,
+        "worst": 119
+      },
+      "android": {
+        "busy": 7727,
+        "updates": 25.5,
+        "worst": 79,
+        "long": 7.5
+      },
+      "iphone": {
+        "busy": 8146,
+        "updates": 24.3,
+        "worst": 100
+      }
+    },
+    "react-markdown": {
+      "download": 101,
+      "cpu1": {
+        "show4": 7.3,
+        "show100": 133,
+        "busy": 6546,
+        "updates": 29,
+        "worst": 91,
+        "long": 8.2
+      },
+      "cpu4": {
+        "busy": 25502,
+        "updates": 7.9,
+        "worst": 311
+      }
+    }
+  },
+  "targets": [
+    {
+      "name": "Show 4 KB, against Streamdown",
+      "value": "5× faster",
+      "goal": "at least 2× faster",
+      "met": true
+    },
+    {
+      "name": "Show 100 KB, against Streamdown",
+      "value": "7× faster",
+      "goal": "at least 3× faster",
+      "met": true
+    },
+    {
+      "name": "Streaming on a 4× slower CPU, against Streamdown",
+      "value": "67% more updates",
+      "goal": "at least 25% more",
+      "met": true
+    },
+    {
+      "name": "Browser busy while streaming, against Streamdown",
+      "value": "57% less",
+      "goal": "at least 25% less",
+      "met": true
+    },
+    {
+      "name": "Download, against Streamdown’s smallest build",
+      "value": "101 KB against 186",
+      "goal": "smaller",
+      "met": true
+    },
+    {
+      "name": "Streaming: CPU 4× slower",
+      "value": "59 updates/s",
+      "goal": "at least 30",
+      "met": true
+    },
+    {
+      "name": "Streaming: Pixel 7, emulated, CPU 4× slower",
+      "value": "60 updates/s",
+      "goal": "at least 30",
+      "met": true
+    },
+    {
+      "name": "Streaming: iPhone 15, emulated, CPU 4× slower",
+      "value": "60 updates/s",
+      "goal": "at least 30",
+      "met": true
+    },
+    {
+      "name": "Long conversation (100 KB before), laptop",
+      "value": "60 updates/s",
+      "goal": "at least 55",
+      "met": true
+    },
+    {
+      "name": "Long conversation (100 KB before), Pixel 7 emulated",
+      "value": "41 updates/s",
+      "goal": "at least 30",
+      "met": true
+    }
+  ]
+}

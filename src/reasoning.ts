@@ -8,7 +8,7 @@ summary { padding: .5em .8em; cursor: pointer; color: var(--_quiet); border-radi
 blood-markdown { padding: .2em .8em .8em; }
 @media (prefers-reduced-motion: no-preference) {
   .thinking { animation: pulse 1.6s ease-in-out infinite; }
-  @keyframes pulse { 50% { opacity: .55; } }
+  @keyframes pulse { 50% { opacity: .8; } }
 }`;
 
 /** Shows an agent's reasoning in a section that starts closed. */
