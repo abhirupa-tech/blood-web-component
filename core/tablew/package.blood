@@ -1,0 +1,8 @@
+/// The table module: reads CSV and keeps a filtered, sorted view of it.
+Package {
+    name: "tablew"
+    src: "."
+    caps: []
+    deps: [Dep { name: "wire" }, Dep { name: "csv", source: .Blood, caps: [] }]
+    ffi: Ffi { symbols: ["wc_*"] }
+}

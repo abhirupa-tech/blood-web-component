@@ -1,13 +1,17 @@
 import type { BloodDiff } from '../diff.ts';
 import type { BloodMarkdown } from '../markdown.ts';
+import type { BloodTable, Column } from '../table.ts';
 import '../diff.ts';
 import '../markdown.ts';
+import '../table.ts';
 
 export const CATALOG_ID = 'https://abhirupa-tech.github.io/blood-web-component/a2ui/v1/catalog.json';
 
 type Props = Record<string, unknown>;
 interface Component { tag: string; props: string[]; update(el: HTMLElement, props: Props): void }
 const text = (v: unknown): string => (typeof v === 'string' ? v : v === undefined || v === null ? '' : String(v));
+
+const shownCsv = new WeakMap<BloodTable, string>();
 
 /**
  * What an agent may choose, and the only properties it may set. Address policy, limits and requests
@@ -33,6 +37,15 @@ export const components: Readonly<Record<string, Component>> = {
       if (d.mode !== mode) d.mode = mode;
       const context = typeof p.context === 'number' ? Math.min(p.context, 1000) : 3;
       if (d.context !== context) d.context = context;
+    },
+  },
+  BloodTable: {
+    tag: 'blood-table',
+    props: ['csv', 'columns'],
+    update(el, p) {
+      const t = el as BloodTable, csv = text(p.csv);
+      if (Array.isArray(p.columns)) t.columns = p.columns as Column[];
+      if (shownCsv.get(t) !== csv) { shownCsv.set(t, csv); void t.loadCsv(csv); }
     },
   },
 };
@@ -63,6 +76,10 @@ export function createLitCatalog({ A2uiLitElement, Catalog, CommonSchemas, z }: 
       newText: CommonSchemas.DynamicString,
       mode: z.enum(['unified', 'split']).default('unified').optional(),
       context: z.number().int().min(0).max(1000).default(3).optional(),
+    }),
+    BloodTable: z.object({
+      csv: CommonSchemas.DynamicString,
+      columns: z.array(z.object({ label: z.string().optional(), type: z.enum(['text', 'number']).optional(), align: z.enum(['start', 'end', 'center']).optional() })).optional(),
     }),
   };
   return new Catalog(CATALOG_ID, '1.0', Object.keys(components).map((name) => {

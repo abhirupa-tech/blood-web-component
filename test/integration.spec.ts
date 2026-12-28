@@ -82,7 +82,7 @@ test('the A2UI catalog is valid and leaves the app its decisions', async () => {
   ajv.addSchema(json('fixtures/common_types.json'));
   const valid = ajv.compile(json('fixtures/catalog_definition.json'));
   expect(valid(catalog), JSON.stringify(valid.errors)).toBe(true);
-  expect(Object.keys(catalog.components)).toEqual(['BloodMarkdown', 'BloodDiff']);
+  expect(Object.keys(catalog.components)).toEqual(['BloodMarkdown', 'BloodDiff', 'BloodTable']);
   expect(JSON.stringify(catalog.components)).not.toMatch(/policy|sources|"src"|limit|request/i);
 });
 

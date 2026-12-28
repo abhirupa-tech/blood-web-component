@@ -1,0 +1,53 @@
+namespace tablew
+
+priv fn show(t: Table) -> str {
+    let out = std.bytes.Bytes.new()
+    for i in 0..t.view.len() {
+        if i > 0 { out.push_byte('/') }
+        for c in 0..t.columns() {
+            if c > 0 { out.push_byte('|') }
+            put_field(t, t.view[i].to_u64() + 1, c, mut out)
+        }
+    }
+    out.into_str_lossy()
+}
+
+priv fn parse(s: str) -> Table {
+    open(s, ',') catch { _ => Table { data: std.bytes.Bytes.new(), folded: std.bytes.Bytes.new(), opts: csv.Options {} } }
+}
+
+priv const PEOPLE: str = "name,age\nÉva,30\nbob,9\nAnn,\n\"Li, \"\"Z\"\"\",100\nbob,-1.5\n"
+
+test "reads quotes and short records" {
+    let t = parse(PEOPLE)
+    assert t.rows() == 5 && t.columns() == 2
+    assert show(t) == "Éva|30/bob|9/Ann|/Li, \"Z\"|100/bob|-1.5"
+}
+
+test "sorts numbers with blanks last, and text without case" {
+    let t = parse(PEOPLE)
+    t.sort(1, true, false); t.filter("")
+    assert show(t) == "bob|-1.5/bob|9/Éva|30/Li, \"Z\"|100/Ann|"
+    t.sort(1, true, true); t.filter("")
+    assert show(t) == "Li, \"Z\"|100/Éva|30/bob|9/bob|-1.5/Ann|"
+    t.sort(0, false, false); t.filter("")
+    assert show(t) == "Ann|/bob|9/bob|-1.5/Li, \"Z\"|100/Éva|30"
+    t.sort(NO_SORT, false, false); t.filter("")
+    assert show(t) == "Éva|30/bob|9/Ann|/Li, \"Z\"|100/bob|-1.5"
+}
+
+test "filters ignoring case and never across fields" {
+    let t = parse(PEOPLE)
+    t.filter("éVA"); assert show(t) == "Éva|30"
+    t.filter("BOB"); assert show(t) == "bob|9/bob|-1.5"
+    t.filter("b9"); assert t.shown() == 0
+    t.filter("z\""); assert t.shown() == 1
+}
+
+test "empty input" {
+    let t = parse("")
+    assert t.rows() == 0 && t.columns() == 0
+    let h = parse("a,b")
+    h.filter("x"); h.sort(0, true, false)
+    assert h.rows() == 0 && h.columns() == 2
+}

@@ -1,0 +1,41 @@
+namespace tablew
+
+/// Returns 0 when the text isn't valid CSV or memory ran out.
+@export("wc_table_open")
+pub fn c_open(input: [u8], delimiter: u32) -> u64 {
+    let t = open(input, delimiter.to_u8()) catch { _ => return 0 }
+    match std.hot.try_box_new<Table>(move t) { .Ok(h) => h, .Err(_) => 0 }
+}
+
+@export("wc_table_rows")
+pub fn c_rows(h: u64) -> i64 {
+    let .Some(t) = std.hot.try_box_take<Table>(h) else { return -2 }
+    let n = t.rows().to_i64()
+    std.hot.box_put<Table>(h, move t)
+    n
+}
+
+/// Sorts, then filters. Returns the number of rows shown.
+@export("wc_table_view")
+pub fn c_view(h: u64, query: [u8], sort: u32, column: u32, flags: u32) -> i64 {
+    let .Some(t) = std.hot.try_box_take<Table>(h) else { return -2 }
+    if sort != 0 { t.sort(column, flags & 1 != 0, flags & 2 != 0) }
+    t.filter(query)
+    let n = t.shown().to_i64()
+    std.hot.box_put<Table>(h, move t)
+    n
+}
+
+/// Stateless, so a call with a larger buffer returns the same rows.
+@export("wc_table_read")
+pub fn c_read(h: u64, from: u32, to: u32, header: u32, mut out: [u8]) -> i64 {
+    let .Some(t) = std.hot.try_box_take<Table>(h) else { return -2 }
+    let b = std.bytes.Bytes.new()
+    t.read(from.to_u64(), to.to_u64(), header != 0, mut b)
+    let n = wire.answer(b.view_of(), mut out)
+    std.hot.box_put<Table>(h, move t)
+    n
+}
+
+@export("wc_table_free")
+pub fn c_free(h: u64) { let _ = std.hot.try_box_drop<Table>(h) }

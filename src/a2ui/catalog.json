@@ -3,9 +3,9 @@
   "$id": "https://abhirupa-tech.github.io/blood-web-component/a2ui/v1/catalog.json",
   "protocolVersion": "1.0",
   "title": "blood-wc catalog",
-  "description": "Components that show agent output: formatted text and code changes.",
+  "description": "Components that show agent output: formatted text, code changes and data.",
   "catalogId": "https://abhirupa-tech.github.io/blood-web-component/a2ui/v1/catalog.json",
-  "instructions": "Use BloodMarkdown for replies, reports and lists. Use BloodDiff to show how a file or text changed; pass both full texts, never a patch. Remote images are blocked unless the app allows their host, and HTML is shown as text, so use neither. These components only display content: to ask a person for approval, pause the run with an AG-UI interrupt.",
+  "instructions": "Use BloodMarkdown for replies, reports and lists. Use BloodDiff to show how a file or text changed; pass both full texts, never a patch. Use BloodTable for data with many rows. Remote images are blocked unless the app allows their host, and HTML is shown as text, so use neither. These components only display content: to ask a person for approval, pause the run with an AG-UI interrupt.",
   "components": {
     "BloodMarkdown": {
       "type": "object",
@@ -61,6 +61,51 @@
         "oldText",
         "newText"
       ]
+    },
+    "BloodTable": {
+      "type": "object",
+      "description": "Shows CSV data that a person can sort, filter and scroll.",
+      "properties": {
+        "component": {
+          "const": "BloodTable"
+        },
+        "csv": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "The data as CSV text. The first line holds the headings."
+        },
+        "columns": {
+          "type": "array",
+          "description": "Labels, types and alignment, in the order of the CSV's columns.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "number"
+                ]
+              },
+              "align": {
+                "type": "string",
+                "enum": [
+                  "start",
+                  "end",
+                  "center"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "component",
+        "csv"
+      ]
     }
   },
   "$defs": {
@@ -71,6 +116,9 @@
         },
         {
           "$ref": "#/components/BloodDiff"
+        },
+        {
+          "$ref": "#/components/BloodTable"
         }
       ],
       "discriminator": {

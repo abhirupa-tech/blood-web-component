@@ -1,0 +1,203 @@
+namespace tablew
+
+pub const NO_SORT: u32 = 0xFFFF_FFFFu32
+
+pub struct Table {
+    priv data: std.bytes.Bytes
+    /// Field ends carry the quoting in their top two bits, so files are limited to 1 GB.
+    priv starts: Vec<u32> = []
+    priv ends: Vec<u32> = []
+    /// The first field of each record, plus one entry for the end. Record 0 is the header.
+    priv records: Vec<u32> = []
+    /// Lower-case text of every row for searching, built at the first search.
+    priv folded: std.bytes.Bytes
+    priv folded_ends: Vec<u32> = []
+    /// Rows in the current order, counted from 0 without the header.
+    priv view: Vec<u32> = []
+    priv order: Vec<u32> = []
+    priv opts: csv.Options
+}
+
+priv const ESCAPED: u32 = 0x4000_0000u32
+priv const END_MASK: u32 = 0x3FFF_FFFFu32
+
+priv struct Sink { priv starts: Vec<u32>, priv ends: Vec<u32>, priv records: Vec<u32>, priv total: u64 = 0 }
+
+impl csv.FieldSink for Sink {
+    @inline(always)
+    fn unescape(_s: Sink) -> bool { false }
+    @inline(always)
+    fn on_field(mut s: Sink, _field: [u8], _opts: csv.Options, span: csv.FieldSpan) {
+        s.starts.push(span.start.to_u32())
+        s.ends.push(span.end.to_u32() | if span.quoting is .Escaped { ESCAPED } else { 0u32 })
+    }
+    @inline(always)
+    fn on_row(mut s: Sink, row: csv.Row) {
+        if row.fields == 0 { return } // a blank line
+        s.total += row.fields
+        s.records.push(s.total.to_u32())
+    }
+}
+
+pub fn open(input: [u8], delimiter: u8) -> Table fails { csv.Error } {
+    let opts = csv.Options { delimiter, max_fields_per_row: 1_000, track_lines: false }
+    let data = std.bytes.Bytes.new()
+    data.push_bytes(input[csv.bom_len(input)..input.len])
+    let sink = Sink { starts: [], ends: [], records: [0u32] }
+    let _ = csv.scan_all<Sink>(data.view_of(), opts, mut sink)?
+    let t = Table { data, starts: move sink.starts, ends: move sink.ends, records: move sink.records, folded: std.bytes.Bytes.new(), opts }
+    let n = t.rows()
+    t.view.reserve(n); t.order.reserve(n)
+    for i in 0..n { t.view.push(i.to_u32()); t.order.push(i.to_u32()) }
+    t
+}
+
+/// Rows without the header.
+pub fn Table.rows(t: Table) -> u64 { let n = t.records.len(); if n < 2 { 0 } else { n - 2 } }
+pub fn Table.shown(t: Table) -> u64 { t.view.len() }
+pub fn Table.columns(t: Table) -> u64 { if t.records.len() < 2 { 0 } else { t.records[1].to_u64() } }
+
+/// Adds one field's text. Missing fields of short records are empty.
+priv fn put_field(t: Table, record: u64, col: u64, mut out: std.bytes.Bytes) {
+    let i = t.records[record].to_u64() + col
+    if i >= t.records[record + 1].to_u64() { return }
+    let from = t.starts[i].to_u64(); let to = (t.ends[i] & END_MASK).to_u64()
+    if t.ends[i] & ESCAPED == 0 { out.push_bytes(t.data.view_range(from, to)); return }
+    // `unescape_into` replaces what its buffer holds, so it gets its own.
+    let one = std.bytes.Bytes.new()
+    csv.unescape_into(t.data.view_of(), t.opts, from, to, mut one)
+    out.push_bytes(one.view_of())
+}
+
+/// Lower case, one character to one character, so no text grows or joins.
+priv fn fold(s: [u8], mut out: std.bytes.Bytes) {
+    let i: u64 = 0
+    while i < s.len {
+        let far = std.bytes.find_non_ascii(s, i, s.len)
+        for b in s[i..far] { out.push_byte(if b >= 'A' && b <= 'Z' { b + 32 } else { b }) }
+        i = far
+        if i == s.len { break }
+        let b = s[i]
+        let n: u64 = if b >= 0xF0u8 { 4 } else if b >= 0xE0u8 { 3 } else { 2 }
+        let end = std.num.min(i + n, s.len)
+        let one = std.text.from_utf8_slice(s[i..end]) ?? ""
+        for c in one.chars() { out.push_scalar(std.text.lower_char(c)) }
+        i = end
+    }
+}
+
+priv const FIELD_END: u8 = 0x1Fu8
+
+priv fn build_folded(mut t: Table) {
+    let cell = std.bytes.Bytes.new()
+    let out = std.bytes.Bytes.with_capacity(t.data.len())
+    let columns = t.columns()
+    for r in 1..t.records.len() - 1 {
+        for c in 0..columns {
+            cell.clear()
+            put_field(t, r, c, mut cell)
+            fold(cell.view_of(), mut out)
+            out.push_byte(FIELD_END)
+        }
+        t.folded_ends.push(out.len().to_u32())
+    }
+    t.folded = move out
+}
+
+/// Shows only rows that contain `query` in any field, ignoring case. Keeps the sort order.
+pub fn Table.filter(mut t: Table, query: [u8]) {
+    t.view.clear()
+    if query.len == 0 { t.view.append_copy(t.order); return }
+    if t.folded_ends.len() == 0 && t.rows() > 0 { build_folded(mut t) }
+    let needle = std.bytes.Bytes.new()
+    fold(query, mut needle)
+    let hit: Vec<bool> = Vec.filled<bool>(t.rows(), false)
+    let text = t.folded.view_of()
+    let ends = t.folded_ends.view_of()
+    let at: u64 = 0
+    let row: u64 = 0
+    while at < text.len {
+        let found = std.bytes.find(text, at, text.len, needle.view_of())
+        if found >= text.len { break }
+        while ends[row].to_u64() <= found { row += 1 }
+        hit[row] = true
+        at = ends[row].to_u64()
+    }
+    for r in t.order { if hit[r.to_u64()] { t.view.push(r) } }
+}
+
+/// Sorts all rows by one column. Equal rows keep their order in the file. The caller filters next.
+pub fn Table.sort(mut t: Table, col: u32, numeric: bool, descending: bool) {
+    let n = t.rows()
+    if col == NO_SORT { for i in 0..n { t.order[i] = i.to_u32() }; return }
+    let cell = std.bytes.Bytes.new()
+    if numeric {
+        let keys: Vec<(u64, u32)> = Vec.with_capacity<(u64, u32)>(n)
+        for r in 0..n {
+            cell.clear()
+            put_field(t, r + 1, col.to_u64(), mut cell)
+            // Anything that isn't a number goes last, in both directions.
+            let x = std.num.parse_f64_bytes(cell.view_of()) ?? std.f64.NAN
+            let key = if x != x { std.u64.MAX } else if descending { std.u64.MAX - 1 - rank(x) } else { rank(x) }
+            keys.push((key, r.to_u32()))
+        }
+        std.slice.sort_unstable(mut keys[0..n])
+        for i in 0..n { t.order[i] = keys[i].1 }
+        return
+    }
+    let text = std.bytes.Bytes.new()
+    let spans: Vec<(u64, u32, u32, u32)> = Vec.with_capacity<(u64, u32, u32, u32)>(n)
+    for r in 0..n {
+        cell.clear()
+        put_field(t, r + 1, col.to_u64(), mut cell)
+        let from = text.len()
+        fold(cell.view_of(), mut text)
+        let s = text.view_range(from, text.len())
+        // The first eight bytes settle most comparisons.
+        let head: u64 = 0
+        for i in 0..8 { head = head << 8u64 | if i < s.len { s[i].to_u64() } else { 0u64 } }
+        spans.push((head, from.to_u32(), text.len().to_u32(), r.to_u32()))
+    }
+    let all = text.view_of()
+    std.slice.sort_unstable_by(mut spans[0..n], |a, b| {
+        let first = a.0.cmp(b.0)
+        let by_text = if first is .Equal { std.bytes.cmp(all[a.1.to_u64()..a.2.to_u64()], all[b.1.to_u64()..b.2.to_u64()]) } else { first }
+        if by_text is .Equal { a.3.cmp(b.3) }
+        else if descending { by_text.reverse() } else { by_text }
+    })
+    for i in 0..n { t.order[i] = spans[i].3 }
+}
+
+/// Maps numbers to integers that sort the same way.
+@overflow(wrap)
+priv fn rank(x: f64) -> u64 {
+    let b = (if x == 0.0 { 0.0 } else { x }).to_bits()
+    if b >> 63u64 == 1u64 { ~b } else { b | (1u64 << 63u64) }
+}
+
+/// Rows `from..to` of the view. Layout, little-endian: rows, columns; then per row its number in the
+/// file and each field's UTF-16 length; then the text. `header` reads the header instead.
+pub fn Table.read(t: Table, from: u64, to: u64, header: bool, mut out: std.bytes.Bytes) {
+    out.clear()
+    let columns = t.columns()
+    let end = if header { std.num.min(1u64, columns) } else { std.num.min(to, t.view.len()) }
+    let start = if header { 0 } else { std.num.min(from, end) }
+    out.push_u32_le((end - start).to_u32())
+    out.push_u32_le(columns.to_u32())
+    let text = std.bytes.Bytes.new()
+    for i in start..end {
+        let row = if header { 0u32 } else { t.view[i] }
+        out.push_u32_le(row)
+        for c in 0..columns {
+            let at = text.len()
+            put_field(t, if header { 0 } else { row.to_u64() + 1 }, c, mut text)
+            let units: u32 = 0
+            for b in text.view_range(at, text.len()) {
+                if (b & 0xC0u8) != 0x80u8 { units += 1 }
+                if b >= 0xF0u8 { units += 1 }
+            }
+            out.push_u32_le(units)
+        }
+    }
+    out.push_bytes(text.view_of())
+}

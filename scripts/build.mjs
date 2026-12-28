@@ -10,6 +10,8 @@ const only = process.argv[2];
 const dist = join(root, 'dist');
 /** Blood workspace member to file name. */
 const MODULES = { md: 'mdw', diff: 'diffw', table: 'tablew' };
+/** The table exists for speed; the others are kept small. */
+const OPT = { md: 'z', diff: 'z', table: '3' };
 export const ENTRIES = ['index', 'markdown', 'sources', 'diff', 'reasoning', 'json', 'tool-call', 'request', 'table', 'ag-ui', 'a2ui/index']
   .filter((e) => existsSync(join(root, 'src', `${e}.ts`)));
 const present = Object.entries(MODULES).filter(([, dir]) => existsSync(join(root, 'core', dir)));
@@ -18,7 +20,7 @@ mkdirSync(dist, { recursive: true });
 if (only !== 'js') {
   for (const [name, dir] of present) {
     const out = join(dist, `${name}.wasm`);
-    await blood(['build', dir, '--emit', 'cdylib', '--target', 'wasm32-unknown-unknown', '--opt', 'z', '--lto', 'full', '-o', out]);
+    await blood(['build', dir, '--emit', 'cdylib', '--target', 'wasm32-unknown-unknown', '--opt', OPT[name], '--lto', 'full', '-o', out]);
     execFileSync(join(root, 'node_modules/.bin/wasm-opt'), [out, '-Oz', '--all-features', '--strip-debug', '--strip-producers', '-o', out], { stdio: 'inherit' });
     const bytes = readFileSync(out);
     const imports = WebAssembly.Module.imports(new WebAssembly.Module(bytes));
