@@ -17,6 +17,9 @@ const MAX_CELL = 1_000;
 const MAX_HEIGHT = 8_000_000;
 const SPARE = 5;
 
+/** Frees the data of tables that were removed and forgotten. */
+const forgotten = new FinalizationRegistry<TableEngine>((engine) => engine.free());
+
 const css = `
 :host { border: 1px solid var(--_line); border-radius: var(--_radius); }
 .bar { display: flex; flex-wrap: wrap; gap: .4em 1em; align-items: center; padding: .5em .7em; }
@@ -96,8 +99,9 @@ export class BloodTable extends BloodElement {
     try {
       const engine = await BloodEngine.open(bytes);
       if (job !== this.#load) return engine.free();
-      this.#engine?.free();
+      this.#free();
       this.#engine = engine;
+      forgotten.register(this, engine, engine);
     } catch (error) {
       if (job !== this.#load) return;
       console.error('blood-table:', error);
@@ -112,8 +116,10 @@ export class BloodTable extends BloodElement {
     this.#view();
   }
 
-  /** Frees the data. Call this when you remove a large table for good. */
-  clear(): void { this.#load++; this.#engine?.free(); this.#engine = null; this.#grid.hidden = true; this.#count.textContent = ''; }
+  #free(): void { if (this.#engine) { forgotten.unregister(this.#engine); this.#engine.free(); } this.#engine = null; }
+
+  /** Removes the data and frees its memory now, instead of some time after the table is gone. */
+  clear(): void { this.#load++; this.#free(); this.#grid.hidden = true; this.#count.textContent = ''; }
 
   async #download(url: string): Promise<void> {
     this.#say('Loading…');
@@ -154,7 +160,11 @@ export class BloodTable extends BloodElement {
     });
   }
 
-  #align(c: number): string { return this.#columns[c]?.align ?? (this.#numeric[c] ? 'end' : 'start'); }
+  #align(c: number): string {
+    const align = this.#columns[c]?.align;
+    // An agent can supply columns, so only known values become a class.
+    return align === 'start' || align === 'end' || align === 'center' ? align : this.#numeric[c] ? 'end' : 'start';
+  }
 
   #header(): void {
     if (!this.#engine) return;

@@ -881,7 +881,7 @@
               "kind": "method",
               "name": "clear",
               "parameters": [],
-              "description": "Frees the data."
+              "description": "Removes the data and frees its memory."
             },
             {
               "kind": "field",

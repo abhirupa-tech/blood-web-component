@@ -55,6 +55,16 @@ test('every row of a very long table can be reached', async ({ strict: page }) =
   await expect(el.locator('.active')).toBeInViewport();
 });
 
+test('columns from an agent can only pick known settings', async ({ strict: page }) => {
+  const el = await load(page, CSV);
+  await page.evaluate(() => { document.querySelector('blood-table')!.columns = [{ label: '<b>Who</b>\u200b', align: 'active hidden' as never }, { align: 'center' }]; });
+  await expect(el.getByRole('columnheader').first()).toHaveText('<b>Who</b>zero-width space');
+  await expect(el.locator('.rows .cell').nth(0)).toHaveClass('cell start');
+  await expect(el.locator('.rows .cell').nth(1)).toHaveClass('cell center');
+  await page.evaluate(() => { const t = document.querySelector('blood-table')!; t.clear(); t.clear(); return t.loadCsv('a\n1\n'); });
+  await expect(el.locator('.rows .cell')).toHaveText('1');
+});
+
 test('bad, empty and oversized files give a message', async ({ strict: page }) => {
   const el = await load(page, 'a,b\n"1,2\n');
   await expect(el.locator('.message')).toHaveText('This is not valid CSV.');
