@@ -10,3 +10,6 @@ addons.setConfig({
       : { appBg: '#f7f7f8', appContentBg: '#ffffff', barBg: '#ffffff', colorSecondary: '#1c1b1f', barSelectedColor: '#1c1b1f' }),
   }),
 });
+
+// The menu lists one documentation page per component. Its examples are on that page.
+addons.register('docs-only', (api) => { void api.setFilter('docs-only', (item) => item.type === 'docs' || !item.title.startsWith('Components/')); });

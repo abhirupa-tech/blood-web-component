@@ -28,6 +28,16 @@ for (const { id, title, name, type } of stories.filter((s) => s.type === 'story'
   });
 }
 
+test('the menu lists one page per component, without its examples', async ({ page }) => {
+  await page.goto('/storybook-static/index.html');
+  const menu = page.locator('#storybook-explorer-tree');
+  await expect(menu.locator('[data-item-id="security-lab--lab"]')).toBeVisible();
+  const pages = stories.filter((s) => s.title.startsWith('Components/') && s.type === 'docs').map((s) => s.id);
+  expect(pages).toHaveLength(8);
+  const shown = await menu.locator('[data-item-id^="components-"]').evaluateAll((items) => items.map((i) => (i as HTMLElement).dataset.itemId));
+  expect(shown.sort()).toEqual(pages.sort());
+});
+
 test('any accent stays readable, in light and dark', async ({ page }) => {
   await page.goto('/storybook-static/iframe.html?id=theming--default&viewMode=story');
   await expect(page.locator('blood-markdown a')).toBeVisible();
