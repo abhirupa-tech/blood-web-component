@@ -40,8 +40,8 @@ The elements use your page's font and follow its light or dark mode, through the
 ```css
 :root {
   color-scheme: light dark;   /* follow the reader's system; or just `light` or `dark` */
-  --blood-accent: #4f5bd5;    /* links, focus and selection, plus a light tint on cards */
-  --blood-radius: 12px;       /* 16px by default; 0 makes everything square */
+  --blood-accent: #2563eb;    /* main button, links, focus and selection */
+  --blood-radius: 8px;        /* 16px by default; 0 makes everything square */
   --blood-space: .85em;       /* inner spacing, 1em by default */
 }
 ```

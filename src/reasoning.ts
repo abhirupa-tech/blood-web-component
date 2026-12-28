@@ -1,39 +1,44 @@
 import './markdown.ts';
 import type { BloodMarkdown, UrlPolicy } from './markdown.ts';
-import { BloodElement, cardCss, define, h } from './shell/element.ts';
+import { BloodElement, define, h } from './shell/element.ts';
+import { CHEVRON, icon, iconCss } from './shell/icon.ts';
 
 const css = `
-${cardCss}
-summary { display: flex; align-items: center; gap: .6em; padding: calc(var(--_space) * .7) calc(var(--_space) * 1.1); cursor: pointer; color: var(--_quiet); font-size: .92em; font-weight: 500; border-radius: var(--_radius); list-style: none; }
+${iconCss}:host { font-size: .8125em; line-height: 1.45; }
+summary { display: inline-flex; align-items: center; gap: .45em; min-block-size: 24px; padding-inline-end: .3em; cursor: pointer; list-style: none; font-weight: 500; color: var(--_quiet); }
 summary::-webkit-details-marker { display: none; }
-summary::before { content: ''; inline-size: .42em; block-size: .42em; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
-:dir(rtl) > summary::before { transform: rotate(135deg); } [open] > summary::before { transform: rotate(45deg); }
-summary:hover { background: var(--_soft); } summary:focus-visible { outline-offset: -2px; }
-blood-markdown { padding: 0 calc(var(--_space) * 1.1) var(--_space); font-size: .95em; }
+summary:hover { color: inherit; } [open] .chevron { transform: rotate(180deg); }
+blood-markdown { margin-block-start: .35em; padding-inline-start: 1.1em; border-inline-start: 2px solid color-mix(in srgb, currentColor 16%, transparent); font-size: 1em; line-height: 1.5; color: var(--_quiet); --_gap: .4em; }
 @media (prefers-reduced-motion: no-preference) {
-  summary::before { transition: transform .2s cubic-bezier(.2, 0, 0, 1); }
-  .thinking { color: var(--_ink); animation: pulse 1.6s ease-in-out infinite; }
-  @keyframes pulse { 50% { opacity: .8; } }
+  .chevron { transition: transform .2s cubic-bezier(.2, 0, 0, 1); }
+  /* Full-strength text, so it stays readable at the faintest point. */
+  summary:has(.thinking) { color: inherit; }
+  .thinking { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .75; } }
 }
 `;
 
 /** Shows an agent's reasoning in a section that starts closed. */
 export class BloodReasoning extends BloodElement {
+  #chevron = icon(CHEVRON);
   #label = h('span', { part: 'label' }, 'Reasoning');
-  #details = h('details', { part: 'details' }, h('summary', { part: 'summary' }, this.#label));
+  #details = h('details', { part: 'details' }, h('summary', { part: 'summary' }, icon('M12 3.5 14 10l6.5 2L14 14l-2 6.5L10 14l-6.5-2L10 10Z'), this.#label, this.#chevron));
   #text = '';
+  #started = 0;
+  #duration: number | null = null;
   #status: 'thinking' | 'done' = 'done';
   #body: BloodMarkdown | null = null;
   #policy: UrlPolicy = {};
 
   constructor() {
     super(css);
+    this.#chevron.classList.add('chevron');
     this.view.append(this.#details);
     // Nothing is formatted until someone looks.
     this.#details.addEventListener('toggle', () => { if (this.#details.open && !this.#body) this.#show(); });
   }
 
-  connectedCallback(): void { this.upgrade('value', 'status', 'urlPolicy', 'open'); }
+  connectedCallback(): void { this.upgrade('value', 'status', 'duration', 'urlPolicy', 'open'); }
 
   get value(): string { return this.#text; }
   set value(text: string) { this.#text = String(text ?? ''); this.status = 'done'; if (this.#body) this.#body.value = this.#text; }
@@ -50,8 +55,23 @@ export class BloodReasoning extends BloodElement {
 
   get status(): 'thinking' | 'done' { return this.#status; }
   set status(status: 'thinking' | 'done') {
-    this.#status = status === 'thinking' ? 'thinking' : 'done';
-    this.#label.textContent = this.#status === 'thinking' ? 'Thinking…' : 'Reasoning';
+    const next = status === 'thinking' ? 'thinking' : 'done';
+    if (next !== this.#status) {
+      if (next === 'thinking') { this.#started = performance.now(); this.#duration = null; }
+      else this.#duration = (performance.now() - this.#started) / 1000;
+    }
+    this.#status = next;
+    this.#title();
+  }
+
+  /** How long the agent thought, in seconds. Timed while it streams; set it for a saved conversation. */
+  get duration(): number | null { return this.#duration; }
+  set duration(seconds: number | null) { this.#duration = typeof seconds === 'number' && seconds >= 0 && seconds < Infinity ? seconds : null; this.#title(); }
+
+  #title(): void {
+    const s = this.#duration === null ? 0 : Math.max(1, Math.round(this.#duration));
+    const time = s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`;
+    this.#label.textContent = this.#status === 'thinking' ? 'Thinking…' : s ? `Thought for ${time}` : 'Reasoning';
     this.#label.className = this.#status;
   }
 

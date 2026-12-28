@@ -2,19 +2,20 @@
 
 const BASE = `
 :host { display: block; contain: content; overflow-wrap: anywhere; font: inherit; color: inherit;
-  /* One accent sets the mood: cards, links and selection are all mixed from it. */
-  --_seed: var(--blood-accent, light-dark(#1c1b1f, #e6e1e5));
+  /* Quiet by default: one ink, one thin line, one faint fill. The accent is only for links, focus and selection. */
+  --_seed: var(--blood-accent, light-dark(#0f0f0f, #ededed));
   /* Lightness is limited, so text and fills stay readable whatever accent is chosen. */
   --_accent: light-dark(oklch(from var(--_seed) min(l, .5) c h), oklch(from var(--_seed) max(l, .8) c h));
   --_on-accent: light-dark(#fff, #141316);
-  --_card: var(--blood-background, light-dark(color-mix(in oklab, var(--_seed) 4%, #fff), color-mix(in oklab, var(--_seed) 7%, #121214)));
-  --_ink: var(--blood-text, light-dark(#1c1b1f, #e6e1e5));
-  --_line: var(--blood-border, color-mix(in srgb, currentColor 12%, transparent));
-  --_soft: var(--blood-surface, color-mix(in srgb, currentColor 6%, transparent));
-  --_quiet: var(--blood-muted, color-mix(in srgb, currentColor 72%, transparent));
-  --_danger: var(--blood-danger, light-dark(#a40e26, #ffb4ab));
+  --_card: var(--blood-background, light-dark(#fff, #111113));
+  --_ink: var(--blood-text, light-dark(#0f0f0f, #ededed));
+  --_line: var(--blood-border, color-mix(in srgb, currentColor 10%, transparent));
+  --_soft: var(--blood-surface, color-mix(in srgb, currentColor 5%, transparent));
+  --_quiet: var(--blood-muted, color-mix(in srgb, currentColor 68%, transparent));
+  --_danger: var(--blood-danger, light-dark(#c01c1c, #ff9b94));
+  --_ok: var(--blood-success, light-dark(#157a3b, #5fd98a)); --_warn: var(--blood-warning, light-dark(#a34a05, #f5b942));
   --_radius: var(--blood-radius, 16px);
-  --_inner: calc(var(--_radius) * .625); --_small: calc(var(--_radius) * .375);
+  --_inner: calc(var(--_radius) * .75); --_small: calc(var(--_radius) * .375);
   --_pill: calc(var(--_radius) * 10); /* square corners when the radius is 0 */
   --_space: var(--blood-space, 1em);
   --_mono: var(--blood-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); }
@@ -22,23 +23,31 @@ const BASE = `
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--_accent); outline-offset: 2px; }
-button { font: inherit; font-size: .9em; font-weight: 500; color: inherit; background: var(--_soft); border: 1px solid transparent; border-radius: var(--_pill); padding: .3em 1em; min-block-size: 24px; cursor: pointer; }
-button:hover:not(:disabled) { background: color-mix(in srgb, currentColor 14%, transparent); }
-button:active:not(:disabled) { background: color-mix(in srgb, currentColor 20%, transparent); }
-textarea, select, input:not([type=radio], [type=checkbox]) { font: inherit; color: inherit; background: var(--_soft); border: 1px solid color-mix(in srgb, currentColor 55%, transparent); border-radius: var(--_inner); padding: .5em .8em; }
+button { font: inherit; font-weight: 500; color: inherit; background: none; border: 1px solid color-mix(in srgb, currentColor 17%, transparent); border-radius: var(--_pill); padding: .3em 1em; min-block-size: 24px; cursor: pointer; }
+button:hover:not(:disabled) { background: color-mix(in srgb, currentColor 6%, transparent); }
+button:active:not(:disabled) { background: color-mix(in srgb, currentColor 12%, transparent); }
+textarea, select, input:not([type=radio], [type=checkbox]) { font: inherit; color: inherit; background: none; border: 1px solid color-mix(in srgb, currentColor 50%, transparent); border-radius: var(--_inner); padding: .5em .8em; }
 option { color: var(--_ink); background: var(--_card); }
 input { accent-color: var(--_accent); }
 summary { border-radius: var(--_small); }
-.notice { margin: .5em 0; padding: .5em .8em; border-radius: var(--_inner); background: var(--_soft); }
-.source { white-space: pre-wrap; margin: 0; font: inherit; }
+.notice { margin: .5em 0; font-size: .8125em; color: var(--_quiet); }
+/* Read aloud, but not shown. */
+.sr { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 @media (prefers-reduced-motion: no-preference) { :host { scroll-behavior: smooth; } button, summary { transition: background-color .15s cubic-bezier(.2, 0, 0, 1); } }
 @media (forced-colors: active) { button { border-color: ButtonBorder; } }
 `;
 
-/** The filled, rounded container that most elements sit in. It sets its own text colour, so it reads well on any page. */
+/** The outlined container for elements that need an edge. It sets its own text colour, so it reads well on any page. */
 export const cardCss = `
-:host { color: var(--_ink); background: var(--_card); border: 1px solid var(--blood-border, transparent); border-radius: var(--_radius); box-shadow: var(--blood-shadow, none); }
+:host { font-size: .8125em; line-height: 1.45; color: var(--_ink); background: var(--_card); border: 1px solid var(--_line); border-radius: var(--_radius); box-shadow: var(--blood-shadow, none); }
 @media (forced-colors: active) { :host { border-color: CanvasText; } }
+`;
+
+/** A small tinted label for a state. Its colour comes from `--_tone`. */
+export const pillCss = `
+.pill { flex: none; padding: .3em .8em; font-size: .846em; font-weight: 500; line-height: 1.25; letter-spacing: .04em; text-transform: uppercase; border-radius: var(--_pill); color: var(--_tone); background: color-mix(in srgb, var(--_tone) 8%, transparent); }
+.pill::before { content: ''; display: inline-block; inline-size: .55em; block-size: .55em; margin-inline-end: .55em; vertical-align: .08em; border-radius: 50%; background: currentColor; }
+@media (forced-colors: active) { .pill { border: 1px solid; } }
 `;
 
 const sheets = new Map<string, CSSStyleSheet>();

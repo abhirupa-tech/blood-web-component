@@ -16,7 +16,7 @@ const sent = (page: Page) => page.evaluate(() => (globalThis as any).sent);
 test('approving fires one response in AG-UI format', async ({ strict: page }) => {
   const el = await show(page, [{ id: 'i1', reason: 'tool_call', toolCallId: 't1', message: 'Totally safe <b>!</b>', responseSchema: approval }], [email]);
   await expect(el.locator('h2')).toHaveText('The agent wants to run send_email');
-  await expect(el.locator('pre')).toHaveText('{\n  "to": "a@b.co",\n  "body": "hi"\n}');
+  await expect(el.locator('.inputs > div')).toHaveText(['to"a@b.co"', 'body"hi"']);
   await expect(el.locator('h3').last()).toHaveText('What the agent says about it (not verified)');
   await expect(el.locator('blockquote')).toHaveText('Totally safe <b>!</b>');
   await el.getByRole('button', { name: 'Approve' }).dblclick();
@@ -51,6 +51,17 @@ test('hidden characters in names, inputs and claims are labelled', async ({ stri
   await expect(el.locator('.hidden')).toHaveText(['right-to-left override', 'left-to-right isolate', 'zero-width space']);
 });
 
+test('input rows keep repeated, odd and nested values exactly as sent', async ({ strict: page }) => {
+  const args = '{"a":1.0,"a":"1","":null," b ":[],"c":{"d":[1e3]},"x\\": 1":"<b>"}';
+  const el = await show(page, [{ id: 'i1', reason: 'tool_call', toolCallId: 't1' }], [{ ...email, args }]);
+  await expect(el.locator('dt')).toHaveText(['a', 'a', '""', '" b "', 'c', 'x\\": 1'], { useInnerText: false });
+  expect(await el.locator('dd').allTextContents()).toEqual(['1.0', '"1"', 'null', '[]', '{\n  "d": [\n    1e3\n  ]\n}', '"<b>"']);
+  for (const other of ['[1,2]', '{}', '"text"', '{"a":']) {
+    await page.evaluate((args) => { document.querySelector('blood-request')!.toolCalls = [{ id: 't1', name: 'x', args }]; }, other);
+    await expect(el.locator('pre.inputs')).toHaveText(other === '[1,2]' ? '[\n  1,\n  2\n]' : other);
+  }
+});
+
 test('edits show as a diff and are sent in full', async ({ strict: page }) => {
   const el = await show(page, [{ id: 'i1', reason: 'tool_call', toolCallId: 't1', responseSchema: editable }], [email]);
   await el.getByRole('button', { name: 'Edit inputs' }).click();
@@ -68,7 +79,7 @@ test('editing is offered only when the schema allows it and values survive it', 
   let el = await show(page, [{ id: 'i1', reason: 'tool_call', toolCallId: 't1', responseSchema: approval }], [email]);
   await expect(el.getByRole('button', { name: 'Edit inputs' })).toHaveCount(0);
   el = await show(page, [{ id: 'i2', reason: 'tool_call', toolCallId: 't1', responseSchema: editable }], [{ ...email, args: '{"id":12345678901234567890}' }]);
-  await expect(el.locator('pre')).toContainText('12345678901234567890');
+  await expect(el.locator('dd')).toHaveText('12345678901234567890');
   await expect(el.getByRole('button', { name: 'Edit inputs' })).toHaveCount(0);
   await expect(el.locator('.hint')).toContainText('too precise');
 });

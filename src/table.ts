@@ -22,20 +22,22 @@ const forgotten = new FinalizationRegistry<TableEngine>((engine) => engine.free(
 
 const css = `
 ${cardCss}
-.bar { display: flex; flex-wrap: wrap; gap: .4em 1em; align-items: center; padding: calc(var(--_space) * .7); }
-input[type=search] { flex: 1 1 12em; min-inline-size: 0; padding: .45em 1.1em; border-radius: var(--_pill); }
-.count { color: var(--_quiet); font-size: .875em; padding-inline-end: .4em; }
+.bar { display: flex; flex-wrap: wrap; gap: .4em 1em; align-items: center; padding: calc(var(--_space) * .35) var(--_space); border-block-end: 1px solid var(--_line); }
+input[type=search] { flex: 1 1 12em; min-inline-size: 0; padding: .45em 0; border: 0; } input[type=search]::placeholder { color: var(--_quiet); opacity: 1; }
+.count { color: var(--_quiet); }
 .grid { position: relative; overflow: auto; block-size: var(--blood-table-height, 24em); contain: strict; }
-.row { display: grid; grid-template-columns: repeat(var(--_columns, 1), minmax(9em, 1fr)); min-inline-size: calc(9em * var(--_columns, 1)); block-size: 2.25em; border-block-end: 1px solid var(--_line); }
-.head { position: sticky; inset-block-start: 0; z-index: 1; background: var(--_card); }
-.head button { inline-size: 100%; block-size: 100%; padding: 0 1em; border: 0; border-radius: 0; font-weight: 600; text-align: inherit; color: var(--_quiet); background: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.head button::after { content: ' ↕'; content: ' ↕' / ''; opacity: .5; }
+.row { display: grid; grid-template-columns: repeat(var(--_columns, 1), minmax(9em, 1fr)); min-inline-size: calc(9em * var(--_columns, 1)); block-size: 2.6em; border-block-end: 1px solid var(--_line); }
+.head { position: sticky; inset-block-start: 0; z-index: 1; background: linear-gradient(var(--_soft), var(--_soft)) var(--_card); }
+.head button { inline-size: 100%; block-size: 100%; position: relative; padding: 0 1em; border: 0; border-radius: 0; text-align: inherit; color: var(--_quiet); background: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.head button::after { content: ' ↕'; content: ' ↕' / ''; opacity: .55; } @media (hover: hover) { [aria-sort=none] button:not(:hover, :focus-visible)::after { opacity: 0; } }
+/* On numbers, the arrow sits in the margin, so the heading lines up with its column. */
+.head .end button::after { position: absolute; inset-inline-end: .15em; }
 [aria-sort=ascending] button::after { content: ' ↑'; content: ' ↑' / ''; opacity: 1; } [aria-sort=descending] button::after { content: ' ↓'; content: ' ↓' / ''; opacity: 1; }
 .body { position: relative; } .rows { position: absolute; inset-block-start: 0; inset-inline: 0; }
-.cell { padding: 0 1em; line-height: 2.25em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cell { padding: 0 1em; line-height: 2.6em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .end { text-align: end; font-variant-numeric: tabular-nums; } .center { text-align: center; }
 .rows .row { cursor: default; } .rows .row:hover { background: var(--_soft); }
-.active { outline: 2px solid var(--_accent); outline-offset: -2px; } .grid:not(:focus) .active { outline-color: var(--_line); }
+.active { outline: 2px solid var(--_accent); outline-offset: -2px; } .grid:not(:focus) .active { outline-color: transparent; }
 .message { padding: 1em; margin: 0; }
 ${hiddenCss}`;
 

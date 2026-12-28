@@ -12,16 +12,26 @@ const MAX_STRING = 2_000;
 /** Longer invalid text is cut, with a notice. */
 const MAX_TEXT = 100_000;
 
+/** A thin chevron in place of the browser's triangle. */
+const chevronCss = `
+summary { list-style: none; } summary::-webkit-details-marker { display: none; }
+summary::before { content: ''; flex: none; display: inline-block; inline-size: .38em; block-size: .38em; margin-inline: .1em .55em; vertical-align: .14em; border: solid; border-width: 0 1px 1px 0; opacity: .7; transform: rotate(-45deg); }
+:dir(rtl) > summary::before { transform: rotate(135deg); } [open] > summary::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: no-preference) { summary::before { transition: transform .2s cubic-bezier(.2, 0, 0, 1); } }
+`;
+
 const css = `
-:host { font-family: var(--_mono); font-size: .875em; line-height: 1.6; }
-details > .items { padding-inline-start: 1.2em; margin-inline-start: .35em; border-inline-start: 1px solid var(--_line); }
-.leaf { padding-inline-start: 1.05em; }
+${chevronCss}
+:host { font-family: var(--_mono); font-size: .75em; line-height: 1.6; }
+details > .items { padding-inline-start: 1.1em; margin-inline-start: .28em; border-inline-start: 1px solid var(--_line); }
+.leaf { padding-inline-start: 1.05em; } .items:not(:has(> details)) > .leaf { padding-inline-start: 0; }
 summary { cursor: pointer; } summary:hover { background: var(--_soft); }
-.key { color: var(--blood-key, light-dark(#0550ae, #79c0ff)); } .count { color: var(--_quiet); }
-.string { white-space: pre-wrap; color: var(--blood-string, light-dark(#0a6b3a, #7ee0a0)); }
-button { padding: 0 .8em; margin-inline-start: .4em; font-family: system-ui, sans-serif; font-size: .9em; }
-.source { font-family: inherit; }
-${hiddenCss}`;
+.key { color: var(--blood-key, var(--_quiet)); } .count { color: var(--_quiet); }
+.string { white-space: pre-wrap; color: var(--blood-string, inherit); }
+button { padding: 0 .8em; margin-inline-start: .4em; font-family: system-ui, sans-serif; }
+.source { white-space: pre-wrap; margin: 0; font: inherit; }
+${hiddenCss}
+`;
 
 /** Shows JSON as a tree that opens one level at a time. Every value is shown exactly as sent. */
 export class BloodJson extends BloodElement {
@@ -83,12 +93,12 @@ export class BloodJson extends BloodElement {
     }
     const list = text[e.start] === '[';
     const size = `${e.count.toLocaleString()} ${list ? (e.count === 1 ? 'item' : 'items') : e.count === 1 ? 'key' : 'keys'}`;
-    const details = h('details', {}, h('summary', {}, ...label, list ? '[ ' : '{ ', h('span', { class: 'count' }, size), list ? ' ]' : ' }'));
+    const details = h('details', {}, h('summary', depth ? {} : { part: 'root' }, ...label, list ? '[ ' : '{ ', h('span', { class: 'count' }, size), list ? ' ]' : ' }'));
     let built = false;
     details.addEventListener('toggle', () => {
       if (built || !details.open) return;
       built = true;
-      const items = h('div', { class: 'items' });
+      const items = h('div', { class: 'items', ...(depth ? {} : { part: 'entries' }) });
       if (depth >= MAX_DEPTH) items.append(notice(`Data nested deeper than ${MAX_DEPTH} levels is not shown.`));
       else this.#fill(items, entries(text, e.start), 0, depth + 1);
       details.append(items);

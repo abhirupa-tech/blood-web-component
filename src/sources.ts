@@ -10,12 +10,14 @@ export interface Source {
 }
 
 const css = `
-h2 { margin: 0 0 .5em; font-size: .82em; font-weight: 500; color: var(--_quiet); }
-ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .4em; }
-li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8em; align-items: center; padding: calc(var(--_space) * .6) calc(var(--_space) * .9); color: var(--_ink); background: var(--_card); border-radius: var(--_inner); }
-li:target, li.current { outline: 2px solid var(--_accent); outline-offset: -2px; }
-.id { min-inline-size: 1.9em; padding: .1em .45em; font-size: .82em; text-align: center; border-radius: 2em; background: var(--_soft); }
-.address { display: block; font-size: .85em; color: var(--_quiet); }
+:host { font-size: .8125em; line-height: 1.45; }
+h2 { margin: 0 0 .4em; font-size: .846em; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--_quiet); }
+ol { list-style: none; margin: 0; padding: 0; }
+li { display: flex; gap: .75em; align-items: baseline; padding-block: calc(var(--_space) * .6); } li + li { border-block-start: 1px solid var(--_line); }
+li > :last-child { min-inline-size: 0; }
+li:target, li.current { background: var(--_soft); border-radius: var(--_small); outline: 1px solid var(--_accent); }
+.id { flex: none; min-inline-size: 1.8em; padding-inline: .5em; font-size: .846em; font-weight: 500; line-height: 1.65; text-align: center; color: var(--_quiet); background: var(--_soft); border-radius: var(--_pill); font-variant-numeric: tabular-nums; }
+a { font-weight: 500; } .address { display: block; margin-block-start: .1em; color: var(--_quiet); }
 ${linkCss}
 `;
 

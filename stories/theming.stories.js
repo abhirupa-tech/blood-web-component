@@ -1,7 +1,7 @@
 import { el } from './dom.js';
 
 const sample = () => [
-  el('blood-reasoning', { value: 'The order is 12 days old, so it can be refunded.' }),
+  el('blood-reasoning', { duration: 12, open: true, value: 'The order is 12 days old, so it can be refunded.\n\nChecking how the customer paid.' }),
   el('blood-markdown', { value: 'Order **1042** qualifies for a refund under the [returns policy](https://example.com/returns). Run `refund` to send it.\n\n- [x] Check the date\n- [ ] Send the money' }),
   el('blood-tool-call', { name: 'search_orders', status: 'done', args: { limit: 5, status: 'open' }, result: 'Found 2 orders.' }),
   Object.assign(el('blood-request'), { requests: [{ id: 'theme', reason: 'input_required', message: 'How should I send it?', responseSchema: { type: 'object', properties: { method: { type: 'string', title: 'Method', enum: ['Card', 'Bank transfer'] } }, required: ['method'] } }] }),
@@ -19,7 +19,7 @@ export const LightAndDark = {
 };
 
 const PRESETS = {
-  Ink: {}, Indigo: { accent: '#4f5bd5' }, Teal: { accent: '#00796b' }, Crimson: { accent: '#b3123f' }, Amber: { accent: '#c77700' },
+  Ink: {}, Blue: { accent: '#2563eb' }, Violet: { accent: '#7c3aed' }, Teal: { accent: '#00796b' }, Crimson: { accent: '#b3123f' }, Amber: { accent: '#c77700' },
   Compact: { radius: 6, space: 0.75 }, Square: { radius: 0 }, Raised: { shadow: true, radius: 20 },
 };
 const START = { accent: '', radius: 16, space: 1, shadow: false };
@@ -45,7 +45,7 @@ export const ThemeBuilder = {
       };
       for (const k of ['accent', 'radius', 'space', 'shadow']) preview.style.removeProperty(`--blood-${k}`);
       for (const [k, v] of Object.entries(css)) preview.style.setProperty(k, v);
-      accent.value = theme.accent || '#1c1b1f'; radius.value = theme.radius; space.value = theme.space; shadow.checked = theme.shadow;
+      accent.value = theme.accent || '#0f0f0f'; radius.value = theme.radius; space.value = theme.space; shadow.checked = theme.shadow;
       for (const b of presets) b.setAttribute('aria-pressed', String(b.textContent === preset));
       const rules = Object.entries(css).map(([k, v]) => `  ${k}: ${v};`);
       code.textContent = rules.length ? `:root {\n${rules.join('\n')}\n}` : '/* The default theme needs no CSS. */';

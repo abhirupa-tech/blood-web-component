@@ -1,6 +1,6 @@
-import { BloodElement, cardCss, define, h } from './shell/element.ts';
+import { BloodElement, cardCss, define, h, pillCss } from './shell/element.ts';
 import { addVisible, hiddenCss } from './shell/hidden.ts';
-import { inexact, pretty } from './shell/scan.ts';
+import { entries, inexact, pretty, trim } from './shell/scan.ts';
 
 /** An AG-UI interrupt: something the agent needs from a person before it can go on. */
 export interface Interrupt {
@@ -35,28 +35,36 @@ const MAX_FIELDS = 20;
 const MAX_CHOICES = 100;
 
 const css = `
-${cardCss}
-:host { --_warn: var(--blood-warning, light-dark(#9a6700, #f0c04a)); padding: calc(var(--_space) * 1.2); background: color-mix(in oklab, var(--blood-warning, light-dark(#ffb300, #f0c04a)) 9%, var(--_card)); }
-section + section { margin-block-start: 1.2em; padding-block-start: 1.2em; border-block-start: 1px solid var(--_line); }
-h2 { margin: 0 0 .6em; font-size: 1.08em; font-weight: 600; } h3 { margin: 1em 0 .4em; font-size: .82em; font-weight: 500; color: var(--_quiet); }
-h2::before { content: ''; display: inline-block; inline-size: .55em; block-size: .55em; margin-inline-end: .55em; vertical-align: .08em; border-radius: 50%; background: var(--_warn); }
-.tool { font-family: var(--_mono); font-size: .95em; }
-blockquote { margin: .3em 0; padding-inline-start: .9em; border-inline-start: 2px solid color-mix(in srgb, currentColor 30%, transparent); white-space: pre-wrap; }
-pre { margin: 0; padding: calc(var(--_space) * .8) var(--_space); background: var(--_soft); border-radius: var(--_inner); white-space: pre-wrap; font: .875em/1.6 var(--_mono); }
-fieldset { border: 0; padding: 0; margin: .9em 0 0; min-inline-size: 0; }
-label, legend { display: block; padding: 0; font-weight: 500; } .choice { display: flex; gap: .6em; align-items: center; font-weight: 400; min-block-size: 32px; }
-.hint { margin: .1em 0 .3em; font-size: .875em; color: var(--_quiet); }
+${cardCss}${pillCss}
+:host { padding: calc(var(--_space) * 1.54); }
+section + section { margin-block-start: 1.1em; padding-block-start: 1.1em; border-block-start: 1px solid var(--_line); }
+.pill { display: inline-block; margin-block-end: 1.1em; --_tone: var(--_warn); }
+h2, .ask { margin: 0; font-size: 1.23em; font-weight: 600; line-height: 1.4; letter-spacing: -.01em; } h3 { margin: 1.1em 0 .3em; font-size: 1em; font-weight: 400; color: var(--_quiet); }
+.over { font-size: .846em; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--_quiet); }
+.ask { margin-block-start: .3em; }
+.tool { font-family: var(--_mono); font-size: .93em; letter-spacing: 0; }
+blockquote { margin: 0; white-space: pre-wrap; } .call blockquote { padding-inline-start: .9em; border-inline-start: 2px solid color-mix(in srgb, currentColor 16%, transparent); }
+.inputs { display: grid; gap: .6em; margin: 1em 0 0; padding: calc(var(--_space) * .92) calc(var(--_space) * 1.08); background: var(--_soft); border-radius: var(--_inner); white-space: pre-wrap; font: inherit; }
+.inputs > div { display: flex; flex-wrap: wrap; gap: 0 1em; } dt { flex: 0 1 8em; color: var(--_quiet); } dd { flex: 1 1 13em; min-inline-size: 0; margin: 0; } dd, pre.inputs { font: .923em/1.55 var(--_mono); }
+fieldset { border: 0; padding: 0; margin: 1.1em 0 0; min-inline-size: 0; }
+label, legend { display: block; padding: 0; color: var(--_quiet); }
+.choice { display: flex; gap: .9em; align-items: center; margin-block-start: .5em; padding: .75em 1em; font-weight: 500; color: inherit; border: 1px solid var(--_line); border-radius: var(--_inner); cursor: pointer; }
+.choice:has(:checked) { border-color: var(--_accent); background: color-mix(in srgb, var(--_accent) 6%, transparent); }
+.choice:has(:focus-visible) { outline: 2px solid var(--_accent); outline-offset: 2px; }
+.choice input { appearance: none; flex: none; inline-size: 1.3em; block-size: 1.3em; margin: 0; border: 1.5px solid color-mix(in srgb, currentColor 50%, transparent); border-radius: 50%; outline: 0; } .choice :checked { border: .4em solid var(--_accent); }
+.hint { margin: .4em 0 0; color: var(--_quiet); } .hint:empty { display: none; }
 textarea, select, input[type=number] { display: block; inline-size: 100%; margin-block-start: .4em; }
-textarea.edit { font: .875em/1.6 var(--_mono); } textarea { resize: vertical; }
-.actions { display: flex; flex-wrap: wrap; gap: .6em; margin-block-start: 1.1em; }
-.actions button { min-block-size: 40px; padding-inline: 1.5em; background: color-mix(in srgb, currentColor 10%, transparent); }
-.actions button:hover:not(:disabled) { background: color-mix(in srgb, currentColor 17%, transparent); }
-.actions button[aria-pressed=true], .actions button[aria-pressed=true]:hover { background: var(--_accent); color: var(--_on-accent); }
-.state { margin: 1em 0 0; } .state:empty { margin: 0; }
-button:disabled { opacity: .55; cursor: not-allowed; }
-.error { margin: .3em 0 0; color: var(--_danger); }
-blood-diff { margin-block-start: .5em; }
-@media (forced-colors: active) { button[aria-pressed=true] { border: 3px solid Highlight; } }
+textarea.edit { margin-block-start: 1em; font: .923em/1.55 var(--_mono); } textarea { resize: vertical; }
+.actions { display: flex; flex-wrap: wrap; gap: .6em; margin-block-start: 1.25em; }
+.actions button { min-block-size: 2.75em; padding-inline: 1.25em; }
+.actions .main, .actions [aria-pressed=true] { background: var(--_accent); color: var(--_on-accent); border-color: transparent; }
+.actions :is(.main, [aria-pressed=true]):hover:not(:disabled) { background: var(--_accent); opacity: .85; }
+.actions .bare { border-color: transparent; }
+.state { margin: 1.1em 0 0; color: var(--_quiet); } .state:empty { margin: 0; }
+:disabled { opacity: .5; cursor: not-allowed; }
+.error { margin: .4em 0 0; color: var(--_danger); } .error:empty { margin: 0; }
+blood-diff { margin-block-start: .5em; font-size: 1em; }
+@media (forced-colors: active) { button[aria-pressed=true] { border: 3px solid Highlight; } .choice input { appearance: auto; } }
 ${hiddenCss}
 `;
 
@@ -126,7 +134,7 @@ export class BloodRequest extends BloodElement {
     this.view.append(...this.#requests.map((r, i) => this.#section(r, several ? `Request ${i + 1} of ${this.#requests.length}: ` : '', several)));
     if (several) {
       const send = this.#button('Send all answers', () => this.#send());
-      send.classList.add('send');
+      send.classList.add('send', 'main');
       send.disabled = true;
       this.view.append(h('div', { class: 'actions' }, send));
     }
@@ -158,42 +166,46 @@ export class BloodRequest extends BloodElement {
       if (call) addVisible(name, call.name); else name.textContent = 'an unnamed tool';
       title.append(name);
     } else title.append(plan.kind === 'decision' ? 'The agent asks for your decision' : 'The agent has a question');
-    const section = h('section', { part: 'request' }, title);
+    const section = h('section', { part: 'request', class: call || missing ? 'call' : '' }, title);
+    if (call || missing || plan.kind === 'decision') title.before(h('span', { class: 'pill' }, 'Needs approval'));
+    else title.className = 'over';
 
     let args = '';
     if (call) {
       const raw = typeof call.args === 'string' ? call.args : JSON.stringify(call.args) ?? '';
       let valid = true;
       try { JSON.parse(raw); args = pretty(raw); } catch { args = raw; valid = false; }
-      const pre = h('pre', { part: 'inputs' });
-      addVisible(pre, args);
-      section.append(h('h3', {}, valid ? 'Exact inputs' : 'Exact inputs (not valid JSON)'), args ? pre : h('p', { class: 'hint' }, 'None'));
+      section.append(h('h3', valid ? { class: 'sr' } : {}, valid ? 'Exact inputs' : 'Exact inputs (not valid JSON)'), args ? inputs(valid ? raw : null, args) : h('p', { class: 'hint' }, 'None'));
       if (call.diff) section.append(h('h3', {}, 'What would change'), diff(call.diff.oldText, call.diff.newText));
       if (!valid && plan.kind === 'decision') plan.edits = false;
     }
     if (missing) section.append(h('p', { class: 'error' }, 'The inputs of this tool call were not provided, so it can’t be approved here.'));
     if (r.message) {
-      const claim = h('blockquote', { part: 'claim' });
+      const claim = h('blockquote', { part: 'claim', class: plan.kind === 'decision' || call || missing ? '' : 'ask' });
       addVisible(claim, r.message);
-      section.append(h('h3', {}, call || missing ? 'What the agent says about it (not verified)' : 'The agent says'), claim);
+      // Without a tool call, the title already says that these are the agent's words.
+      section.append(...(call || missing ? [h('h3', {}, 'What the agent says about it (not verified)')] : []), claim);
     }
 
     const actions = h('div', { class: 'actions' });
     const problem = h('p', { class: 'error', role: 'alert' });
+    const picks: HTMLButtonElement[] = [];
     const choose = (button: HTMLButtonElement | null, entry: ResumeEntry) => {
-      for (const b of actions.children) b.setAttribute('aria-pressed', String(b === button));
+      for (const b of picks) b.setAttribute('aria-pressed', String(b === button));
       this.#answer(r.id, entry);
     };
     // Changing an input after choosing withdraws the answer, so nothing unseen is sent.
     section.addEventListener('input', () => {
       problem.textContent = '';
       if (!this.#answers.delete(r.id)) return;
-      for (const b of actions.children) b.setAttribute('aria-pressed', 'false');
+      for (const b of picks) b.setAttribute('aria-pressed', 'false');
       this.#update();
     });
-    const button = (label: string, entry: () => ResumeEntry | null) => {
+    const button = (label: string, look: 'main' | 'bare' | 'plain', entry: () => ResumeEntry | null) => {
       const b = this.#button(label, () => { const e = entry(); if (e) choose(several ? b : null, e); });
-      if (several) b.setAttribute('aria-pressed', 'false');
+      // With several requests, only the chosen answer is filled in.
+      if (several) b.setAttribute('aria-pressed', 'false'); else b.classList.add(look);
+      picks.push(b);
       actions.append(b);
       return b;
     };
@@ -201,14 +213,14 @@ export class BloodRequest extends BloodElement {
 
     if (plan.kind === 'custom') {
       section.append(h('slot', { name: r.id }, h('p', { class: 'hint' }, 'This question needs a form that this app has not provided.')));
-      button('Cancel', () => ({ interruptId: r.id, status: 'cancelled' }));
+      button('Cancel', 'plain', () => ({ interruptId: r.id, status: 'cancelled' }));
     } else {
-      const inputs = plan.fields.map((f) => control(f));
-      section.append(...inputs.map((i) => i.view));
+      const controls = plan.fields.map((f) => control(f));
+      section.append(...controls.map((i) => i.view));
       const values = (): { ok: boolean; value: unknown } => {
         const out: Record<string, unknown> = {};
         let ok = true, single: unknown;
-        for (const [i, input] of inputs.entries()) {
+        for (const [i, input] of controls.entries()) {
           const { error, value } = input.read();
           if (error) { if (ok) input.focus(); ok = false; }
           else if (plan.fields[i]!.name === null) single = value;
@@ -217,17 +229,11 @@ export class BloodRequest extends BloodElement {
         return { ok, value: plan.fields[0]?.name === null ? single : out };
       };
       if (plan.kind === 'question') {
-        button('Send answer', () => { const v = values(); return v.ok ? { interruptId: r.id, status: 'resolved', payload: v.value } : null; });
-        button('Cancel', () => ({ interruptId: r.id, status: 'cancelled' }));
+        button('Send answer', 'main', () => { const v = values(); return v.ok ? { interruptId: r.id, status: 'resolved', payload: v.value } : null; });
+        button('Cancel', 'bare', () => ({ interruptId: r.id, status: 'cancelled' }));
       } else {
-        const edit = plan.edits && call ? this.#editor(args, section) : null;
-        button('Deny', () => {
-          if (plan.bare) return { interruptId: r.id, status: 'resolved', payload: false };
-          const v = inputs.length ? values() : { ok: true, value: {} };
-          // A denial never waits for the other fields.
-          return { interruptId: r.id, status: 'resolved', payload: { ...(v.ok ? v.value as object : {}), approved: false } };
-        });
-        const approve = button('Approve', () => {
+        let edit: (() => { args: object | null } | { error: string }) | null = null;
+        const approve = button('Approve', 'main', () => {
           if (plan.bare) return { interruptId: r.id, status: 'resolved', payload: true };
           const v = values();
           if (!v.ok) return null;
@@ -237,6 +243,13 @@ export class BloodRequest extends BloodElement {
         });
         approve.disabled = missing;
         if (missing) approve.dataset.blocked = '';
+        edit = plan.edits && call ? this.#editor(args, section, actions) : null;
+        button('Deny', 'plain', () => {
+          if (plan.bare) return { interruptId: r.id, status: 'resolved', payload: false };
+          const v = controls.length ? values() : { ok: true, value: {} };
+          // A denial never waits for the other fields.
+          return { interruptId: r.id, status: 'resolved', payload: { ...(v.ok ? v.value as object : {}), approved: false } };
+        });
       }
     }
     section.append(problem, actions);
@@ -244,7 +257,7 @@ export class BloodRequest extends BloodElement {
   }
 
   /** Lets the reader change the inputs. The change shows as a diff, and only valid edits are sent. */
-  #editor(original: string, section: HTMLElement): () => { args: object | null } | { error: string } {
+  #editor(original: string, section: HTMLElement, actions: HTMLElement): () => { args: object | null } | { error: string } {
     const reason = inexact(original);
     if (reason) { section.append(h('p', { class: 'hint' }, `These inputs can’t be edited here. ${reason}`)); return () => ({ args: null }); }
     const area = h('textarea', { class: 'edit', rows: String(Math.min(original.split('\n').length + 1, 16)), spellcheck: 'false', 'aria-label': 'Edited inputs, as JSON' });
@@ -259,7 +272,8 @@ export class BloodRequest extends BloodElement {
       if (old) Object.assign(old, { newText: area.value });
       else changes.append(diff(original, area.value));
     });
-    section.append(h('div', { class: 'actions' }, open), box);
+    section.append(box);
+    actions.append(open);
     return () => {
       if (area.value === original) return { args: null };
       let args: unknown;
@@ -299,6 +313,24 @@ export class BloodRequest extends BloodElement {
     this.#lock('Answer sent.');
     this.emit('blood-response', { resume: this.#requests.map((r) => this.#answers.get(r.id)!) });
   }
+}
+
+/** The inputs, one row for each, with every value as it was sent. Anything but a filled object is shown whole. */
+function inputs(json: string | null, text: string): HTMLElement {
+  const [start] = trim(json ?? '', 0, json?.length ?? 0);
+  const list = json?.[start] === '{' ? entries(json, start) : [];
+  if (!list.length) {
+    const pre = h('pre', { class: 'inputs', part: 'inputs' });
+    addVisible(pre, text);
+    return pre;
+  }
+  return h('dl', { class: 'inputs', part: 'inputs' }, ...list.map((e) => {
+    const key = h('dt'), value = h('dd');
+    // An empty or padded name keeps its quotes, so it can't pass unnoticed.
+    addVisible(key, /^"\S(.*\S)?"$/.test(e.key!) ? e.key!.slice(1, -1) : e.key!);
+    addVisible(value, pretty(json!.slice(e.start, e.end)));
+    return h('div', {}, key, value);
+  }));
 }
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);

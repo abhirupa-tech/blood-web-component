@@ -1,5 +1,6 @@
-import { BloodElement, cardCss, define, h, nextFrame } from './shell/element.ts';
+import { BloodElement, cardCss, define, h, nextFrame, pillCss } from './shell/element.ts';
 import { addVisible, hiddenCss } from './shell/hidden.ts';
+import { CHEVRON, icon, iconCss } from './shell/icon.ts';
 import type { UrlPolicy } from './shell/policy.ts';
 
 export type ToolStatus = 'running' | 'waiting' | 'done' | 'failed';
@@ -7,30 +8,39 @@ export type ToolStatus = 'running' | 'waiting' | 'done' | 'failed';
 export type ToolResult = string | { markdown: string } | { json: unknown } | { oldText: string; newText: string };
 
 const LABELS: Record<ToolStatus, string> = { running: 'Running', waiting: 'Waiting for you', done: 'Done', failed: 'Failed' };
+const RING = 'M21 12A9 9 0 1 1 3 12a9 9 0 0 1 18 0Z';
+const ICONS: Record<ToolStatus, string> = { running: `${RING}M12 7.5V12l3 2`, waiting: `${RING}M12 7.5V12l3 2`, done: `${RING}M8.5 12.3l2.4 2.4 4.6-5`, failed: `${RING}M9 9l6 6M15 9l-6 6` };
 /** Longer plain text is cut, with a notice. */
 const MAX_TEXT = 100_000;
 
 const css = `
-${cardCss}
-.top { display: flex; flex-wrap: wrap; gap: .3em .8em; align-items: center; padding: calc(var(--_space) * .8) calc(var(--_space) * 1.1); }
-.name { font: 600 .92em/1.5 var(--_mono); }
-.status { margin-inline-start: auto; padding: .15em .8em; font-size: .82em; font-weight: 500; border-radius: var(--_pill); background: var(--_soft); }
-.status::before { content: '●'; content: '●' / ''; margin-inline-end: .4em; }
-.done::before { content: '✓'; content: '✓' / ''; } .failed::before { content: '✕'; content: '✕' / ''; }
-.failed { color: var(--_danger); }
-section { padding: 0 calc(var(--_space) * 1.1) var(--_space); }
-h3 { margin: 0 0 .4em; font-size: .8em; font-weight: 500; color: var(--_quiet); }
-pre { margin: 0; white-space: pre-wrap; font: .875em/1.6 var(--_mono); }
-@media (prefers-reduced-motion: no-preference) { .running::before { animation: pulse 1.4s ease-in-out infinite; } @keyframes pulse { 50% { opacity: .35; } } }
+${cardCss}${pillCss}${iconCss}
+:host { padding: calc(var(--_space) * .92) calc(var(--_space) * 1.08); }
+.top { display: flex; gap: .6em; align-items: center; }
+.running, .waiting, .done, .failed { --_tone: var(--_accent); } .waiting { --_tone: var(--_warn); } .done { --_tone: var(--_ok); } .failed { --_tone: var(--_danger); }
+.top > .icon { color: var(--_tone); }
+.name { flex: 1; min-inline-size: 0; font: .923em/1.5 var(--_mono); }
+.toggle { display: grid; place-items: center; inline-size: 24px; block-size: 24px; padding: 0; margin-inline: -.2em; border: 0; color: var(--_quiet); } [aria-expanded=true] > .icon { transform: rotate(180deg); }
+.body { display: grid; gap: .3em; margin-block-start: calc(var(--_space) * .77); padding: calc(var(--_space) * .77) calc(var(--_space) * .92); background: var(--_soft); border-radius: var(--_inner); }
+section { min-inline-size: 0; }
+pre { margin: 0; white-space: pre-wrap; font: .923em/1.5 var(--_mono); color: var(--_quiet); }
+.result pre { color: var(--_tone); } .result:has(pre) { display: flex; gap: .6em; font-family: var(--_mono); } .result:has(pre)::before { content: '→'; content: '→' / ''; font-size: .923em; line-height: 1.5; color: var(--_tone); }
+.result > :last-child { font-size: 1em; } .result > pre:last-child, .result > blood-json:last-child, .inputs > blood-json { font-size: .923em; }
+.result > blood-diff { margin-block: .3em; }
+blood-json::part(root) { display: none; } blood-json::part(entries) { margin: 0; padding: 0; border: 0; }
+@media (prefers-reduced-motion: no-preference) { .toggle > .icon { transition: transform .2s cubic-bezier(.2, 0, 0, 1); } .running .pill::before { animation: pulse 1.4s ease-in-out infinite; } @keyframes pulse { 50% { opacity: .35; } } }
 ${hiddenCss}
 `;
 
 /** Shows one tool call: its name, inputs, status and result. It never runs the tool. */
 export class BloodToolCall extends BloodElement {
   #name = h('span', { class: 'name', part: 'name' });
-  #state = h('span', { class: 'status running', part: 'status', role: 'status' }, LABELS.running);
-  #inputs = h('section', { part: 'inputs', hidden: '' }, h('h3', {}, 'Inputs'));
-  #output = h('section', { part: 'result', hidden: '' }, h('h3', {}, 'Result'));
+  #state = h('span', { class: 'pill', part: 'status', role: 'status' }, LABELS.running);
+  #inputs = h('section', { class: 'inputs', part: 'inputs', hidden: '' }, h('h3', { class: 'sr' }, 'Inputs'));
+  #output = h('section', { class: 'result', part: 'result', hidden: '' }, h('h3', { class: 'sr' }, 'Result'));
+  #body = h('div', { class: 'body', part: 'body', hidden: '' }, this.#inputs, this.#output);
+  #toggle = h('button', { type: 'button', class: 'toggle', part: 'toggle', 'aria-label': 'Details', 'aria-expanded': 'true', hidden: '' }, icon(CHEVRON));
+  #card = h('div', { class: 'running' }, h('div', { class: 'top' }, icon(ICONS.running), this.#name, this.#state, this.#toggle), this.#body);
   #title = '';
   #status: ToolStatus = 'running';
   #args = '';
@@ -39,10 +49,11 @@ export class BloodToolCall extends BloodElement {
 
   constructor() {
     super(css);
-    this.view.append(h('div', { class: 'top' }, this.#name, this.#state), this.#inputs, this.#output);
+    this.view.append(this.#card);
+    this.#toggle.addEventListener('click', () => { this.open = !this.open; });
   }
 
-  connectedCallback(): void { this.upgrade('name', 'status', 'args', 'result', 'urlPolicy'); }
+  connectedCallback(): void { this.upgrade('name', 'status', 'args', 'result', 'urlPolicy', 'open'); }
 
   urlPolicy: UrlPolicy | null = null;
 
@@ -52,8 +63,18 @@ export class BloodToolCall extends BloodElement {
   get status(): ToolStatus { return this.#status; }
   set status(status: ToolStatus) {
     this.#status = status in LABELS ? status : 'running';
-    this.#state.className = `status ${this.#status}`;
+    this.#card.className = this.#status;
+    this.#card.querySelector('path')!.setAttribute('d', ICONS[this.#status]);
     this.#state.textContent = LABELS[this.#status];
+  }
+
+  /** Whether the inputs and result are shown. They are, until someone closes them. */
+  get open(): boolean { return this.#toggle.ariaExpanded === 'true'; }
+  set open(open: boolean) { this.#toggle.ariaExpanded = String(!!open); this.#fold(); }
+
+  #fold(): void {
+    this.#toggle.hidden = this.#inputs.hidden && this.#output.hidden;
+    this.#body.hidden = this.#toggle.hidden || !this.open;
   }
 
   /** The complete inputs, as JSON text or an object. */
@@ -77,6 +98,7 @@ export class BloodToolCall extends BloodElement {
   #showArgs(complete: boolean): void {
     const text = this.#args.trim();
     this.#inputs.hidden = !text;
+    this.#fold();
     // Checking every fragment of a long input would be slow, so only plausible ends are tried.
     const try_ = complete || (text.length < 100_000 && /[}\]]$/.test(text));
     if (try_ && isJson(text)) {
@@ -94,6 +116,7 @@ export class BloodToolCall extends BloodElement {
   async #showResult(): Promise<void> {
     const r = this.#result;
     this.#output.hidden = r === null || r === undefined;
+    this.#fold();
     if (r === null || r === undefined) return;
     if (typeof r === 'string') return fill(this.#output, plain(r));
     let view: HTMLElement;

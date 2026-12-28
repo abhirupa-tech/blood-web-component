@@ -123,7 +123,7 @@
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+              "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
               "name": "--blood-surface",
@@ -237,7 +237,7 @@
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+              "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
               "name": "--blood-surface",
@@ -266,14 +266,6 @@
             {
               "name": "--blood-danger",
               "description": "Errors, failures and hidden characters"
-            },
-            {
-              "name": "--blood-background",
-              "description": "Card background"
-            },
-            {
-              "name": "--blood-text",
-              "description": "Card text"
             }
           ]
         }
@@ -371,7 +363,7 @@
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+              "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
               "name": "--blood-surface",
@@ -507,6 +499,14 @@
               },
               "description": "Which hosts links and images may use. Only your code can set this, never the content. Images are blocked unless `images` lists their host.",
               "default": "{}"
+            },
+            {
+              "kind": "field",
+              "name": "duration",
+              "type": {
+                "text": "number | null"
+              },
+              "description": "How long the agent thought, in seconds. Timed while it streams; set it for a saved conversation"
             }
           ],
           "events": [],
@@ -527,7 +527,7 @@
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+              "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
               "name": "--blood-surface",
@@ -556,18 +556,6 @@
             {
               "name": "--blood-danger",
               "description": "Errors, failures and hidden characters"
-            },
-            {
-              "name": "--blood-background",
-              "description": "Card background"
-            },
-            {
-              "name": "--blood-text",
-              "description": "Card text"
-            },
-            {
-              "name": "--blood-shadow",
-              "description": "Card shadow, none by default"
             }
           ]
         }
@@ -613,11 +601,18 @@
             }
           ],
           "events": [],
-          "cssParts": [],
+          "cssParts": [
+            {
+              "name": "root"
+            },
+            {
+              "name": "entries"
+            }
+          ],
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+              "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
               "name": "--blood-surface",
@@ -726,6 +721,14 @@
               },
               "description": "What the tool returned. A string is shown as plain text; your app chooses any other form.",
               "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the inputs and result are shown. True until someone closes them"
             }
           ],
           "events": [],
@@ -741,12 +744,18 @@
             },
             {
               "name": "result"
+            },
+            {
+              "name": "body"
+            },
+            {
+              "name": "toggle"
             }
           ],
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+              "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
               "name": "--blood-surface",
@@ -795,6 +804,14 @@
             {
               "name": "--blood-string",
               "description": "JSON strings"
+            },
+            {
+              "name": "--blood-success",
+              "description": "A finished call"
+            },
+            {
+              "name": "--blood-warning",
+              "description": "A call that waits for the reader"
             }
           ]
         }
@@ -885,7 +902,7 @@
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+              "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
               "name": "--blood-surface",
@@ -1043,7 +1060,7 @@
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+              "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
               "name": "--blood-surface",

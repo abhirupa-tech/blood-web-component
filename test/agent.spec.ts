@@ -11,7 +11,25 @@ test('reasoning starts closed and formats only when opened', async ({ strict: pa
   await el.locator('summary').click();
   await page.evaluate(() => { const el = document.querySelector('blood-reasoning')!; el.append('** done'); el.finish(); });
   await expect(el.locator('strong')).toHaveText('step');
-  await expect(el.locator('summary')).toHaveText('Reasoning');
+  await expect(el.locator('summary')).toHaveText(/^Thought for \d+ s$/);
+  for (const [duration, label] of [[0.2, 'Thought for 1 s'], [12, 'Thought for 12 s'], [60, 'Thought for 1 min'], [95, 'Thought for 1 min 35 s'], [-1, 'Reasoning'], [null, 'Reasoning']]) {
+    await page.evaluate((d) => { document.querySelector('blood-reasoning')!.duration = d as number | null; }, duration);
+    await expect(el.locator('summary')).toHaveText(label as string);
+  }
+});
+
+test('the details of a tool call can be closed and opened again', async ({ strict: page }) => {
+  await mount(page, 'tool-call', 'blood-tool-call', { name: 'search' });
+  const el = page.locator('blood-tool-call'), details = el.getByRole('button', { name: 'Details' });
+  await expect(details).toHaveCount(0); // nothing to show yet
+  await page.evaluate(() => { document.querySelector('blood-tool-call')!.result = 'Found 2'; });
+  await expect(details).toHaveAttribute('aria-expanded', 'true');
+  await details.press('Enter');
+  await expect(el.locator('pre')).toBeHidden();
+  await page.evaluate(() => { document.querySelector('blood-tool-call')!.args = { a: 1 }; }); // news doesn't reopen it
+  await expect(el.locator('blood-json')).toBeHidden();
+  await details.click();
+  await expect(el.locator('pre')).toHaveText('Found 2');
 });
 
 test('a tool call streams its inputs as text, then shows a tree', async ({ strict: page }) => {

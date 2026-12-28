@@ -1,27 +1,28 @@
-:root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; --page: light-dark(#fff, #0c0c0e); --ink: light-dark(#1c1b1f, #e6e1e5); --panel: light-dark(#f5f5f6, #19191c); --field: color-mix(in srgb, var(--ink) 6%, transparent); --quiet: color-mix(in srgb, var(--ink) 72%, transparent); }
+:root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; --page: light-dark(#fff, #0c0c0e); --ink: light-dark(#0f0f0f, #ededed); --panel: light-dark(#f5f5f6, #19191c); --field: color-mix(in srgb, var(--ink) 4%, transparent); --quiet: color-mix(in srgb, var(--ink) 72%, transparent); }
 :root[data-scheme='dark'] { color-scheme: dark; }
 :root[data-scheme] body, :root[data-scheme] .docs-story { background: var(--page); color: var(--ink); }
 .lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-inline-size: 72rem; }
-.lab h1 { font-size: 1.75rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin: 0; } .lab h2 { font-size: 1.05rem; font-weight: 600; margin: 0; } .lab p { margin: 0; max-inline-size: 44rem; }
+.lab h1 { font-size: 1.375rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; margin: 0; } .lab h2 { font-size: .9375rem; font-weight: 600; margin: 0; } .lab { font-size: .875rem; } .lab blood-markdown { font-size: .9375rem; } .lab :is(blood-reasoning, blood-tool-call, blood-request, blood-sources, blood-table) { font-size: .8125rem; } .lab :is(blood-diff, blood-json) { font-size: .75rem; } .lab p { margin: 0; max-inline-size: 44rem; }
 .lab .columns, .lab.columns { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
 .lab .columns > *, .lab.columns > * { min-inline-size: 0; }
-.lab label { display: grid; gap: .4rem; font-weight: 500; }
-.lab textarea, .lab select { font: inherit; color: inherit; background: var(--field); border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); border-radius: 10px; padding: .55rem .8rem; }
+.lab label { display: grid; gap: .4rem; font-size: .8125rem; }
+.lab textarea, .lab select { font: inherit; color: inherit; background: none; border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent); border-radius: 10px; padding: .55rem .8rem; }
 .lab option { color: var(--ink); background: var(--panel); }
-.lab textarea { font: .85rem/1.6 ui-monospace, monospace; min-block-size: 14rem; resize: vertical; }
-.lab button { font: inherit; font-size: .92rem; font-weight: 500; color: inherit; background: color-mix(in srgb, var(--ink) 9%, transparent); border: 1px solid transparent; border-radius: 99px; padding: .5rem 1.15rem; justify-self: start; cursor: pointer; }
-.lab button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 16%, transparent); } .lab button:disabled { opacity: .7; cursor: default; }
+.lab textarea { font: .75rem/1.6 ui-monospace, monospace; min-block-size: 14rem; resize: vertical; }
+.lab button { font: inherit; font-size: .8125rem; font-weight: 500; color: inherit; background: none; border: 1px solid color-mix(in srgb, var(--ink) 17%, transparent); border-radius: 99px; padding: .5rem 1rem; justify-self: start; cursor: pointer; }
+.lab button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 6%, transparent); } .lab button:disabled { opacity: .7; cursor: default; }
 .lab button[aria-pressed=true], .lab button[aria-pressed=true]:hover:not(:disabled) { background: var(--ink); color: var(--page); }
 .lab :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.lab .panel { background: var(--panel); border-radius: 20px; padding: 1.25rem; display: grid; gap: .9rem; }
-.lab .panel :is(blood-tool-call, blood-request, blood-reasoning, blood-diff, blood-table) { --blood-background: var(--page); }
-.lab table { border-collapse: collapse; inline-size: 100%; } .lab th, .lab td { padding: .6rem .8rem; text-align: start; border-block-end: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); } .lab thead th { color: var(--quiet); font-size: .88rem; font-weight: 500; }
+.lab .panel { border: 1px solid color-mix(in srgb, var(--ink) 13%, transparent); border-radius: 16px; padding: 1.25rem; display: grid; gap: 1rem; align-content: start; }
+.lab table { border-collapse: collapse; inline-size: 100%; } .lab th, .lab td { padding: .6rem .8rem; text-align: start; border-block-end: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); } .lab thead th { color: var(--quiet); font-size: .8125rem; font-weight: 500; }
 .lab .scroll { overflow-x: auto; } .lab .number { text-align: end; font-variant-numeric: tabular-nums; }
 .lab .missed { font-weight: 700; } .lab ul { margin: 0; padding-inline-start: 1.2rem; }
-.chat, .mode { display: grid; gap: 1rem; min-inline-size: 0; } .lab.chat { max-inline-size: 44rem; } .chat > *, .mode > * { min-inline-size: 0; }
-.mode { padding: 1.5rem; border-radius: 24px; background: var(--page); color: var(--ink); outline: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);} .mode.light { color-scheme: light; } .mode.dark { color-scheme: dark; }
-.mode { --page: light-dark(#fff, #0c0c0e); --ink: light-dark(#1c1b1f, #e6e1e5); }
+.chat, .mode { display: grid; gap: .875rem; min-inline-size: 0; } .lab.chat { max-inline-size: 38rem; }
+#storybook-root > :is(blood-tool-call, blood-request, blood-reasoning, blood-sources, blood-json) { max-inline-size: 36rem; } #storybook-root > :is(blood-markdown, blood-diff, blood-table) { max-inline-size: 48rem; }
+ .chat > *, .mode > * { min-inline-size: 0; }
+.mode { padding: 1.75rem; border-radius: 16px; background: var(--page); color: var(--ink); outline: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);} .mode.light { color-scheme: light; } .mode.dark { color-scheme: dark; }
+.mode { --page: light-dark(#fff, #0c0c0e); --ink: light-dark(#0f0f0f, #ededed); }
 .builder { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: start; } .builder > * { min-inline-size: 0; } @media (min-width: 900px) { .builder { grid-template-columns: 20rem minmax(0, 1fr); } }
-.chips { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; } .lab .chips button { padding: .35rem .95rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; } .lab .chips button { padding: .3rem .8rem; }
 .lab .check { display: flex; align-items: center; } .lab input { accent-color: var(--ink); margin: 0; } .lab input[type=color] { inline-size: 100%; block-size: 2.5rem; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; } .lab input[type=color]::-webkit-color-swatch-wrapper { padding: 0; } .lab input[type=color]::-webkit-color-swatch { border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); border-radius: 10px; }
-.lab .code { margin: 0; padding: .9rem 1rem; font: .82rem/1.6 ui-monospace, monospace; background: var(--field); border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lab .code { margin: 0; padding: .9rem 1rem; font: .75rem/1.6 ui-monospace, monospace; background: var(--field); border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }

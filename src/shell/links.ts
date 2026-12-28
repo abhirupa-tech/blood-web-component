@@ -17,7 +17,7 @@ export function activateLink(a: HTMLElement, address: string, title: string, pol
 }
 
 export const linkCss = `
-a[href] { color: var(--_accent); text-decoration: underline; text-underline-offset: .15em; }
+a[href] { color: var(--_accent); text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); } a[href]:hover { text-decoration-color: currentColor; }
 a[data-host]::after { content: ' (' attr(data-host) ')'; color: var(--_quiet); font-size: .85em; }
 `;
 

@@ -17,6 +17,12 @@ export const ENTRIES = ['index', 'markdown', 'sources', 'diff', 'reasoning', 'js
 const present = Object.entries(MODULES).filter(([, dir]) => existsSync(join(root, 'core', dir)));
 mkdirSync(dist, { recursive: true });
 
+/** Shortens the style sheets in the source, which esbuild leaves as they are. Quoted text and `${…}` stay untouched. */
+const shortCss = (source) => source.replace(/(const (?:css|BASE|\w+Css) = `)([^`]*)`/g, (_, start, css) => start + css
+  .replace(/\/\*[^]*?\*\//g, '')
+  .replace(/'[^']*'|\s*\n\s*|\s*([{};,])\s*|: /g, (m, mark) => (m[0] === "'" ? m : mark ?? (m === ': ' ? ':' : ' ')))
+  .replaceAll(';}', '}') + '`');
+
 if (only !== 'js') {
   for (const [name, dir] of present) {
     const out = join(dist, `${name}.wasm`);
@@ -44,6 +50,7 @@ if (only !== 'wasm') {
     // `new URL('./md.wasm', import.meta.url)` sits in a shared chunk one folder down.
     plugins: [{ name: 'wasm-path', setup(b) {
       b.onLoad({ filter: /shell\/loader\.ts$/ }, () => ({ loader: 'ts', contents: readFileSync(join(root, 'src/shell/loader.ts'), 'utf8').replaceAll("'./", (m, at, all) => all.slice(at).match(/^'\.\/\w+\.wasm'/) ? "'../" : m) }));
+      b.onLoad({ filter: /src\/.*\.ts$/ }, ({ path }) => ({ loader: 'ts', contents: shortCss(readFileSync(path, 'utf8')) }));
     } }],
   });
   rmSync(join(dist, 'types'), { recursive: true, force: true });

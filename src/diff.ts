@@ -17,10 +17,10 @@ interface Row { kind: number; ended: boolean; a: number; b: number; text: string
 
 const css = `
 ${cardCss}
-:host { --_add: var(--blood-add, light-dark(#e3f6e6, #16301f)); --_add-word: var(--blood-add-word, light-dark(#a8e6b4, #246b3c));
-  --_del: var(--blood-delete, light-dark(#fdecea, #3c1b1d)); --_del-word: var(--blood-delete-word, light-dark(#fbc3bd, #862f34));
-  font-family: var(--_mono); font-size: .875em; line-height: 1.6; }
-.summary { padding: calc(var(--_space) * .8) calc(var(--_space) * 1.2); font-family: system-ui, sans-serif; color: var(--_quiet); }
+:host { --_add: var(--blood-add, light-dark(#effaf1, #14251a)); --_add-word: var(--blood-add-word, light-dark(#c3edcb, #215c35));
+  --_del: var(--blood-delete, light-dark(#fef3f2, #2f191b)); --_del-word: var(--blood-delete-word, light-dark(#fbd3cf, #77292e));
+  font-family: var(--_mono); font-size: .75em; line-height: 1.6; }
+.summary { padding: calc(var(--_space) * .8) calc(var(--_space) * 1.2); font: 1.05em/1.5 system-ui, sans-serif; color: var(--_quiet); }
 [role=table]:not(:empty) { padding-block-end: .6em; }
 .group { content-visibility: auto; contain-intrinsic-size: auto 150em; }
 .row { display: grid; grid-template-columns: var(--_digits) var(--_digits) minmax(0, 1fr); }
@@ -34,8 +34,8 @@ ${cardCss}
 .code.add::before { content: '+'; content: '+' / 'Added: '; } .code.del::before { content: '-'; content: '-' / 'Removed: '; }
 mark { color: inherit; border-radius: 4px; } .add mark { background: var(--_add-word); } .del mark { background: var(--_del-word); }
 .none { background: var(--_soft); }
-.gap { padding: .35em 1.2em; background: var(--_soft); color: var(--_quiet); font-family: system-ui, sans-serif; }
-.gap button { padding: 0 .8em; margin-inline-start: .6em; }
+.gap { padding: .35em 1.2em; border-block: 1px solid var(--_line); color: var(--_quiet); font-family: system-ui, sans-serif; }
+.gap button { padding: 0 .3em; margin-inline-start: .5em; border: 0; text-decoration: underline; text-underline-offset: .2em; }
 .eol { color: var(--_quiet); font-style: italic; user-select: none; }
 @media (forced-colors: active) { mark { background: Mark; color: MarkText; } }
 ${hiddenCss}`;
