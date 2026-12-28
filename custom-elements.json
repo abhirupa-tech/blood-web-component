@@ -123,15 +123,15 @@
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "Links, focus rings and selection"
+              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, inputs and hover"
             },
             {
               "name": "--blood-border",
               "description": "Lines and outlines"
-            },
-            {
-              "name": "--blood-surface",
-              "description": "Code, headings and hover"
             },
             {
               "name": "--blood-muted",
@@ -139,11 +139,19 @@
             },
             {
               "name": "--blood-radius",
-              "description": "Corner size"
+              "description": "Corner size, 16px by default. Smaller corners scale with it"
+            },
+            {
+              "name": "--blood-space",
+              "description": "Inner spacing, 1em by default"
             },
             {
               "name": "--blood-mono",
               "description": "Font for code"
+            },
+            {
+              "name": "--blood-danger",
+              "description": "Errors, failures and hidden characters"
             }
           ]
         }
@@ -229,15 +237,15 @@
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "Links, focus rings and selection"
+              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, inputs and hover"
             },
             {
               "name": "--blood-border",
               "description": "Lines and outlines"
-            },
-            {
-              "name": "--blood-surface",
-              "description": "Code, headings and hover"
             },
             {
               "name": "--blood-muted",
@@ -245,7 +253,11 @@
             },
             {
               "name": "--blood-radius",
-              "description": "Corner size"
+              "description": "Corner size, 16px by default. Smaller corners scale with it"
+            },
+            {
+              "name": "--blood-space",
+              "description": "Inner spacing, 1em by default"
             },
             {
               "name": "--blood-mono",
@@ -253,7 +265,15 @@
             },
             {
               "name": "--blood-danger",
-              "description": "Labels for hidden characters"
+              "description": "Errors, failures and hidden characters"
+            },
+            {
+              "name": "--blood-background",
+              "description": "Card background"
+            },
+            {
+              "name": "--blood-text",
+              "description": "Card text"
             }
           ]
         }
@@ -351,15 +371,15 @@
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "Links, focus rings and selection"
+              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, inputs and hover"
             },
             {
               "name": "--blood-border",
               "description": "Lines and outlines"
-            },
-            {
-              "name": "--blood-surface",
-              "description": "Code, headings and hover"
             },
             {
               "name": "--blood-muted",
@@ -367,11 +387,31 @@
             },
             {
               "name": "--blood-radius",
-              "description": "Corner size"
+              "description": "Corner size, 16px by default. Smaller corners scale with it"
+            },
+            {
+              "name": "--blood-space",
+              "description": "Inner spacing, 1em by default"
             },
             {
               "name": "--blood-mono",
               "description": "Font for code"
+            },
+            {
+              "name": "--blood-danger",
+              "description": "Errors, failures and hidden characters"
+            },
+            {
+              "name": "--blood-background",
+              "description": "Card background"
+            },
+            {
+              "name": "--blood-text",
+              "description": "Card text"
+            },
+            {
+              "name": "--blood-shadow",
+              "description": "Card shadow, none by default"
             },
             {
               "name": "--blood-add",
@@ -388,10 +428,6 @@
             {
               "name": "--blood-delete-word",
               "description": "Removed words"
-            },
-            {
-              "name": "--blood-danger",
-              "description": "Labels for hidden characters"
             }
           ]
         }
@@ -491,15 +527,15 @@
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "Links, focus rings and selection"
+              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, inputs and hover"
             },
             {
               "name": "--blood-border",
               "description": "Lines and outlines"
-            },
-            {
-              "name": "--blood-surface",
-              "description": "Code, headings and hover"
             },
             {
               "name": "--blood-muted",
@@ -507,11 +543,31 @@
             },
             {
               "name": "--blood-radius",
-              "description": "Corner size"
+              "description": "Corner size, 16px by default. Smaller corners scale with it"
+            },
+            {
+              "name": "--blood-space",
+              "description": "Inner spacing, 1em by default"
             },
             {
               "name": "--blood-mono",
               "description": "Font for code"
+            },
+            {
+              "name": "--blood-danger",
+              "description": "Errors, failures and hidden characters"
+            },
+            {
+              "name": "--blood-background",
+              "description": "Card background"
+            },
+            {
+              "name": "--blood-text",
+              "description": "Card text"
+            },
+            {
+              "name": "--blood-shadow",
+              "description": "Card shadow, none by default"
             }
           ]
         }
@@ -561,15 +617,15 @@
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "Links, focus rings and selection"
+              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, inputs and hover"
             },
             {
               "name": "--blood-border",
               "description": "Lines and outlines"
-            },
-            {
-              "name": "--blood-surface",
-              "description": "Code, headings and hover"
             },
             {
               "name": "--blood-muted",
@@ -577,11 +633,19 @@
             },
             {
               "name": "--blood-radius",
-              "description": "Corner size"
+              "description": "Corner size, 16px by default. Smaller corners scale with it"
+            },
+            {
+              "name": "--blood-space",
+              "description": "Inner spacing, 1em by default"
             },
             {
               "name": "--blood-mono",
               "description": "Font for code"
+            },
+            {
+              "name": "--blood-danger",
+              "description": "Errors, failures and hidden characters"
             },
             {
               "name": "--blood-key",
@@ -590,10 +654,6 @@
             {
               "name": "--blood-string",
               "description": "JSON strings"
-            },
-            {
-              "name": "--blood-danger",
-              "description": "Labels for hidden characters"
             }
           ]
         }
@@ -686,15 +746,15 @@
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "Links, focus rings and selection"
+              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, inputs and hover"
             },
             {
               "name": "--blood-border",
               "description": "Lines and outlines"
-            },
-            {
-              "name": "--blood-surface",
-              "description": "Code, headings and hover"
             },
             {
               "name": "--blood-muted",
@@ -702,11 +762,31 @@
             },
             {
               "name": "--blood-radius",
-              "description": "Corner size"
+              "description": "Corner size, 16px by default. Smaller corners scale with it"
+            },
+            {
+              "name": "--blood-space",
+              "description": "Inner spacing, 1em by default"
             },
             {
               "name": "--blood-mono",
               "description": "Font for code"
+            },
+            {
+              "name": "--blood-danger",
+              "description": "Errors, failures and hidden characters"
+            },
+            {
+              "name": "--blood-background",
+              "description": "Card background"
+            },
+            {
+              "name": "--blood-text",
+              "description": "Card text"
+            },
+            {
+              "name": "--blood-shadow",
+              "description": "Card shadow, none by default"
             },
             {
               "name": "--blood-key",
@@ -715,10 +795,6 @@
             {
               "name": "--blood-string",
               "description": "JSON strings"
-            },
-            {
-              "name": "--blood-danger",
-              "description": "Labels for hidden characters"
             }
           ]
         }
@@ -809,15 +885,15 @@
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "Links, focus rings and selection"
+              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, inputs and hover"
             },
             {
               "name": "--blood-border",
               "description": "Lines and outlines"
-            },
-            {
-              "name": "--blood-surface",
-              "description": "Code, headings and hover"
             },
             {
               "name": "--blood-muted",
@@ -825,19 +901,35 @@
             },
             {
               "name": "--blood-radius",
-              "description": "Corner size"
+              "description": "Corner size, 16px by default. Smaller corners scale with it"
+            },
+            {
+              "name": "--blood-space",
+              "description": "Inner spacing, 1em by default"
             },
             {
               "name": "--blood-mono",
               "description": "Font for code"
             },
             {
-              "name": "--blood-warning",
-              "description": "The edge of a request"
+              "name": "--blood-danger",
+              "description": "Errors, failures and hidden characters"
             },
             {
-              "name": "--blood-danger",
-              "description": "Labels for hidden characters"
+              "name": "--blood-background",
+              "description": "Card background"
+            },
+            {
+              "name": "--blood-text",
+              "description": "Card text"
+            },
+            {
+              "name": "--blood-shadow",
+              "description": "Card shadow, none by default"
+            },
+            {
+              "name": "--blood-warning",
+              "description": "The edge of a request"
             }
           ]
         }
@@ -951,15 +1043,15 @@
           "cssProperties": [
             {
               "name": "--blood-accent",
-              "description": "Links, focus rings and selection"
+              "description": "One colour that sets the mood: links, focus rings, selection and a light tint on cards"
+            },
+            {
+              "name": "--blood-surface",
+              "description": "Code, inputs and hover"
             },
             {
               "name": "--blood-border",
               "description": "Lines and outlines"
-            },
-            {
-              "name": "--blood-surface",
-              "description": "Code, headings and hover"
             },
             {
               "name": "--blood-muted",
@@ -967,19 +1059,31 @@
             },
             {
               "name": "--blood-radius",
-              "description": "Corner size"
+              "description": "Corner size, 16px by default. Smaller corners scale with it"
+            },
+            {
+              "name": "--blood-space",
+              "description": "Inner spacing, 1em by default"
             },
             {
               "name": "--blood-mono",
               "description": "Font for code"
             },
             {
-              "name": "--blood-background",
-              "description": "Behind the table’s fixed headings"
+              "name": "--blood-danger",
+              "description": "Errors, failures and hidden characters"
             },
             {
-              "name": "--blood-danger",
-              "description": "Labels for hidden characters"
+              "name": "--blood-background",
+              "description": "Card background"
+            },
+            {
+              "name": "--blood-text",
+              "description": "Card text"
+            },
+            {
+              "name": "--blood-shadow",
+              "description": "Card shadow, none by default"
             },
             {
               "name": "--blood-table-height",

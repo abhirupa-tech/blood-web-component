@@ -1,4 +1,4 @@
-import { BloodElement, define, h, nextFrame } from './shell/element.ts';
+import { BloodElement, cardCss, define, h, nextFrame } from './shell/element.ts';
 import { addVisible, hiddenCss } from './shell/hidden.ts';
 import { BloodEngine, type TableEngine } from './table-engine.ts';
 
@@ -21,22 +21,22 @@ const SPARE = 5;
 const forgotten = new FinalizationRegistry<TableEngine>((engine) => engine.free());
 
 const css = `
-:host { border: 1px solid var(--_line); border-radius: var(--_radius); }
-.bar { display: flex; flex-wrap: wrap; gap: .4em 1em; align-items: center; padding: .5em .7em; }
-input { flex: 1 1 12em; min-inline-size: 0; padding: .35em .6em; font: inherit; color: inherit; background: Field; border: 1px solid var(--_quiet); border-radius: var(--_radius); }
-.count { color: var(--_quiet); font-size: .875em; }
-.grid { position: relative; overflow: auto; block-size: var(--blood-table-height, 24em); border-block-start: 1px solid var(--_line); contain: strict; }
+${cardCss}
+.bar { display: flex; flex-wrap: wrap; gap: .4em 1em; align-items: center; padding: calc(var(--_space) * .7); }
+input[type=search] { flex: 1 1 12em; min-inline-size: 0; padding: .45em 1.1em; border-radius: var(--_pill); }
+.count { color: var(--_quiet); font-size: .875em; padding-inline-end: .4em; }
+.grid { position: relative; overflow: auto; block-size: var(--blood-table-height, 24em); contain: strict; }
 .row { display: grid; grid-template-columns: repeat(var(--_columns, 1), minmax(9em, 1fr)); min-inline-size: calc(9em * var(--_columns, 1)); block-size: 2.25em; border-block-end: 1px solid var(--_line); }
-.head { position: sticky; inset-block-start: 0; z-index: 1; background: var(--blood-background, Canvas); }
-.head button { inline-size: 100%; block-size: 100%; padding: 0 .7em; border: 0; border-radius: 0; font-weight: 600; text-align: inherit; background: var(--_soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.head { position: sticky; inset-block-start: 0; z-index: 1; background: var(--_card); }
+.head button { inline-size: 100%; block-size: 100%; padding: 0 1em; border: 0; border-radius: 0; font-weight: 600; text-align: inherit; color: var(--_quiet); background: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .head button::after { content: ' ↕'; content: ' ↕' / ''; opacity: .5; }
 [aria-sort=ascending] button::after { content: ' ↑'; content: ' ↑' / ''; opacity: 1; } [aria-sort=descending] button::after { content: ' ↓'; content: ' ↓' / ''; opacity: 1; }
 .body { position: relative; } .rows { position: absolute; inset-block-start: 0; inset-inline: 0; }
-.cell { padding: 0 .7em; line-height: 2.25em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cell { padding: 0 1em; line-height: 2.25em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .end { text-align: end; font-variant-numeric: tabular-nums; } .center { text-align: center; }
 .rows .row { cursor: default; } .rows .row:hover { background: var(--_soft); }
 .active { outline: 2px solid var(--_accent); outline-offset: -2px; } .grid:not(:focus) .active { outline-color: var(--_line); }
-.message { padding: .8em; margin: 0; }
+.message { padding: 1em; margin: 0; }
 ${hiddenCss}`;
 
 /** Shows CSV data that can be sorted, filtered and scrolled, with only the visible rows on the page. */

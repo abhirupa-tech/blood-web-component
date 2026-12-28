@@ -27,3 +27,24 @@ for (const { id, title, name, type } of stories.filter((s) => s.type === 'story'
     expect(errors).toEqual([]);
   });
 }
+
+test('any accent stays readable, in light and dark', async ({ page }) => {
+  await page.goto('/storybook-static/iframe.html?id=theming--default&viewMode=story');
+  await expect(page.locator('blood-markdown a')).toBeVisible();
+  await page.addScriptTag({ path: axe });
+  const found = await page.evaluate(async () => {
+    const out: string[] = [], root = document.documentElement;
+    const request = document.querySelector('blood-request')!.shadowRoot!;
+    request.querySelectorAll('.actions button').forEach((b) => b.setAttribute('aria-pressed', 'true')); // filled with the accent
+    for (const scheme of ['light', 'dark']) for (const accent of ['#ffe600', '#00ff88', '#ffffff', '#000000', '#0a0a40', '#ff0055', '#7a3cff']) {
+      root.dataset.scheme = scheme;
+      root.style.setProperty('--blood-accent', accent);
+      await new Promise((r) => setTimeout(r, 250)); // colours fade
+      const { violations, passes } = await (globalThis as any).axe.run('#storybook-root', { runOnly: ['color-contrast'] });
+      if (!passes.length) out.push('nothing was checked');
+      for (const n of violations.flatMap((v: any) => v.nodes)) out.push(`${scheme} ${accent} ${n.target.join(' ')} ${n.failureSummary}`);
+    }
+    return out;
+  });
+  expect(found).toEqual([]);
+});

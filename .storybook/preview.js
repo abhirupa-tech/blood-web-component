@@ -18,7 +18,7 @@ export default {
     scheme: { description: 'Colour scheme', toolbar: { title: 'Scheme', icon: 'mirror', dynamicTitle: true, items: [{ value: 'light', title: 'Light' }, { value: 'dark', title: 'Dark' }] } },
     direction: { description: 'Text direction', toolbar: { title: 'Direction', icon: 'transfer', dynamicTitle: true, items: [{ value: 'ltr', title: 'Left to right' }, { value: 'rtl', title: 'Right to left' }] } },
   },
-  initialGlobals: { scheme: 'light', direction: 'ltr' },
+  initialGlobals: { scheme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', direction: 'ltr' },
   decorators: [(story, { globals }) => {
     document.documentElement.dataset.scheme = globals.scheme;
     document.documentElement.dir = globals.direction;

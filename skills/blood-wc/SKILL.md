@@ -98,3 +98,7 @@ adapter.handle({ type: 'RUN_FINISHED', threadId: 't', runId: 'r' });
 - `urlPolicy`, `sources` and `src` decide what is trusted. Never fill them from agent output.
 - Images stay blocked until you allow their host: `reply.urlPolicy = { images: ['cdn.example.com'] }`.
 - A strict Content Security Policy needs `'wasm-unsafe-eval'` in `script-src`.
+
+## Theming
+
+Elements follow the page's `color-scheme`. If the app has its own dark mode switch, set `color-scheme: dark` along with it, or the elements stay light. Set `--blood-accent`, `--blood-radius` and `--blood-space` on `:root` or a parent. If you set `--blood-background`, set `--blood-text` too.

@@ -1,4 +1,4 @@
-import { BloodElement, define, h } from './shell/element.ts';
+import { BloodElement, cardCss, define, h } from './shell/element.ts';
 import { addVisible, hiddenCss } from './shell/hidden.ts';
 import { inexact, pretty } from './shell/scan.ts';
 
@@ -35,24 +35,30 @@ const MAX_FIELDS = 20;
 const MAX_CHOICES = 100;
 
 const css = `
-:host { border: 1px solid var(--_line); border-inline-start: 4px solid var(--blood-warning, light-dark(#9a6700, #d9a514)); border-radius: var(--_radius); padding: .8em 1em; }
-section + section { margin-block-start: 1em; padding-block-start: 1em; border-block-start: 1px solid var(--_line); }
-h2 { margin: 0 0 .5em; font-size: 1em; } h3 { margin: .8em 0 .3em; font-size: .85em; color: var(--_quiet); }
-.tool { font-family: var(--_mono); }
-blockquote { margin: .3em 0; padding-inline-start: .8em; border-inline-start: 3px solid var(--_line); white-space: pre-wrap; }
-pre { margin: 0; padding: .6em .8em; background: var(--_soft); border-radius: var(--_radius); white-space: pre-wrap; font: .875em/1.6 var(--_mono); }
-fieldset { border: 0; padding: 0; margin: .8em 0 0; min-inline-size: 0; }
-label, legend { display: block; padding: 0; font-weight: 600; } .choice { display: flex; gap: .5em; align-items: center; font-weight: 400; min-block-size: 28px; }
+${cardCss}
+:host { --_warn: var(--blood-warning, light-dark(#9a6700, #f0c04a)); padding: calc(var(--_space) * 1.2); background: color-mix(in oklab, var(--blood-warning, light-dark(#ffb300, #f0c04a)) 9%, var(--_card)); }
+section + section { margin-block-start: 1.2em; padding-block-start: 1.2em; border-block-start: 1px solid var(--_line); }
+h2 { margin: 0 0 .6em; font-size: 1.08em; font-weight: 600; } h3 { margin: 1em 0 .4em; font-size: .82em; font-weight: 500; color: var(--_quiet); }
+h2::before { content: ''; display: inline-block; inline-size: .55em; block-size: .55em; margin-inline-end: .55em; vertical-align: .08em; border-radius: 50%; background: var(--_warn); }
+.tool { font-family: var(--_mono); font-size: .95em; }
+blockquote { margin: .3em 0; padding-inline-start: .9em; border-inline-start: 2px solid color-mix(in srgb, currentColor 30%, transparent); white-space: pre-wrap; }
+pre { margin: 0; padding: calc(var(--_space) * .8) var(--_space); background: var(--_soft); border-radius: var(--_inner); white-space: pre-wrap; font: .875em/1.6 var(--_mono); }
+fieldset { border: 0; padding: 0; margin: .9em 0 0; min-inline-size: 0; }
+label, legend { display: block; padding: 0; font-weight: 500; } .choice { display: flex; gap: .6em; align-items: center; font-weight: 400; min-block-size: 32px; }
 .hint { margin: .1em 0 .3em; font-size: .875em; color: var(--_quiet); }
-textarea, select, input[type=number] { display: block; inline-size: 100%; margin-block-start: .3em; padding: .4em .6em; font: inherit; color: inherit; background: Field; border: 1px solid var(--_quiet); border-radius: var(--_radius); }
+textarea, select, input[type=number] { display: block; inline-size: 100%; margin-block-start: .4em; }
 textarea.edit { font: .875em/1.6 var(--_mono); } textarea { resize: vertical; }
-.actions { display: flex; flex-wrap: wrap; gap: .6em; margin-block-start: 1em; }
-.actions button { min-block-size: 36px; }
-button[aria-pressed=true] { background: var(--_accent); color: Canvas; border-color: transparent; }
+.actions { display: flex; flex-wrap: wrap; gap: .6em; margin-block-start: 1.1em; }
+.actions button { min-block-size: 40px; padding-inline: 1.5em; background: color-mix(in srgb, currentColor 10%, transparent); }
+.actions button:hover:not(:disabled) { background: color-mix(in srgb, currentColor 17%, transparent); }
+.actions button[aria-pressed=true], .actions button[aria-pressed=true]:hover { background: var(--_accent); color: var(--_on-accent); }
+.state { margin: 1em 0 0; } .state:empty { margin: 0; }
 button:disabled { opacity: .55; cursor: not-allowed; }
-.error { margin: .3em 0 0; color: var(--blood-danger, light-dark(#a40e26, #ff9492)); }
+.error { margin: .3em 0 0; color: var(--_danger); }
 blood-diff { margin-block-start: .5em; }
-${hiddenCss}`;
+@media (forced-colors: active) { button[aria-pressed=true] { border: 3px solid Highlight; } }
+${hiddenCss}
+`;
 
 /**
  * Asks a person to answer an agent's open requests. It fires `blood-response` once, with every answer

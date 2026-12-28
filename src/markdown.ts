@@ -15,25 +15,26 @@ const MAX_SOURCE = 2 * 1024 * 1024;
 const css = `
 .content > :first-child { margin-block-start: 0; }
 .content > :last-child { margin-block-end: 0; }
-p, ul, ol, blockquote, pre, .scroll { margin-block: 0 .8em; }
-h1, h2, h3, h4, h5, h6 { margin-block: 1.2em .5em; line-height: 1.25; }
-h1 { font-size: 1.6em; } h2 { font-size: 1.35em; } h3 { font-size: 1.15em; } h4, h5, h6 { font-size: 1em; }
-ul, ol { padding-inline-start: 1.6em; } li { margin-block: .2em; }
+p, ul, ol, blockquote, pre, .scroll { margin-block: 0 .85em; }
+h1, h2, h3, h4, h5, h6 { margin-block: 1.3em .5em; line-height: 1.25; font-weight: 600; text-wrap: balance; }
+h1 { font-size: 1.6em; letter-spacing: -.015em; } h2 { font-size: 1.3em; letter-spacing: -.01em; } h3 { font-size: 1.12em; } h4, h5, h6 { font-size: 1em; }
+ul, ol { padding-inline-start: 1.5em; } li { margin-block: .25em; } li::marker { color: var(--_quiet); }
 li:has(> .task) { list-style: none; }
-.task { display: inline-block; inline-size: 1em; block-size: 1em; margin-inline: -1.4em .4em; vertical-align: -.12em; border: 1px solid currentColor; border-radius: 3px; }
-.task.done { background: linear-gradient(currentColor, currentColor) center / 55% 55% no-repeat; }
-blockquote { margin-inline: 0; padding-inline-start: 1em; border-inline-start: 3px solid var(--_line); color: var(--_quiet); }
-pre { padding: .8em 1em; overflow-x: auto; background: var(--_soft); border-radius: var(--_radius); font: .9em/1.5 var(--_mono); overflow-wrap: normal; }
+.task { display: inline-block; inline-size: 1.05em; block-size: 1.05em; margin-inline: -1.45em .4em; vertical-align: -.15em; border: 1.5px solid var(--_quiet); border-radius: 4px; }
+.task.done { border-color: var(--_accent); background: linear-gradient(var(--_accent), var(--_accent)) center / 60% 60% no-repeat; }
+blockquote { margin-inline: 0; padding-inline-start: 1em; border-inline-start: 2px solid color-mix(in srgb, currentColor 30%, transparent); color: var(--_quiet); }
+pre { padding: calc(var(--_space) * .9) calc(var(--_space) * 1.1); overflow-x: auto; background: var(--_soft); border-radius: var(--_inner); font: .875em/1.6 var(--_mono); overflow-wrap: normal; }
 code { font-family: var(--_mono); }
-.inline { font-size: .9em; padding: .1em .35em; background: var(--_soft); border-radius: 4px; }
+.inline { font-size: .88em; padding: .12em .4em; background: var(--_soft); border-radius: var(--_small); }
 .scroll { overflow-x: auto; overflow-wrap: normal; }
-table { border-collapse: collapse; } th, td { padding: .4em .7em; border: 1px solid var(--_line); text-align: start; vertical-align: top; }
-th { background: var(--_soft); } .start { text-align: left; } .end { text-align: right; } .center { text-align: center; }
-hr { border: 0; border-block-start: 1px solid var(--_line); margin-block: 1.4em; }
-.image img { max-inline-size: 100%; block-size: auto; border-radius: var(--_radius); }
-.image.blocked { display: inline-block; padding: .2em .6em; border: 1px dashed var(--_line); border-radius: var(--_radius); color: var(--_quiet); }
-.cite { padding: 0 .4em; min-inline-size: 24px; font-size: .8em; line-height: 1.5; border-radius: 1em; background: var(--_soft); }
-${linkCss}`;
+table { border-collapse: collapse; } th, td { padding: .55em .9em; border-block-end: 1px solid var(--_line); text-align: start; vertical-align: top; }
+th { font-size: .88em; font-weight: 600; color: var(--_quiet); } .start { text-align: left; } .end { text-align: right; } .center { text-align: center; }
+hr { border: 0; border-block-start: 1px solid var(--_line); margin-block: 1.5em; }
+.image img { max-inline-size: 100%; block-size: auto; border-radius: var(--_inner); }
+.image.blocked { display: inline-block; padding: .2em .8em; background: var(--_soft); border-radius: var(--_pill); font-size: .9em; color: var(--_quiet); }
+.cite { padding: 0 .4em; min-inline-size: 24px; font-size: .78em; line-height: 1.5; border-radius: 1em; }
+${linkCss}
+`;
 
 /** Shows Markdown from an agent, all at once or as it arrives. */
 export class BloodMarkdown extends BloodElement {

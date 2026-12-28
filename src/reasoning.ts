@@ -1,15 +1,21 @@
 import './markdown.ts';
 import type { BloodMarkdown, UrlPolicy } from './markdown.ts';
-import { BloodElement, define, h } from './shell/element.ts';
+import { BloodElement, cardCss, define, h } from './shell/element.ts';
 
 const css = `
-details { border: 1px solid var(--_line); border-radius: var(--_radius); }
-summary { padding: .5em .8em; cursor: pointer; color: var(--_quiet); border-radius: inherit; }
-blood-markdown { padding: .2em .8em .8em; }
+${cardCss}
+summary { display: flex; align-items: center; gap: .6em; padding: calc(var(--_space) * .7) calc(var(--_space) * 1.1); cursor: pointer; color: var(--_quiet); font-size: .92em; font-weight: 500; border-radius: var(--_radius); list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ''; inline-size: .42em; block-size: .42em; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+:dir(rtl) > summary::before { transform: rotate(135deg); } [open] > summary::before { transform: rotate(45deg); }
+summary:hover { background: var(--_soft); } summary:focus-visible { outline-offset: -2px; }
+blood-markdown { padding: 0 calc(var(--_space) * 1.1) var(--_space); font-size: .95em; }
 @media (prefers-reduced-motion: no-preference) {
-  .thinking { animation: pulse 1.6s ease-in-out infinite; }
+  summary::before { transition: transform .2s cubic-bezier(.2, 0, 0, 1); }
+  .thinking { color: var(--_ink); animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .8; } }
-}`;
+}
+`;
 
 /** Shows an agent's reasoning in a section that starts closed. */
 export class BloodReasoning extends BloodElement {

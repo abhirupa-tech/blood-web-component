@@ -1,26 +1,66 @@
 import { el } from './dom.js';
 
 const sample = () => [
-  el('blood-markdown', { value: 'A reply with `code`, a [link](https://example.com) and\n\n> a quote.' }),
-  el('blood-tool-call', { name: 'search_orders', status: 'done', args: { limit: 5 }, result: 'Found 2 orders.' }),
-  el('blood-diff', { oldText: 'retries: 1\n', newText: 'retries: 3\n' }),
+  el('blood-reasoning', { value: 'The order is 12 days old, so it can be refunded.' }),
+  el('blood-markdown', { value: 'Order **1042** qualifies for a refund under the [returns policy](https://example.com/returns). Run `refund` to send it.\n\n- [x] Check the date\n- [ ] Send the money' }),
+  el('blood-tool-call', { name: 'search_orders', status: 'done', args: { limit: 5, status: 'open' }, result: 'Found 2 orders.' }),
+  Object.assign(el('blood-request'), { requests: [{ id: 'theme', reason: 'input_required', message: 'How should I send it?', responseSchema: { type: 'object', properties: { method: { type: 'string', title: 'Method', enum: ['Card', 'Bank transfer'] } }, required: ['method'] } }] }),
+  el('blood-diff', { oldText: 'retries: 1\ntimeout: 30\n', newText: 'retries: 3\ntimeout: 30\n' }),
 ];
-export default {
-  title: 'Theming',
-  args: { accent: '#7a3cff', radius: 12, border: '#b9a6e8', surface: '#f4f0ff' },
-  argTypes: { accent: { control: 'color' }, border: { control: 'color' }, surface: { control: 'color' }, radius: { control: { type: 'range', min: 0, max: 24 } } },
+export default { title: 'Theming', parameters: { controls: { disable: true } } };
+
+/** Elements inherit your page's font, and follow its light or dark mode. */
+export const Default = { render: () => el('div', { className: 'lab chat' }, ...sample()) };
+
+/** Both modes at once. `color-scheme` on any parent decides which one an element uses. */
+export const LightAndDark = {
+  name: 'Light and dark',
+  render: () => el('div', { className: 'lab columns modes' }, ...['light', 'dark'].map((mode) => el('div', { className: `mode ${mode}` }, ...sample()))),
 };
-/** Elements inherit your page's font, colours and light or dark mode. */
-export const Default = { render: () => el('div', { className: 'lab' }, ...sample()), parameters: { controls: { disable: true } } };
-/** Set `--blood-*` variables on the element or any parent. */
-export const Variables = {
-  render: ({ accent, radius, border, surface }) => {
-    const box = el('div', { className: 'lab' }, ...sample());
-    for (const [k, v] of Object.entries({ accent, border, surface, radius: `${radius}px` })) box.style.setProperty(`--blood-${k}`, v);
-    if (document.documentElement.dataset.scheme === 'dark') for (const k of ['surface', 'accent']) box.style.removeProperty(`--blood-${k}`);
-    return box;
+
+const PRESETS = {
+  Ink: {}, Indigo: { accent: '#4f5bd5' }, Teal: { accent: '#00796b' }, Crimson: { accent: '#b3123f' }, Amber: { accent: '#c77700' },
+  Compact: { radius: 6, space: 0.75 }, Square: { radius: 0 }, Raised: { shadow: true, radius: 20 },
+};
+const START = { accent: '', radius: 16, space: 1, shadow: false };
+const SHADOW = '0 1px 2px rgb(0 0 0 / .12), 0 6px 20px rgb(0 0 0 / .08)';
+
+/** Pick a preset or your own values, then copy the CSS into your app. */
+export const ThemeBuilder = {
+  name: 'Theme builder',
+  render: () => {
+    let theme = { ...START };
+    const preview = el('div', { className: 'chat' }, ...sample());
+    const code = el('pre', { className: 'code', tabIndex: 0 }), copied = el('span', { role: 'status' });
+    const accent = el('input', { type: 'color', oninput: () => set({ accent: accent.value }) });
+    const radius = el('input', { type: 'range', min: '0', max: '28', oninput: () => set({ radius: +radius.value }) });
+    const space = el('input', { type: 'range', min: '0.6', max: '1.5', step: '0.05', oninput: () => set({ space: +space.value }) });
+    const shadow = el('input', { type: 'checkbox', onchange: () => set({ shadow: shadow.checked }) });
+    const presets = Object.entries(PRESETS).map(([name, values]) => el('button', { type: 'button', onclick: () => set({ ...START, ...values }, name) }, name));
+    const set = (change, preset) => {
+      theme = { ...theme, ...change };
+      const css = {
+        ...(theme.accent && { '--blood-accent': theme.accent }), ...(theme.radius !== START.radius && { '--blood-radius': `${theme.radius}px` }),
+        ...(theme.space !== START.space && { '--blood-space': `${theme.space}em` }), ...(theme.shadow && { '--blood-shadow': SHADOW }),
+      };
+      for (const k of ['accent', 'radius', 'space', 'shadow']) preview.style.removeProperty(`--blood-${k}`);
+      for (const [k, v] of Object.entries(css)) preview.style.setProperty(k, v);
+      accent.value = theme.accent || '#1c1b1f'; radius.value = theme.radius; space.value = theme.space; shadow.checked = theme.shadow;
+      for (const b of presets) b.setAttribute('aria-pressed', String(b.textContent === preset));
+      const rules = Object.entries(css).map(([k, v]) => `  ${k}: ${v};`);
+      code.textContent = rules.length ? `:root {\n${rules.join('\n')}\n}` : '/* The default theme needs no CSS. */';
+      copied.textContent = '';
+    };
+    const copy = el('button', { type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(code.textContent); copied.textContent = 'Copied'; } catch { copied.textContent = 'Select the CSS to copy it.'; } } }, 'Copy CSS');
+    set({}, 'Ink');
+    return el('div', { className: 'lab' }, el('h1', {}, 'Theme builder'), el('p', {}, 'Switch light and dark in the toolbar above. The accent is adjusted in each mode, so text stays readable.'),
+      el('div', { className: 'builder' },
+        el('div', { className: 'panel' }, el('h2', {}, 'Your theme'), el('div', { className: 'chips', role: 'group', 'aria-label': 'Presets' }, ...presets),
+          el('label', {}, 'Accent', accent), el('label', {}, 'Corners', radius), el('label', {}, 'Spacing', space), el('label', { className: 'check' }, shadow, 'Shadow'),
+          code, el('div', { className: 'chips' }, copy, copied)), preview));
   },
 };
+
 /** For anything else, style a named part. */
 export const Parts = {
   render: () => el('div', { className: 'lab' }, el('style', {}, '.fancy::part(name) { text-transform: uppercase; letter-spacing: .08em; } .fancy::part(status) { font-weight: 700; }'),

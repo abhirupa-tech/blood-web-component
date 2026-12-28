@@ -1,4 +1,4 @@
-import { BloodElement, define, h, nextFrame } from './shell/element.ts';
+import { BloodElement, cardCss, define, h, nextFrame } from './shell/element.ts';
 import { addVisible, hiddenCss } from './shell/hidden.ts';
 import { loadModule } from './shell/loader.ts';
 
@@ -16,10 +16,12 @@ export interface DiffStats { added: number; deleted: number }
 interface Row { kind: number; ended: boolean; a: number; b: number; text: string; marks: Uint32Array }
 
 const css = `
-:host { --_add: var(--blood-add, light-dark(#dafbe1, #12361f)); --_add-word: var(--blood-add-word, light-dark(#8fe8a4, #216e39));
-  --_del: var(--blood-delete, light-dark(#ffebe9, #45161a)); --_del-word: var(--blood-delete-word, light-dark(#ffb8b0, #8e2a30));
-  font-family: var(--_mono); font-size: .875em; line-height: 1.5; border: 1px solid var(--_line); border-radius: var(--_radius); }
-.summary { padding: .4em .8em; border-block-end: 1px solid var(--_line); font-family: system-ui, sans-serif; }
+${cardCss}
+:host { --_add: var(--blood-add, light-dark(#e3f6e6, #16301f)); --_add-word: var(--blood-add-word, light-dark(#a8e6b4, #246b3c));
+  --_del: var(--blood-delete, light-dark(#fdecea, #3c1b1d)); --_del-word: var(--blood-delete-word, light-dark(#fbc3bd, #862f34));
+  font-family: var(--_mono); font-size: .875em; line-height: 1.6; }
+.summary { padding: calc(var(--_space) * .8) calc(var(--_space) * 1.2); font-family: system-ui, sans-serif; color: var(--_quiet); }
+[role=table]:not(:empty) { padding-block-end: .6em; }
 .group { content-visibility: auto; contain-intrinsic-size: auto 150em; }
 .row { display: grid; grid-template-columns: var(--_digits) var(--_digits) minmax(0, 1fr); }
 .split .row { grid-template-columns: var(--_digits) minmax(0, 1fr) var(--_digits) minmax(0, 1fr); }
@@ -30,10 +32,10 @@ const css = `
 .code::before { content: ' '; display: inline-block; inline-size: 1.2em; text-indent: 0; }
 .add { background: var(--_add); } .del { background: var(--_del); }
 .code.add::before { content: '+'; content: '+' / 'Added: '; } .code.del::before { content: '-'; content: '-' / 'Removed: '; }
-mark { color: inherit; border-radius: 2px; } .add mark { background: var(--_add-word); } .del mark { background: var(--_del-word); }
+mark { color: inherit; border-radius: 4px; } .add mark { background: var(--_add-word); } .del mark { background: var(--_del-word); }
 .none { background: var(--_soft); }
-.gap { padding: .2em .8em; background: var(--_soft); color: var(--_quiet); font-family: system-ui, sans-serif; }
-.gap button { border: 0; padding: 0 .4em; text-decoration: underline; }
+.gap { padding: .35em 1.2em; background: var(--_soft); color: var(--_quiet); font-family: system-ui, sans-serif; }
+.gap button { padding: 0 .8em; margin-inline-start: .6em; }
 .eol { color: var(--_quiet); font-style: italic; user-select: none; }
 @media (forced-colors: active) { mark { background: Mark; color: MarkText; } }
 ${hiddenCss}`;

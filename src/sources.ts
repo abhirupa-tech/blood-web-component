@@ -10,13 +10,14 @@ export interface Source {
 }
 
 const css = `
-h2 { margin: 0 0 .4em; font-size: .9em; }
+h2 { margin: 0 0 .5em; font-size: .82em; font-weight: 500; color: var(--_quiet); }
 ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .4em; }
-li { display: grid; grid-template-columns: minmax(2em, auto) 1fr; gap: .5em; padding: .3em; border-radius: var(--_radius); }
-li:target, li.current { background: var(--_soft); outline: 1px solid var(--_line); }
-.id { color: var(--_quiet); text-align: end; }
+li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8em; align-items: center; padding: calc(var(--_space) * .6) calc(var(--_space) * .9); color: var(--_ink); background: var(--_card); border-radius: var(--_inner); }
+li:target, li.current { outline: 2px solid var(--_accent); outline-offset: -2px; }
+.id { min-inline-size: 1.9em; padding: .1em .45em; font-size: .82em; text-align: center; border-radius: 2em; background: var(--_soft); }
 .address { display: block; font-size: .85em; color: var(--_quiet); }
-${linkCss}`;
+${linkCss}
+`;
 
 /** Lists the sources behind a reply, with their real addresses. */
 export class BloodSources extends BloodElement {

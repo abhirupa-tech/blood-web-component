@@ -16,10 +16,10 @@ const css = `
 :host { font-family: var(--_mono); font-size: .875em; line-height: 1.6; }
 details > .items { padding-inline-start: 1.2em; margin-inline-start: .35em; border-inline-start: 1px solid var(--_line); }
 .leaf { padding-inline-start: 1.05em; }
-summary { cursor: pointer; border-radius: 4px; } summary:hover { background: var(--_soft); }
+summary { cursor: pointer; } summary:hover { background: var(--_soft); }
 .key { color: var(--blood-key, light-dark(#0550ae, #79c0ff)); } .count { color: var(--_quiet); }
 .string { white-space: pre-wrap; color: var(--blood-string, light-dark(#0a6b3a, #7ee0a0)); }
-button { padding: 0 .5em; margin-inline-start: .4em; font-family: system-ui, sans-serif; font-size: .9em; }
+button { padding: 0 .8em; margin-inline-start: .4em; font-family: system-ui, sans-serif; font-size: .9em; }
 .source { font-family: inherit; }
 ${hiddenCss}`;
 

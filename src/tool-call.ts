@@ -1,4 +1,4 @@
-import { BloodElement, define, h, nextFrame } from './shell/element.ts';
+import { BloodElement, cardCss, define, h, nextFrame } from './shell/element.ts';
 import { addVisible, hiddenCss } from './shell/hidden.ts';
 import type { UrlPolicy } from './shell/policy.ts';
 
@@ -11,17 +11,19 @@ const LABELS: Record<ToolStatus, string> = { running: 'Running', waiting: 'Waiti
 const MAX_TEXT = 100_000;
 
 const css = `
-:host { border: 1px solid var(--_line); border-radius: var(--_radius); }
-header { display: flex; flex-wrap: wrap; gap: .3em .8em; align-items: baseline; padding: .5em .8em; }
-.name { font-family: var(--_mono); font-weight: 600; }
-.status { margin-inline-start: auto; font-size: .875em; color: var(--_quiet); }
+${cardCss}
+.top { display: flex; flex-wrap: wrap; gap: .3em .8em; align-items: center; padding: calc(var(--_space) * .8) calc(var(--_space) * 1.1); }
+.name { font: 600 .92em/1.5 var(--_mono); }
+.status { margin-inline-start: auto; padding: .15em .8em; font-size: .82em; font-weight: 500; border-radius: var(--_pill); background: var(--_soft); }
 .status::before { content: '●'; content: '●' / ''; margin-inline-end: .4em; }
 .done::before { content: '✓'; content: '✓' / ''; } .failed::before { content: '✕'; content: '✕' / ''; }
-.failed { color: var(--blood-danger, light-dark(#a40e26, #ff9492)); }
-section { padding: .5em .8em; border-block-start: 1px solid var(--_line); }
-h3 { margin: 0 0 .3em; font-size: .8em; font-weight: 600; color: var(--_quiet); }
+.failed { color: var(--_danger); }
+section { padding: 0 calc(var(--_space) * 1.1) var(--_space); }
+h3 { margin: 0 0 .4em; font-size: .8em; font-weight: 500; color: var(--_quiet); }
 pre { margin: 0; white-space: pre-wrap; font: .875em/1.6 var(--_mono); }
-${hiddenCss}`;
+@media (prefers-reduced-motion: no-preference) { .running::before { animation: pulse 1.4s ease-in-out infinite; } @keyframes pulse { 50% { opacity: .35; } } }
+${hiddenCss}
+`;
 
 /** Shows one tool call: its name, inputs, status and result. It never runs the tool. */
 export class BloodToolCall extends BloodElement {
@@ -37,7 +39,7 @@ export class BloodToolCall extends BloodElement {
 
   constructor() {
     super(css);
-    this.view.append(h('header', {}, this.#name, this.#state), this.#inputs, this.#output);
+    this.view.append(h('div', { class: 'top' }, this.#name, this.#state), this.#inputs, this.#output);
   }
 
   connectedCallback(): void { this.upgrade('name', 'status', 'args', 'result', 'urlPolicy'); }
