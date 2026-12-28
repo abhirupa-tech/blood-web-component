@@ -88,7 +88,9 @@ test('the A2UI catalog is valid and leaves the app its decisions', async () => {
 
 test('an agent can use the catalog through A2UI’s Lit renderer, but not set policy', async ({ browser }) => {
   const out = await build({ entryPoints: ['test/a2ui-lit.ts'], bundle: true, write: false, format: 'esm', target: 'es2022', define: { HASHES: JSON.stringify({ md: '', diff: '' }) }, external: [] });
-  const page = await browser.newPage({ bypassCSP: true });
+  const page = await browser.newPage();
+  // Lit creates its own Trusted Types policy, which the strict test page forbids.
+  await page.route('**/test/page.html', (r) => r.fulfill({ body: '<!doctype html><title>A2UI</title>', contentType: 'text/html' }));
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   // The bundle looks for the modules beside the page.
