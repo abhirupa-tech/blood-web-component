@@ -176,7 +176,7 @@
           "customElement": true,
           "name": "BloodSources",
           "tagName": "blood-sources",
-          "description": "Lists the sources behind a reply with their real web addresses.",
+          "description": "Shows the sources behind a reply as pills, each with its title and real website.",
           "members": [
             {
               "kind": "field",
@@ -228,10 +228,13 @@
           ],
           "cssParts": [
             {
-              "name": "heading"
+              "name": "list"
             },
             {
-              "name": "list"
+              "name": "pill"
+            },
+            {
+              "name": "more"
             }
           ],
           "cssProperties": [

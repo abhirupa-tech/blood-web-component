@@ -6,7 +6,16 @@ const sources = [
   { id: '3', title: 'A link that isn’t safe', url: 'javascript:alert(1)' },
 ];
 export default { title: 'Components/Sources', component: 'blood-sources', render: element('blood-sources'), args: { sources } };
-export const List = {};
+export const Pills = {};
+export const ManySources = {
+  args: { sources: [
+    ...sources.slice(0, 2),
+    { id: '3', title: 'Warranty terms', url: 'https://example.net/warranty' },
+    { id: '4', title: 'How refunds are paid', url: 'https://pay.example.com/refunds' },
+    { id: '5', title: 'Consumer rights when buying online', url: 'https://law.example.org/consumer/online' },
+    { id: '6', title: 'Damaged item form', url: 'https://example.com/forms/damaged' },
+  ] },
+};
 export const WithCitations = {
   render: ({ sources }) => {
     const list = el('blood-sources', { sources });
