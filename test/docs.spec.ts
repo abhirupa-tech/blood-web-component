@@ -4,7 +4,7 @@ import { expect, test } from './helpers.ts';
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 test('every example in the skill file runs', async ({ strict: page }) => {
-  const examples = [...read('skills/blood-wc/SKILL.md').matchAll(/^```js example\n([\s\S]*?)^```$/gm)].map((m) => m[1]!.replaceAll(/(['"])blood-wc\/([\w-]+)\1/g, "'/dist/$2.js'"));
+  const examples = [...read('skills/agentry-ui/SKILL.md').matchAll(/^```js example\n([\s\S]*?)^```$/gm)].map((m) => m[1]!.replaceAll(/(['"])agentry-ui\/([\w-]+)\1/g, "'/dist/$2.js'"));
   expect(examples.length).toBeGreaterThan(5);
   let n = 0;
   await page.route('**/test/example-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body: examples[+/(\d+)\.js/.exec(r.request().url())![1]!]! }));

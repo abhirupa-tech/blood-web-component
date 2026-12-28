@@ -16,7 +16,7 @@ async function fill(page) {
       el('p', {}, `Measured ${bench.date} on version ${bench.version}, commit ${bench.commit}. ${bench.browser}, ${bench.machine}. Phones are emulated: they copy the screen and slow the processor, but aren’t real devices.`),
       table('Speed targets', ['Measure', 'Result', 'Target', 'Status'], bench.targets.map((t) => row(t.name, t.value, t.goal, state(t.met)))),
       el('h2', {}, 'Streaming, updates a second'),
-      table('Streaming', ['Setting', '<blood-markdown>', `Streamdown ${bench.versions.streamdown}`, 'marked + DOMPurify', 'react-markdown'],
+      table('Streaming', ['Setting', '<agentry-markdown>', `Streamdown ${bench.versions.streamdown}`, 'marked + DOMPurify', 'react-markdown'],
         bench.settings.map(({ id, label }) => row(label, ...['blood', 'streamdown', 'plain', 'react-markdown'].map((n) => String(bench.setups[n][id]?.updates ?? 'not run'))))));
   }
   if (sizes) page.append(el('h2', {}, 'Download budgets'), table('Download budgets', ['Element', 'Size', 'Budget', 'Status'], sizes.map((s) => row(s.entry, `${s.kb} KB`, `${s.limit} KB`, state(s.kb <= s.limit)))));

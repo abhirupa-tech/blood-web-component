@@ -2,11 +2,11 @@ import { el, element } from './dom.js';
 
 const approval = { type: 'object', properties: { approved: { type: 'boolean' }, editedArgs: { type: 'object' } }, required: ['approved'] };
 export default {
-  title: 'Components/Request', component: 'blood-request',
+  title: 'Components/Request', component: 'agentry-request',
   render: (args) => {
     const out = el('output', {}, 'No answer yet.');
-    const request = element('blood-request')(args);
-    request.addEventListener('blood-response', (e) => { out.textContent = `Your app receives: ${JSON.stringify(e.detail.resume)}`; });
+    const request = element('agentry-request')(args);
+    request.addEventListener('agentry-response', (e) => { out.textContent = `Your app receives: ${JSON.stringify(e.detail.resume)}`; });
     return el('div', { className: 'lab' }, request, out);
   },
 };

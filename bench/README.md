@@ -6,7 +6,7 @@ numbers differ between computers, ratios less so.
 | Script | Question it answers |
 | --- | --- |
 | `route.mjs` | Is sending numbered instructions from Blood fast enough for streaming? |
-| `run.mjs` | How does `<blood-markdown>` compare with Streamdown, plain JavaScript and `react-markdown`? |
+| `run.mjs` | How does `<agentry-markdown>` compare with Streamdown, plain JavaScript and `react-markdown`? |
 | `table.mjs` | Is Blood at least twice as fast as good JavaScript on 100,000 CSV rows? |
 
 ## How the comparison works

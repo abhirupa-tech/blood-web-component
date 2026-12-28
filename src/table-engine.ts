@@ -43,7 +43,7 @@ export class BloodEngine implements TableEngine {
     return this.m.run('wc_table_read', args, [], [], 'wc_table_read', (bytes) => {
       const [count, columns] = new Uint32Array(bytes.buffer, bytes.byteOffset, 2) as unknown as [number, number];
       const start = 2 + count * (1 + columns);
-      if (start * 4 > bytes.length) throw new Error('blood-table: invalid size');
+      if (start * 4 > bytes.length) throw new Error('agentry-table: invalid size');
       const words = new Uint32Array(bytes.buffer, bytes.byteOffset, start);
       const text = new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes.subarray(start * 4));
       let at = 0, w = 2;

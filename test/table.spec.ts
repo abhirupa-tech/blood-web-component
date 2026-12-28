@@ -2,9 +2,9 @@ import { expect, mount, test } from './helpers.ts';
 
 const CSV = 'name,age,note\nÉva,30,"a ""b"""\nbob,9,<b>x</b>\nAnn,,https://a.example\nCy,100,\u202e\n';
 async function load(page: import('@playwright/test').Page, csv: string) {
-  await mount(page, 'table', 'blood-table');
-  await page.evaluate(async (csv) => { (globalThis as any).picked = []; document.addEventListener('blood-row-select', (e) => (globalThis as any).picked.push((e as CustomEvent).detail.row)); await document.querySelector('blood-table')!.loadCsv(csv); }, csv);
-  return page.locator('blood-table');
+  await mount(page, 'table', 'agentry-table');
+  await page.evaluate(async (csv) => { (globalThis as any).picked = []; document.addEventListener('agentry-row-select', (e) => (globalThis as any).picked.push((e as CustomEvent).detail.row)); await document.querySelector('agentry-table')!.loadCsv(csv); }, csv);
+  return page.locator('agentry-table');
 }
 
 test('shows, sorts and filters CSV as plain text', async ({ strict: page }) => {
@@ -57,21 +57,21 @@ test('every row of a very long table can be reached', async ({ strict: page }) =
 
 test('columns from an agent can only pick known settings', async ({ strict: page }) => {
   const el = await load(page, CSV);
-  await page.evaluate(() => { document.querySelector('blood-table')!.columns = [{ label: '<b>Who</b>\u200b', align: 'active hidden' as never }, { align: 'center' }]; });
+  await page.evaluate(() => { document.querySelector('agentry-table')!.columns = [{ label: '<b>Who</b>\u200b', align: 'active hidden' as never }, { align: 'center' }]; });
   await expect(el.getByRole('columnheader').first()).toHaveText('<b>Who</b>zero-width space');
   await expect(el.locator('.rows .cell').nth(0)).toHaveClass('cell start');
   await expect(el.locator('.rows .cell').nth(1)).toHaveClass('cell center');
-  await page.evaluate(() => { const t = document.querySelector('blood-table')!; t.clear(); t.clear(); return t.loadCsv('a\n1\n'); });
+  await page.evaluate(() => { const t = document.querySelector('agentry-table')!; t.clear(); t.clear(); return t.loadCsv('a\n1\n'); });
   await expect(el.locator('.rows .cell')).toHaveText('1');
 });
 
 test('bad, empty and oversized files give a message', async ({ strict: page }) => {
   const el = await load(page, 'a,b\n"1,2\n');
   await expect(el.locator('.message')).toHaveText('This is not valid CSV.');
-  await page.evaluate(() => document.querySelector('blood-table')!.loadCsv('a,b\n'));
+  await page.evaluate(() => document.querySelector('agentry-table')!.loadCsv('a,b\n'));
   await expect(el.getByRole('status').first()).toHaveText('0 rows');
-  await page.evaluate(() => document.querySelector('blood-table')!.loadCsv(new Uint8Array(64 * 1024 * 1024 + 1)));
+  await page.evaluate(() => document.querySelector('agentry-table')!.loadCsv(new Uint8Array(64 * 1024 * 1024 + 1)));
   await expect(el.locator('.message')).toContainText('larger than 64 MB');
-  await page.evaluate(() => { document.querySelector('blood-table')!.src = '/test/missing.csv'; });
+  await page.evaluate(() => { document.querySelector('agentry-table')!.src = '/test/missing.csv'; });
   await expect(el.locator('.message')).toHaveText('The data could not be downloaded.');
 });

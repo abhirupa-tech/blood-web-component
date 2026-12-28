@@ -18,12 +18,12 @@ await refund({ order: 1042 });
 `;
 const sources = [{ id: '1', title: 'Returns handbook', url: 'https://example.com/handbook' }];
 
-export default { title: 'Components/Markdown', component: 'blood-markdown', render: element('blood-markdown'), args: { value: REPLY, sources } };
+export default { title: 'Components/Markdown', component: 'agentry-markdown', render: element('agentry-markdown'), args: { value: REPLY, sources } };
 
 export const Reply = {};
 export const Streaming = {
   render: ({ value, sources }) => {
-    const m = el('blood-markdown', { sources });
+    const m = el('agentry-markdown', { sources });
     const again = el('button', { type: 'button', onclick: () => { m.reset(); void type(m, value); } }, 'Stream again');
     void type(m, value);
     return el('div', { className: 'lab' }, again, m);

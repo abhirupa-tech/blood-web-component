@@ -5,7 +5,7 @@ const sources = [
   { id: '2', title: 'Shipping times', url: 'https://help.example.org/shipping' },
   { id: '3', title: 'A link that isn’t safe', url: 'javascript:alert(1)' },
 ];
-export default { title: 'Components/Sources', component: 'blood-sources', render: element('blood-sources'), args: { sources } };
+export default { title: 'Components/Sources', component: 'agentry-sources', render: element('agentry-sources'), args: { sources } };
 export const Pills = {};
 export const ManySources = {
   args: { sources: [
@@ -18,9 +18,9 @@ export const ManySources = {
 };
 export const WithCitations = {
   render: ({ sources }) => {
-    const list = el('blood-sources', { sources });
-    const text = el('blood-markdown', { sources, value: 'You have 30 days [1], and shipping takes a week [2]. Press a number.' });
-    text.addEventListener('blood-cite', (e) => list.show(e.detail.id));
+    const list = el('agentry-sources', { sources });
+    const text = el('agentry-markdown', { sources, value: 'You have 30 days [1], and shipping takes a week [2]. Press a number.' });
+    text.addEventListener('agentry-cite', (e) => list.show(e.detail.id));
     return el('div', { className: 'lab' }, text, list);
   },
 };

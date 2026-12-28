@@ -18,7 +18,7 @@ try {
       const { makeDoc } = await import('/bench/docs.js');
       await import('/dist/markdown.js');
       const main = document.querySelector('#main');
-      const el = document.createElement('blood-markdown');
+      const el = document.createElement('agentry-markdown');
       main.append(el);
       el.value = 'x';
       await new Promise((r) => setTimeout(r, 300));

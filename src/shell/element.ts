@@ -3,22 +3,22 @@
 const BASE = `
 :host { display: block; contain: content; overflow-wrap: anywhere; font: inherit; color: inherit;
   /* Quiet by default: one ink, one thin line, one faint fill. The accent is only for links, focus and selection. */
-  --_seed: var(--blood-accent, light-dark(#0f0f0f, #ededed));
+  --_seed: var(--agentry-accent, light-dark(#0f0f0f, #ededed));
   /* Lightness is limited, so text and fills stay readable whatever accent is chosen. */
   --_accent: light-dark(oklch(from var(--_seed) min(l, .5) c h), oklch(from var(--_seed) max(l, .8) c h));
   --_on-accent: light-dark(#fff, #141316);
-  --_card: var(--blood-background, light-dark(#fff, #111113));
-  --_ink: var(--blood-text, light-dark(#0f0f0f, #ededed));
-  --_line: var(--blood-border, color-mix(in srgb, currentColor 10%, transparent));
-  --_soft: var(--blood-surface, color-mix(in srgb, currentColor 5%, transparent));
-  --_quiet: var(--blood-muted, color-mix(in srgb, currentColor 68%, transparent));
-  --_danger: var(--blood-danger, light-dark(#c01c1c, #ff9b94));
-  --_ok: var(--blood-success, light-dark(#157a3b, #5fd98a)); --_warn: var(--blood-warning, light-dark(#a34a05, #f5b942));
-  --_radius: var(--blood-radius, 16px);
+  --_card: var(--agentry-background, light-dark(#fff, #111113));
+  --_ink: var(--agentry-text, light-dark(#0f0f0f, #ededed));
+  --_line: var(--agentry-border, color-mix(in srgb, currentColor 10%, transparent));
+  --_soft: var(--agentry-surface, color-mix(in srgb, currentColor 5%, transparent));
+  --_quiet: var(--agentry-muted, color-mix(in srgb, currentColor 68%, transparent));
+  --_danger: var(--agentry-danger, light-dark(#c01c1c, #ff9b94));
+  --_ok: var(--agentry-success, light-dark(#157a3b, #5fd98a)); --_warn: var(--agentry-warning, light-dark(#a34a05, #f5b942));
+  --_radius: var(--agentry-radius, 16px);
   --_inner: calc(var(--_radius) * .75); --_small: calc(var(--_radius) * .375);
   --_pill: calc(var(--_radius) * 10); /* square corners when the radius is 0 */
-  --_space: var(--blood-space, 1em);
-  --_mono: var(--blood-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); }
+  --_space: var(--agentry-space, 1em);
+  --_mono: var(--agentry-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); }
 :host([hidden]) { display: none; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -39,7 +39,7 @@ summary { border-radius: var(--_small); }
 
 /** The outlined container for elements that need an edge. It sets its own text colour, so it reads well on any page. */
 export const cardCss = `
-:host { font-size: .8125em; line-height: 1.45; color: var(--_ink); background: var(--_card); border: 1px solid var(--_line); border-radius: var(--_radius); box-shadow: var(--blood-shadow, none); }
+:host { font-size: .8125em; line-height: 1.45; color: var(--_ink); background: var(--_card); border: 1px solid var(--_line); border-radius: var(--_radius); box-shadow: var(--agentry-shadow, none); }
 @media (forced-colors: active) { :host { border-color: CanvasText; } }
 `;
 
@@ -64,7 +64,7 @@ function sheet(css: string): CSSStyleSheet {
 // Lets the package be imported where there is no page, such as during server rendering.
 const Base = (globalThis.HTMLElement ?? class {}) as { new (): HTMLElement; prototype: HTMLElement };
 
-export class BloodElement extends Base {
+export class AgentryElement extends Base {
   protected readonly view: ShadowRoot;
 
   constructor(css: string) {

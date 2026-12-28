@@ -1,4 +1,4 @@
-import { BloodElement, define, h } from './shell/element.ts';
+import { AgentryElement, define, h } from './shell/element.ts';
 import { addVisible, hiddenCss } from './shell/hidden.ts';
 import { entries, trim, type Entry } from './shell/scan.ts';
 
@@ -26,15 +26,15 @@ ${chevronCss}
 details > .items { padding-inline-start: 1.1em; margin-inline-start: .28em; border-inline-start: 1px solid var(--_line); }
 .leaf { padding-inline-start: 1.05em; } .items:not(:has(> details)) > .leaf { padding-inline-start: 0; }
 summary { cursor: pointer; } summary:hover { background: var(--_soft); }
-.key { color: var(--blood-key, var(--_quiet)); } .count { color: var(--_quiet); }
-.string { white-space: pre-wrap; color: var(--blood-string, inherit); }
+.key { color: var(--agentry-key, var(--_quiet)); } .count { color: var(--_quiet); }
+.string { white-space: pre-wrap; color: var(--agentry-string, inherit); }
 button { padding: 0 .8em; margin-inline-start: .4em; font-family: system-ui, sans-serif; }
 .source { white-space: pre-wrap; margin: 0; font: inherit; }
 ${hiddenCss}
 `;
 
 /** Shows JSON as a tree that opens one level at a time. Every value is shown exactly as sent. */
-export class BloodJson extends BloodElement {
+export class AgentryJson extends AgentryElement {
   #value: unknown = '';
   #text = '';
   #error: string | null = null;
@@ -125,8 +125,8 @@ const count = (s: string, start: number): number => entries(s, start).length;
 const notice = (text: string): HTMLElement => h('p', { class: 'notice' }, text);
 const cut = (n: number): HTMLElement => notice(`${n.toLocaleString()} more characters are not shown.`);
 
-define('blood-json', BloodJson);
+define('agentry-json', AgentryJson);
 
 declare global {
-  interface HTMLElementTagNameMap { 'blood-json': BloodJson }
+  interface HTMLElementTagNameMap { 'agentry-json': AgentryJson }
 }

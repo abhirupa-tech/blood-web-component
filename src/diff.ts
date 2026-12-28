@@ -1,4 +1,4 @@
-import { BloodElement, cardCss, define, h, nextFrame } from './shell/element.ts';
+import { AgentryElement, cardCss, define, h, nextFrame } from './shell/element.ts';
 import { addVisible, hiddenCss } from './shell/hidden.ts';
 import { loadModule } from './shell/loader.ts';
 
@@ -17,8 +17,8 @@ interface Row { kind: number; ended: boolean; a: number; b: number; text: string
 
 const css = `
 ${cardCss}
-:host { --_add: var(--blood-add, light-dark(#effaf1, #14251a)); --_add-word: var(--blood-add-word, light-dark(#c3edcb, #215c35));
-  --_del: var(--blood-delete, light-dark(#fef3f2, #2f191b)); --_del-word: var(--blood-delete-word, light-dark(#fbd3cf, #77292e));
+:host { --_add: var(--agentry-add, light-dark(#effaf1, #14251a)); --_add-word: var(--agentry-add-word, light-dark(#c3edcb, #215c35));
+  --_del: var(--agentry-delete, light-dark(#fef3f2, #2f191b)); --_del-word: var(--agentry-delete-word, light-dark(#fbd3cf, #77292e));
   font-family: var(--_mono); font-size: .75em; line-height: 1.6; }
 .summary { padding: calc(var(--_space) * .8) calc(var(--_space) * 1.2); font: 1.05em/1.5 system-ui, sans-serif; color: var(--_quiet); }
 [role=table]:not(:empty) { padding-block-end: .6em; }
@@ -41,7 +41,7 @@ mark { color: inherit; border-radius: 4px; } .add mark { background: var(--_add-
 ${hiddenCss}`;
 
 /** Shows what changed between two texts, by line and by word. */
-export class BloodDiff extends BloodElement {
+export class AgentryDiff extends AgentryElement {
   #summary = h('div', { class: 'summary', part: 'summary' });
   #table = h('div', { role: 'table', 'aria-label': 'Changes', part: 'table' });
   #before = '';
@@ -105,10 +105,10 @@ export class BloodDiff extends BloodElement {
       module.call('wc_diff_free', handle);
     } catch (error) {
       if (job !== this.#job) return;
-      console.error('blood-diff:', error);
+      console.error('agentry-diff:', error);
       this.#table.replaceChildren();
       this.#say('The changes could not be shown.');
-      this.dispatchEvent(new Event('blood-error'));
+      this.dispatchEvent(new Event('agentry-error'));
       return;
     }
     const data = new Uint32Array(bytes.buffer, 0, bytes.length >> 2);
@@ -118,7 +118,7 @@ export class BloodDiff extends BloodElement {
     if (cut) this.#say(`${added} added, ${deleted} removed. Only the first ${MAX_LINES.toLocaleString()} lines are shown.`);
     if (await this.#draw(job, read(bytes, data))) {
       this.#table.ariaBusy = 'false';
-      this.emit('blood-diff-ready', this.#stats);
+      this.emit('agentry-diff-ready', this.#stats);
     }
   }
 
@@ -180,12 +180,12 @@ const lines = (text: string | Uint8Array): number => {
 function* read(bytes: Uint8Array, data: Uint32Array): Generator<Row> {
   const [, count, marks, textBytes] = data as unknown as [number, number, number, number];
   const end = HEADER + count * 5 + marks * 2;
-  if (end * 4 + textBytes !== bytes.length) throw new Error('blood-diff: invalid size');
+  if (end * 4 + textBytes !== bytes.length) throw new Error('agentry-diff: invalid size');
   const text = new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes.subarray(end * 4));
   let at = 0, mark = HEADER + count * 5;
   for (let i = HEADER; i < HEADER + count * 5; i += 5) {
     const [kind, a, b, units, marked] = data.subarray(i, i + 5) as unknown as [number, number, number, number, number];
-    if (at + units > text.length || mark + marked * 2 > end) throw new Error('blood-diff: invalid row');
+    if (at + units > text.length || mark + marked * 2 > end) throw new Error('agentry-diff: invalid row');
     yield { kind: kind & 255, ended: !(kind & NO_NEWLINE), a, b, text: text.slice(at, at + units), marks: data.subarray(mark, mark + marked * 2) };
     at += units;
     mark += marked * 2;
@@ -226,8 +226,8 @@ function side(r: Row | undefined, which: 'a' | 'b'): [HTMLElement, HTMLElement] 
   return r ? [number(r[which]), code(r)] : [number(0), cell('code none')];
 }
 
-define('blood-diff', BloodDiff);
+define('agentry-diff', AgentryDiff);
 
 declare global {
-  interface HTMLElementTagNameMap { 'blood-diff': BloodDiff }
+  interface HTMLElementTagNameMap { 'agentry-diff': AgentryDiff }
 }

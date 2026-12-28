@@ -82,7 +82,7 @@ test('the A2UI catalog is valid and leaves the app its decisions', async () => {
   ajv.addSchema(json('fixtures/common_types.json'));
   const valid = ajv.compile(json('fixtures/catalog_definition.json'));
   expect(valid(catalog), JSON.stringify(valid.errors)).toBe(true);
-  expect(Object.keys(catalog.components)).toEqual(['BloodMarkdown', 'BloodDiff', 'BloodTable']);
+  expect(Object.keys(catalog.components)).toEqual(['AgentryMarkdown', 'AgentryDiff', 'AgentryTable']);
   expect(JSON.stringify(catalog.components)).not.toMatch(/policy|sources|"src"|limit|request/i);
 });
 
@@ -101,12 +101,12 @@ test('an agent can use the catalog through A2UI’s Lit renderer, but not set po
   const catalogId = json('../src/a2ui/catalog.json').catalogId;
   await page.evaluate((catalogId) => (globalThis as any).send([
     { version: '1.0', createSurface: { surfaceId: 's', catalogId, dataModel: { reply: '**Hello** ![x](https://evil.example/x.png)' } } },
-    { version: '1.0', updateComponents: { surfaceId: 's', components: [{ id: 'root', component: 'BloodMarkdown', value: { '@path': '/reply' } }] } },
+    { version: '1.0', updateComponents: { surfaceId: 's', components: [{ id: 'root', component: 'AgentryMarkdown', value: { '@path': '/reply' } }] } },
   ]), catalogId);
-  await expect(page.locator('blood-markdown strong')).toHaveText('Hello');
-  await expect(page.locator('blood-markdown img')).toHaveCount(0);
+  await expect(page.locator('agentry-markdown strong')).toHaveText('Hello');
+  await expect(page.locator('agentry-markdown img')).toHaveCount(0);
   await page.evaluate(() => (globalThis as any).send([{ version: '1.0', updateDataModel: { surfaceId: 's', path: '/reply', value: '**Bye**' } }]));
-  await expect(page.locator('blood-markdown strong')).toHaveText('Bye');
+  await expect(page.locator('agentry-markdown strong')).toHaveText('Bye');
   expect(errors).toEqual([]);
   await page.close();
 });

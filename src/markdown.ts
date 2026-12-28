@@ -1,5 +1,5 @@
 import { Builder, type Pending } from './shell/builder.ts';
-import { BloodElement, define, h, nextFrame } from './shell/element.ts';
+import { AgentryElement, define, h, nextFrame } from './shell/element.ts';
 import { activateLink, linkCss, watchLinks } from './shell/links.ts';
 import { current, loadModule } from './shell/loader.ts';
 import type { Module } from './shell/memory.ts';
@@ -39,7 +39,7 @@ ${linkCss}
 `;
 
 /** Shows Markdown from an agent, all at once or as it arrives. */
-export class BloodMarkdown extends BloodElement {
+export class AgentryMarkdown extends AgentryElement {
   #content: HTMLElement;
   #notice = h('p', { class: 'notice', part: 'notice', hidden: '' });
   #plain: Text | null = null;
@@ -63,7 +63,7 @@ export class BloodMarkdown extends BloodElement {
     this.#content = h('div', { class: 'content', part: 'content', dir: 'auto' });
     this.view.append(this.#content, this.#notice);
     this.#builder = new Builder(this.#content, { activate: (p) => this.#activate(p) });
-    watchLinks(this.view, (d) => this.emit('blood-link', d, true));
+    watchLinks(this.view, (d) => this.emit('agentry-link', d, true));
   }
 
   connectedCallback(): void {
@@ -176,7 +176,7 @@ export class BloodMarkdown extends BloodElement {
     if (this.#broken > 1 || (!module && this.#broken)) return this.#showSource();
     if (!module) {
       this.#showSource();
-      loadModule('md').then(() => this.#flush(), () => { this.#broken = 1; this.dispatchEvent(new Event('blood-error')); });
+      loadModule('md').then(() => this.#flush(), () => { this.#broken = 1; this.dispatchEvent(new Event('agentry-error')); });
       return;
     }
     // An emoji can be split between two chunks; keep its first half until the rest arrives.
@@ -202,12 +202,12 @@ export class BloodMarkdown extends BloodElement {
       if (!this.#streaming) { const left = this.#waiting; this.#close(); this.#waiting = left; }
     } catch (error) {
       // The module crashed or returned something invalid. Start again once, then fall back to text.
-      console.error('blood-markdown:', error);
+      console.error('agentry-markdown:', error);
       module.dead = true;
       this.#broken++;
       this.#close();
       if (this.#broken < 2) loadModule('md').then(() => this.#flush(), () => this.#showSource());
-      else { this.#showSource(); this.dispatchEvent(new Event('blood-error')); }
+      else { this.#showSource(); this.dispatchEvent(new Event('agentry-error')); }
     }
   }
 
@@ -258,7 +258,7 @@ export class BloodMarkdown extends BloodElement {
     const key = `${kind} ${address}`;
     if (this.#reported.has(key)) return;
     this.#reported.add(key);
-    this.emit('blood-blocked', { kind, host });
+    this.emit('agentry-blocked', { kind, host });
   }
 
   /** Swaps `[id]` for a button when the app supplied that source. */
@@ -270,7 +270,7 @@ export class BloodMarkdown extends BloodElement {
       if (!source) continue;
       const button = h('button', { class: 'cite', part: 'cite', type: 'button', 'aria-label': `Source ${source.id}: ${source.title}` }, source.id);
       button.title = source.title;
-      button.addEventListener('click', () => this.emit('blood-cite', { id: source.id }));
+      button.addEventListener('click', () => this.emit('agentry-cite', { id: source.id }));
       parts.push(node.data.slice(from, m.index), button);
       from = m.index + m[0].length;
     }
@@ -279,8 +279,8 @@ export class BloodMarkdown extends BloodElement {
   }
 }
 
-define('blood-markdown', BloodMarkdown);
+define('agentry-markdown', AgentryMarkdown);
 
 declare global {
-  interface HTMLElementTagNameMap { 'blood-markdown': BloodMarkdown }
+  interface HTMLElementTagNameMap { 'agentry-markdown': AgentryMarkdown }
 }

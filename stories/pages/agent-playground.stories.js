@@ -46,12 +46,12 @@ export const AgUiReplay = {
       sent.textContent = '';
       const add = (tag) => { const node = el(tag); chat.append(node); return node; };
       const adapter = createAgUiAdapter({
-        message: () => add('blood-markdown'),
-        reasoning: () => add('blood-reasoning'),
-        toolCall: () => add('blood-tool-call'),
+        message: () => add('agentry-markdown'),
+        reasoning: () => add('agentry-reasoning'),
+        toolCall: () => add('agentry-tool-call'),
         request: () => {
-          const r = add('blood-request');
-          r.addEventListener('blood-response', async (e) => {
+          const r = add('agentry-request');
+          r.addEventListener('agentry-response', async (e) => {
             sent.textContent = `Sent back to the agent as resume: ${JSON.stringify(e.detail.resume)}`;
             const yes = e.detail.resume[0]?.payload?.approved;
             const next = { threadId: run.threadId, runId: 'run-2' };
@@ -84,12 +84,12 @@ export const AgUiReplay = {
 
 const MESSAGES = [
   { version: '1.0', createSurface: { surfaceId: 'demo', catalogId: CATALOG_ID, dataModel: { reply: 'Your agent picked these **components** itself.', csv: 'Month,Orders\nJan,120\nFeb,180\nMar,96' } } },
-  { version: '1.0', updateComponents: { surfaceId: 'demo', components: [{ id: 'root', component: 'BloodMarkdown', value: { '@path': '/reply' } }] } },
+  { version: '1.0', updateComponents: { surfaceId: 'demo', components: [{ id: 'root', component: 'AgentryMarkdown', value: { '@path': '/reply' } }] } },
 ];
 const EXAMPLES = {
   Markdown: MESSAGES,
-  Table: [MESSAGES[0], { version: '1.0', updateComponents: { surfaceId: 'demo', components: [{ id: 'root', component: 'BloodTable', csv: { '@path': '/csv' } }] } }],
-  Diff: [MESSAGES[0], { version: '1.0', updateComponents: { surfaceId: 'demo', components: [{ id: 'root', component: 'BloodDiff', oldText: 'retries: 1\n', newText: 'retries: 3\n' }] } }],
+  Table: [MESSAGES[0], { version: '1.0', updateComponents: { surfaceId: 'demo', components: [{ id: 'root', component: 'AgentryTable', csv: { '@path': '/csv' } }] } }],
+  Diff: [MESSAGES[0], { version: '1.0', updateComponents: { surfaceId: 'demo', components: [{ id: 'root', component: 'AgentryDiff', oldText: 'retries: 1\n', newText: 'retries: 3\n' }] } }],
 };
 
 /** Sends A2UI messages to A2UI's own Lit renderer, using this library's catalog. */

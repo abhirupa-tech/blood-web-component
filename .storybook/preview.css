@@ -2,7 +2,7 @@
 :root[data-scheme='dark'] { color-scheme: dark; }
 :root[data-scheme] body, :root[data-scheme] .docs-story { background: var(--page); color: var(--ink); }
 .lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-inline-size: 72rem; }
-.lab h1 { font-size: 1.375rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; margin: 0; } .lab h2 { font-size: .9375rem; font-weight: 600; margin: 0; } .lab { font-size: .875rem; } .lab blood-markdown { font-size: .9375rem; } .lab :is(blood-reasoning, blood-tool-call, blood-request, blood-sources, blood-table) { font-size: .8125rem; } .lab :is(blood-diff, blood-json) { font-size: .75rem; } .lab p { margin: 0; max-inline-size: 44rem; }
+.lab h1 { font-size: 1.375rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; margin: 0; } .lab h2 { font-size: .9375rem; font-weight: 600; margin: 0; } .lab { font-size: .875rem; } .lab agentry-markdown { font-size: .9375rem; } .lab :is(agentry-reasoning, agentry-tool-call, agentry-request, agentry-sources, agentry-table) { font-size: .8125rem; } .lab :is(agentry-diff, agentry-json) { font-size: .75rem; } .lab p { margin: 0; max-inline-size: 44rem; }
 .lab .columns, .lab.columns { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
 .lab .columns > *, .lab.columns > * { min-inline-size: 0; }
 .lab label { display: grid; gap: .4rem; font-size: .8125rem; }
@@ -18,7 +18,7 @@
 .lab .scroll { overflow-x: auto; } .lab .number { text-align: end; font-variant-numeric: tabular-nums; }
 .lab .missed { font-weight: 700; } .lab ul { margin: 0; padding-inline-start: 1.2rem; }
 .chat, .mode { display: grid; gap: .875rem; min-inline-size: 0; } .lab.chat { max-inline-size: 38rem; }
-#storybook-root > :is(blood-tool-call, blood-request, blood-reasoning, blood-sources, blood-json) { max-inline-size: 36rem; } #storybook-root > :is(blood-markdown, blood-diff, blood-table) { max-inline-size: 48rem; }
+#storybook-root > :is(agentry-tool-call, agentry-request, agentry-reasoning, agentry-sources, agentry-json) { max-inline-size: 36rem; } #storybook-root > :is(agentry-markdown, agentry-diff, agentry-table) { max-inline-size: 48rem; }
  .chat > *, .mode > * { min-inline-size: 0; }
 .mode { padding: 1.75rem; border-radius: 16px; background: var(--page); color: var(--ink); outline: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);} .mode.light { color-scheme: light; } .mode.dark { color-scheme: dark; }
 .mode { --page: light-dark(#fff, #0c0c0e); --ink: light-dark(#0f0f0f, #ededed); }

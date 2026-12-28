@@ -28,11 +28,11 @@ export async function mount(page: Page, entry: string, tag: string, props: Recor
 /** Waits until the Markdown module has rendered `text`, without the plain-text fallback. */
 export async function settled(page: Page): Promise<void> {
   await page.waitForFunction(() => {
-    const c = document.querySelector('blood-markdown')!.shadowRoot!.querySelector('.content')!;
+    const c = document.querySelector('agentry-markdown')!.shadowRoot!.querySelector('.content')!;
     return !c.querySelector(':scope > .source');
   });
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
 export const html = (page: Page): Promise<string> =>
-  page.evaluate(() => document.querySelector('blood-markdown')!.shadowRoot!.querySelector('.content')!.innerHTML);
+  page.evaluate(() => document.querySelector('agentry-markdown')!.shadowRoot!.querySelector('.content')!.innerHTML);

@@ -1,4 +1,4 @@
-import { BloodElement, cardCss, define, h, pillCss } from './shell/element.ts';
+import { AgentryElement, cardCss, define, h, pillCss } from './shell/element.ts';
 import { addVisible, hiddenCss } from './shell/hidden.ts';
 import { entries, inexact, pretty, trim } from './shell/scan.ts';
 
@@ -63,17 +63,17 @@ textarea.edit { margin-block-start: 1em; font: .923em/1.55 var(--_mono); } texta
 .state { margin: 1.1em 0 0; color: var(--_quiet); } .state:empty { margin: 0; }
 :disabled { opacity: .5; cursor: not-allowed; }
 .error { margin: .4em 0 0; color: var(--_danger); } .error:empty { margin: 0; }
-blood-diff { margin-block-start: .5em; font-size: 1em; }
+agentry-diff { margin-block-start: .5em; font-size: 1em; }
 @media (forced-colors: active) { button[aria-pressed=true] { border: 3px solid Highlight; } .choice input { appearance: auto; } }
 ${hiddenCss}
 `;
 
 /**
- * Asks a person to answer an agent's open requests. It fires `blood-response` once, with every answer
+ * Asks a person to answer an agent's open requests. It fires `agentry-response` once, with every answer
  * in AG-UI's `resume` format. It never runs anything: your app sends the answer, and your server
  * must still check it.
  */
-export class BloodRequest extends BloodElement {
+export class AgentryRequest extends AgentryElement {
   #requests: readonly Interrupt[] = [];
   #calls: readonly RequestToolCall[] = [];
   #answers = new Map<string, ResumeEntry>();
@@ -268,7 +268,7 @@ export class BloodRequest extends BloodElement {
     open.addEventListener('click', () => { box.hidden = false; open.hidden = true; area.focus(); });
     area.addEventListener('input', () => {
       changes.hidden = area.value === original;
-      const old = changes.querySelector('blood-diff');
+      const old = changes.querySelector('agentry-diff');
       if (old) Object.assign(old, { newText: area.value });
       else changes.append(diff(original, area.value));
     });
@@ -311,7 +311,7 @@ export class BloodRequest extends BloodElement {
     this.#answered.add(this.#key);
     clearTimeout(this.#timer);
     this.#lock('Answer sent.');
-    this.emit('blood-response', { resume: this.#requests.map((r) => this.#answers.get(r.id)!) });
+    this.emit('agentry-response', { resume: this.#requests.map((r) => this.#answers.get(r.id)!) });
   }
 }
 
@@ -338,7 +338,7 @@ const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.str
 function diff(oldText: string, newText: string): HTMLElement {
   void import('./diff.ts');
   // Set as properties even before the element's code has loaded; it picks them up then.
-  return Object.assign(document.createElement('blood-diff'), { oldText, newText });
+  return Object.assign(document.createElement('agentry-diff'), { oldText, newText });
 }
 
 // Anything outside these keywords needs the app's own form: guessing could send a wrong answer.
@@ -428,8 +428,8 @@ function control(f: Field): { view: HTMLElement; focus(): void; read(): { error?
   } };
 }
 
-define('blood-request', BloodRequest);
+define('agentry-request', AgentryRequest);
 
 declare global {
-  interface HTMLElementTagNameMap { 'blood-request': BloodRequest }
+  interface HTMLElementTagNameMap { 'agentry-request': AgentryRequest }
 }

@@ -1,10 +1,10 @@
-# blood-wc v0 Implementation Plan
+# agentry-ui v0 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Ship v0 (Milestones 0 and 1 of the spec): all eight components, the AG-UI adapter, the A2UI catalog, a repeatable benchmark and a public Storybook.
 
-**Architecture:** Blood parses and compares, and returns numbered instructions. One small TypeScript page builder executes them against a fixed table of safe elements. Elements that compute little (`sources`, `reasoning`, `json`, `tool-call`, `request`) are plain TypeScript and reuse that builder through `<blood-markdown>` and `<blood-diff>`.
+**Architecture:** Blood parses and compares, and returns numbered instructions. One small TypeScript page builder executes them against a fixed table of safe elements. Elements that compute little (`sources`, `reasoning`, `json`, `tool-call`, `request`) are plain TypeScript and reuse that builder through `<agentry-markdown>` and `<agentry-diff>`.
 
 **Tech Stack:** Blood 0.0.25 → `wasm32-unknown-unknown`; TypeScript; esbuild; Playwright; Storybook 11 (Web Components, Vite).
 
@@ -70,9 +70,9 @@ Each has a named test in the owning task.
 - [x] `bench/route.mjs`: instructions against HTML template, 100 KB and long conversation. **Gate:** ≤ 8 ms per update on one route
 - [x] Commit
 
-### Task 2: `<blood-markdown>`, address policy and limits
+### Task 2: `<agentry-markdown>`, address policy and limits
 
-**Produces:** `BloodMarkdown { value; append(s); finish(); reset(); urlPolicy: { images?: string[]; links?: string[] }; sources; incomplete }`; events `blood-link { href, host }` (cancellable), `blood-blocked { kind, host }`. `checkUrl(kind, raw, policy): { ok, href, host }`.
+**Produces:** `AgentryMarkdown { value; append(s); finish(); reset(); urlPolicy: { images?: string[]; links?: string[] }; sources; incomplete }`; events `agentry-link { href, host }` (cancellable), `agentry-blocked { kind, host }`. `checkUrl(kind, raw, policy): { ok, href, host }`.
 
 - [x] `policy.spec.ts`: `javascript:`, `data:`, `java\nscript:`, protocol-relative, credentials in the address, internationalised hosts, exact host match (`example.com.evil.test` refused)
 - [x] `markdown.spec.ts`: Review Focus 1, 2 and 4; 2 MB limit; output limit; module failure shows source; retry
@@ -80,32 +80,32 @@ Each has a named test in the owning task.
 - [x] `security.spec.ts`: attack corpus under a strict CSP and Trusted Types with zero requests, scripts or navigations
 - [x] Commit
 
-### Task 3: `<blood-sources>` and citations
+### Task 3: `<agentry-sources>` and citations
 
-**Produces:** `type Source = { id: string; title: string; url: string }`; `BloodSources { sources; urlPolicy }`; event `blood-cite { id }`.
+**Produces:** `type Source = { id: string; title: string; url: string }`; `AgentrySources { sources; urlPolicy }`; event `agentry-cite { id }`.
 
 - [x] `sources.spec.ts`: `[1]` with a source is a button; without one, or inside code or a link, it is text; a `javascript:` source is not a link
 - [x] Commit
 
-### Task 4: `<blood-diff>`
+### Task 4: `<agentry-diff>`
 
-**Produces:** `wc_diff(before, after, context, split, mut out) -> i64`; `BloodDiff { oldText; newText; mode; context; stats }`; event `blood-diff-ready { added, deleted }`.
+**Produces:** `wc_diff(before, after, context, split, mut out) -> i64`; `AgentryDiff { oldText; newText; mode; context; stats }`; event `agentry-diff-ready { added, deleted }`.
 
 - [x] Blood tests: hunks, line numbers, word marks, missing final newline, CRLF, badges for zero-width, bidirectional and tag characters
 - [x] `diff.spec.ts`: rebuilding both files from the page equals the inputs with full context; limits; two unrelated 10,000-line files never block a frame for more than 100 ms
 - [x] Commit
 
-### Task 5: `<blood-reasoning>` and `<blood-json>`
+### Task 5: `<agentry-reasoning>` and `<agentry-json>`
 
-**Produces:** `BloodReasoning { append; finish; status: 'thinking' | 'done' }`; `BloodJson { value: string | object; error }`.
+**Produces:** `AgentryReasoning { append; finish; status: 'thinking' | 'done' }`; `AgentryJson { value: string | object; error }`.
 
 - [x] `json.spec.ts`: Review Focus 3; invalid JSON is text; addresses are not links; 5 MB opens without a 100 ms block; depth and size notices
 - [x] `bench/json.mjs` decides the engine; record the result
 - [x] Commit
 
-### Task 6: `<blood-tool-call>` and `<blood-request>`
+### Task 6: `<agentry-tool-call>` and `<agentry-request>`
 
-**Produces:** `BloodToolCall { name; status; appendArgs(s); args; result }`; `BloodRequest { requests: Interrupt[]; toolCalls: { id, name, args }[] }`; event `blood-response { resume: { interruptId, status, payload? }[] }`.
+**Produces:** `AgentryToolCall { name; status; appendArgs(s); args; result }`; `AgentryRequest { requests: Interrupt[]; toolCalls: { id, name, args }[] }`; event `agentry-response { resume: { interruptId, status, payload? }[] }`.
 
 - [x] `request.spec.ts`: Review Focus 5; no default button; Enter never approves; hidden characters shown; expired requests locked; edits shown as a diff; unsupported schema needs the app's own form
 - [x] Commit
@@ -118,7 +118,7 @@ Each has a named test in the owning task.
 - [x] `a2ui.spec.ts`: catalog validates against the v1.0 schema; policy, limits, `src` and requests are absent
 - [x] Commit
 
-### Task 8: `<blood-table>` (gated)
+### Task 8: `<agentry-table>` (gated)
 
 - [x] `bench/table.mjs`: load, filter and sort 100,000 rows, Blood against a well-written JavaScript version. **Gate:** Blood ≥ 2× faster end to end, otherwise the element uses TypeScript
 - [x] `table.spec.ts`: quoting, sorting, filtering, full row count announced, keyboard, 64 MB limit
@@ -126,7 +126,7 @@ Each has a named test in the owning task.
 
 ### Task 9: Benchmark, conditions, Storybook, CI and documentation
 
-- [x] `bench/run.mjs`: Streamdown, plain JavaScript and `react-markdown` against `<blood-markdown>`; 4 KB and 100 KB; 1×, 4× and 6× CPU; emulated phones; writes `results.json`
+- [x] `bench/run.mjs`: Streamdown, plain JavaScript and `react-markdown` against `<agentry-markdown>`; 4 KB and 100 KB; 1×, 4× and 6× CPU; emulated phones; writes `results.json`
 - [x] `conditions.spec.ts`: slow networks, a cut connection, an uneven stream
 - [x] Storybook: a page per component, theming, security lab, agent playground, performance, test results; every story also runs through axe
 - [x] CI: build, test, budgets; Pages on merge to `main`

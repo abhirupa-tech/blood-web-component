@@ -1,8 +1,8 @@
-# blood-web-component
+# agentry-ui
 
 Web components that show what AI agents write: streamed Markdown, code changes, tool calls, approval requests, JSON and large tables.
 
-Parsing runs in [Blood](https://github.com/anomalyco/blood), compiled to WebAssembly, and a thin TypeScript layer decides what may appear on the page. The npm package will be called `blood-wc`. It has no runtime dependencies and works with any framework.
+Parsing runs in [Blood](https://github.com/anomalyco/blood), compiled to WebAssembly, and a thin TypeScript layer decides what may appear on the page. The npm package will be called `agentry-ui`. It has no runtime dependencies and works with any framework.
 
 > Status: 0.1.0 alpha, not yet on npm.
 
@@ -10,28 +10,28 @@ Parsing runs in [Blood](https://github.com/anomalyco/blood), compiled to WebAsse
 
 ```html
 <script type="module">
-  import 'blood-wc/markdown';
+  import 'agentry-ui/markdown';
 
-  const reply = document.querySelector('blood-markdown');
+  const reply = document.querySelector('agentry-markdown');
   for await (const chunk of streamFromYourAgent()) reply.append(chunk);
   reply.finish();
 </script>
 
-<blood-markdown></blood-markdown>
+<agentry-markdown></agentry-markdown>
 ```
 
 | Element | Shows | Engine |
 | --- | --- | --- |
-| `<blood-markdown>` | A reply, whole or streamed | Blood |
-| `<blood-sources>` | The sources behind a reply | TypeScript |
-| `<blood-diff>` | What changed between two texts | Blood |
-| `<blood-table>` | CSV you can sort, filter and scroll | Blood |
-| `<blood-reasoning>` | An agent’s reasoning, closed at first | Blood |
-| `<blood-json>` | JSON as a tree | TypeScript |
-| `<blood-tool-call>` | A tool call’s inputs, status and result | TypeScript |
-| `<blood-request>` | Approvals and questions | TypeScript |
+| `<agentry-markdown>` | A reply, whole or streamed | Blood |
+| `<agentry-sources>` | The sources behind a reply | TypeScript |
+| `<agentry-diff>` | What changed between two texts | Blood |
+| `<agentry-table>` | CSV you can sort, filter and scroll | Blood |
+| `<agentry-reasoning>` | An agent’s reasoning, closed at first | Blood |
+| `<agentry-json>` | JSON as a tree | TypeScript |
+| `<agentry-tool-call>` | A tool call’s inputs, status and result | TypeScript |
+| `<agentry-request>` | Approvals and questions | TypeScript |
 
-`blood-wc/ag-ui` connects [AG-UI](https://docs.ag-ui.com) events to the elements. `blood-wc/a2ui` lets agents choose components through [A2UI](https://a2ui.org).
+`agentry-ui/ag-ui` connects [AG-UI](https://docs.ag-ui.com) events to the elements. `agentry-ui/a2ui` lets agents choose components through [A2UI](https://a2ui.org).
 
 ## Theming
 
@@ -40,21 +40,21 @@ The elements use your page's font and follow its light or dark mode, through the
 ```css
 :root {
   color-scheme: light dark;   /* follow the reader's system; or just `light` or `dark` */
-  --blood-accent: #2563eb;    /* main button, links, focus and selection */
-  --blood-radius: 8px;        /* 16px by default; 0 makes everything square */
-  --blood-space: .85em;       /* inner spacing, 1em by default */
+  --agentry-accent: #2563eb;    /* main button, links, focus and selection */
+  --agentry-radius: 8px;        /* 16px by default; 0 makes everything square */
+  --agentry-space: .85em;       /* inner spacing, 1em by default */
 }
 ```
 
 - The accent's lightness is limited in each mode, so text stays readable whatever colour you choose.
-- To set colours yourself, use `--blood-background` with `--blood-text`, and `--blood-surface`, `--blood-border`, `--blood-muted`, `--blood-danger` and `--blood-shadow`. Check the contrast of your own colours.
-- For anything else, style a named part, such as `blood-tool-call::part(status)`.
+- To set colours yourself, use `--agentry-background` with `--agentry-text`, and `--agentry-surface`, `--agentry-border`, `--agentry-muted`, `--agentry-danger` and `--agentry-shadow`. Check the contrast of your own colours.
+- For anything else, style a named part, such as `agentry-tool-call::part(status)`.
 
 Storybook has a theme builder that writes this CSS for you.
 
 ## How fast it is
 
-| | `<blood-markdown>` | Streamdown | marked + DOMPurify |
+| | `<agentry-markdown>` | Streamdown | marked + DOMPurify |
 | --- | ---: | ---: | ---: |
 | Show 4 KB | 2.4 ms | 12.1 ms | 2.9 ms |
 | Show 100 KB | 32 ms | 224 ms | 46 ms |

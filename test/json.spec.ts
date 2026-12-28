@@ -37,8 +37,8 @@ test('edits that would change values are refused', () => {
 });
 
 test('values show exactly as sent', async ({ strict: page }) => {
-  await mount(page, 'json', 'blood-json', { value: '{"b": 12345678901234567890, "2": 1.0, "1": 1e3, "b": "https://evil.example <b>", "c": [], "d": {"x": [1]}}' });
-  const el = page.locator('blood-json');
+  await mount(page, 'json', 'agentry-json', { value: '{"b": 12345678901234567890, "2": 1.0, "1": 1e3, "b": "https://evil.example <b>", "c": [], "d": {"x": [1]}}' });
+  const el = page.locator('agentry-json');
   await expect(el.locator('.leaf')).toHaveText(['"b": 12345678901234567890', '"2": 1.0', '"1": 1e3', '"b": "https://evil.example <b>"', '"c": []']);
   await expect(el.locator('a, b')).toHaveCount(0);
   await expect(el.locator('details')).toHaveCount(2);
@@ -47,15 +47,15 @@ test('values show exactly as sent', async ({ strict: page }) => {
 });
 
 test('invalid JSON is text', async ({ strict: page }) => {
-  await mount(page, 'json', 'blood-json', { value: '{"a": <img src=x>' });
-  await expect(page.locator('blood-json pre')).toHaveText('{"a": <img src=x>');
-  expect(await page.evaluate(() => document.querySelector('blood-json')!.error)).toBeTruthy();
+  await mount(page, 'json', 'agentry-json', { value: '{"a": <img src=x>' });
+  await expect(page.locator('agentry-json pre')).toHaveText('{"a": <img src=x>');
+  expect(await page.evaluate(() => document.querySelector('agentry-json')!.error)).toBeTruthy();
 });
 
 test('large and deep data opens quickly and says what is left out', async ({ strict: page, browserName }) => {
-  await mount(page, 'json', 'blood-json');
+  await mount(page, 'json', 'agentry-json');
   const ms = await page.evaluate(() => {
-    const el = document.querySelector('blood-json')!;
+    const el = document.querySelector('agentry-json')!;
     const text = JSON.stringify(Array.from({ length: 45_000 }, (_, i) => ({ id: i, name: `Item ${i}`, tags: ['a', 'b'], text: 'x'.repeat(50) })));
     const t = performance.now();
     el.value = text;
@@ -64,11 +64,11 @@ test('large and deep data opens quickly and says what is left out', async ({ str
   });
   expect(ms[1]).toBeGreaterThan(4_500_000);
   expect(ms[0]).toBeLessThan(browserName === 'chromium' ? 150 : 400); // the target is for Chromium
-  const el = page.locator('blood-json');
+  const el = page.locator('agentry-json');
   await expect(el.locator('.items > details')).toHaveCount(500);
   await el.getByRole('button', { name: 'Show 500 more of 44,500' }).click();
   await expect(el.locator('.items > details')).toHaveCount(1000);
-  await page.evaluate(() => { const e = document.querySelector('blood-json')!; e.value = '['.repeat(5000) + '1' + ']'.repeat(5000); });
-  for (let i = 0; i < 101; i++) await page.evaluate(() => { for (const d of document.querySelector('blood-json')!.shadowRoot!.querySelectorAll('details')) d.open = true; return new Promise((r) => setTimeout(r)); });
+  await page.evaluate(() => { const e = document.querySelector('agentry-json')!; e.value = '['.repeat(5000) + '1' + ']'.repeat(5000); });
+  for (let i = 0; i < 101; i++) await page.evaluate(() => { for (const d of document.querySelector('agentry-json')!.shadowRoot!.querySelectorAll('details')) d.open = true; return new Promise((r) => setTimeout(r)); });
   await expect(el.locator('.notice')).toHaveText('Data nested deeper than 100 levels is not shown.');
 });

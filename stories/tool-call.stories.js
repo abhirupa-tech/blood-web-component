@@ -1,7 +1,7 @@
 import { element } from './dom.js';
 
 export default {
-  title: 'Components/Tool call', component: 'blood-tool-call', render: element('blood-tool-call'),
+  title: 'Components/Tool call', component: 'agentry-tool-call', render: element('agentry-tool-call'),
   args: { name: 'search_orders', status: 'done', args: { customer: 'Ana', limit: 5 }, result: { markdown: 'Found **2** orders.' } },
   argTypes: { status: { control: 'select', options: ['running', 'waiting', 'done', 'failed'] } },
 };

@@ -1,4 +1,4 @@
-import { BloodElement, define, h } from './shell/element.ts';
+import { AgentryElement, define, h } from './shell/element.ts';
 import { activateLink, watchLinks } from './shell/links.ts';
 import type { UrlPolicy } from './shell/policy.ts';
 
@@ -33,7 +33,7 @@ a.pill:hover, .more:hover { background: color-mix(in srgb, currentColor 10%, tra
 `;
 
 /** Shows the sources behind a reply as pills, each with its title and real website. */
-export class BloodSources extends BloodElement {
+export class AgentrySources extends AgentryElement {
   #list = h('ol', { part: 'list', 'aria-labelledby': 'heading' });
   #open = false;
   #sources: readonly Source[] = [];
@@ -42,7 +42,7 @@ export class BloodSources extends BloodElement {
   constructor() {
     super(css);
     this.view.append(h('h2', { class: 'sr', id: 'heading' }, 'Sources'), this.#list);
-    watchLinks(this.view, (d) => this.emit('blood-link', d, true));
+    watchLinks(this.view, (d) => this.emit('agentry-link', d, true));
   }
 
   connectedCallback(): void { this.upgrade('urlPolicy', 'sources'); this.#render(); }
@@ -53,7 +53,7 @@ export class BloodSources extends BloodElement {
   get urlPolicy(): UrlPolicy { return this.#policy; }
   set urlPolicy(policy: UrlPolicy) { this.#policy = structuredClone(policy ?? {}); this.#render(); }
 
-  /** Highlights and focuses one source, for example after a `blood-cite` event. */
+  /** Highlights and focuses one source, for example after an `agentry-cite` event. */
   show(id: string): void {
     const items = [...this.#list.children] as HTMLElement[];
     if (items.find((li) => li.dataset.id === id)?.hidden) this.#unfold();
@@ -83,7 +83,7 @@ export class BloodSources extends BloodElement {
       const { ok, host } = activateLink(a, url, '', this.#policy);
       delete a.dataset.host; // shown in the pill instead
       a.classList.add('pill');
-      if (!ok) { a.tabIndex = -1; this.emit('blood-blocked', { kind: 'link', host }); }
+      if (!ok) { a.tabIndex = -1; this.emit('agentry-blocked', { kind: 'link', host }); }
       const site = ok ? host : 'Link blocked';
       a.title = [title, ok ? url : `Link not available (${host})`].filter(Boolean).join('\n');
       a.append(h('span', { class: 'id' }, id), ' ', h('span', { class: 'title' }, title || (ok ? 'Untitled' : host)), ' ', h('span', { class: 'host', dir: 'ltr' }, site));
@@ -98,8 +98,8 @@ export class BloodSources extends BloodElement {
   }
 }
 
-define('blood-sources', BloodSources);
+define('agentry-sources', AgentrySources);
 
 declare global {
-  interface HTMLElementTagNameMap { 'blood-sources': BloodSources }
+  interface HTMLElementTagNameMap { 'agentry-sources': AgentrySources }
 }

@@ -1,7 +1,7 @@
-import type { BloodMarkdown } from './markdown.ts';
-import type { BloodReasoning } from './reasoning.ts';
-import type { BloodRequest, Interrupt } from './request.ts';
-import type { BloodToolCall } from './tool-call.ts';
+import type { AgentryMarkdown } from './markdown.ts';
+import type { AgentryReasoning } from './reasoning.ts';
+import type { AgentryRequest, Interrupt } from './request.ts';
+import type { AgentryToolCall } from './tool-call.ts';
 
 /** Any AG-UI event. Types the adapter doesn't know are ignored. */
 export interface AgUiEvent { type: string; [field: string]: unknown }
@@ -16,15 +16,15 @@ export interface AgUiInfo {
   /** Set when a subagent sent it. */
   subagentRunId?: string;
 }
-type Text = Pick<BloodMarkdown, 'append' | 'finish'>;
+type Text = Pick<AgentryMarkdown, 'append' | 'finish'>;
 
 /** Your app creates and places the elements. Return nothing to leave something out. */
 export interface AgUiHost {
   message?(info: AgUiInfo): (Text & { incomplete?: boolean }) | null | undefined | void;
-  reasoning?(info: AgUiInfo): Pick<BloodReasoning, 'append' | 'finish'> | null | undefined | void;
-  toolCall?(info: AgUiInfo): Pick<BloodToolCall, 'name' | 'status' | 'appendArgs' | 'args' | 'result'> | null | undefined | void;
-  /** Called when a run pauses for a person. Send the element's `blood-response` detail back as `resume`. */
-  request?(interrupts: Interrupt[]): Pick<BloodRequest, 'toolCalls' | 'requests'> | null | undefined | void;
+  reasoning?(info: AgUiInfo): Pick<AgentryReasoning, 'append' | 'finish'> | null | undefined | void;
+  toolCall?(info: AgUiInfo): Pick<AgentryToolCall, 'name' | 'status' | 'appendArgs' | 'args' | 'result'> | null | undefined | void;
+  /** Called when a run pauses for a person. Send the element's `agentry-response` detail back as `resume`. */
+  request?(interrupts: Interrupt[]): Pick<AgentryRequest, 'toolCalls' | 'requests'> | null | undefined | void;
 }
 
 type Kind = 'message' | 'reasoning' | 'tool';

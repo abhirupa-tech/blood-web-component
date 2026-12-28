@@ -1,7 +1,7 @@
 // The measurements, shared by the command line (run.mjs) and the Storybook performance page.
 import { makeDoc } from './docs.js';
 
-export const SETUPS = { blood: 'blood-markdown', streamdown: 'Streamdown', plain: 'marked + DOMPurify', 'react-markdown': 'react-markdown' };
+export const SETUPS = { blood: 'agentry-markdown', streamdown: 'Streamdown', plain: 'marked + DOMPurify', 'react-markdown': 'react-markdown' };
 
 const median = (a) => a.sort((x, y) => x - y)[a.length >> 1];
 const frame = () => new Promise(requestAnimationFrame);

@@ -1,6 +1,6 @@
 import { el } from '../dom.js';
 
-const SETUPS = { blood: '<blood-markdown>', streamdown: 'Streamdown', plain: 'marked + DOMPurify' };
+const SETUPS = { blood: '<agentry-markdown>', streamdown: 'Streamdown', plain: 'marked + DOMPurify' };
 export default { title: 'Performance', parameters: { controls: { disable: true } }, tags: ['!autodocs'] };
 
 /** Runs one setup in its own frame, so styles and scripts can't affect each other. */

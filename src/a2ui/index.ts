@@ -1,6 +1,6 @@
-import type { BloodDiff } from '../diff.ts';
-import type { BloodMarkdown } from '../markdown.ts';
-import type { BloodTable, Column } from '../table.ts';
+import type { AgentryDiff } from '../diff.ts';
+import type { AgentryMarkdown } from '../markdown.ts';
+import type { AgentryTable, Column } from '../table.ts';
 import '../diff.ts';
 import '../markdown.ts';
 import '../table.ts';
@@ -11,26 +11,26 @@ type Props = Record<string, unknown>;
 interface Component { tag: string; props: string[]; update(el: HTMLElement, props: Props): void }
 const text = (v: unknown): string => (typeof v === 'string' ? v : v === undefined || v === null ? '' : String(v));
 
-const shownCsv = new WeakMap<BloodTable, string>();
+const shownCsv = new WeakMap<AgentryTable, string>();
 
 /**
  * What an agent may choose, and the only properties it may set. Address policy, limits and requests
  * are left out on purpose: those belong to your app.
  */
 export const components: Readonly<Record<string, Component>> = {
-  BloodMarkdown: {
-    tag: 'blood-markdown',
+  AgentryMarkdown: {
+    tag: 'agentry-markdown',
     props: ['value'],
     update(el, p) {
-      const m = el as BloodMarkdown, value = text(p.value);
+      const m = el as AgentryMarkdown, value = text(p.value);
       if (m.value !== value) m.value = value;
     },
   },
-  BloodDiff: {
-    tag: 'blood-diff',
+  AgentryDiff: {
+    tag: 'agentry-diff',
     props: ['oldText', 'newText', 'mode', 'context'],
     update(el, p) {
-      const d = el as BloodDiff;
+      const d = el as AgentryDiff;
       if (d.oldText !== text(p.oldText)) d.oldText = text(p.oldText);
       if (d.newText !== text(p.newText)) d.newText = text(p.newText);
       const mode = p.mode === 'split' ? 'split' : 'unified';
@@ -39,11 +39,11 @@ export const components: Readonly<Record<string, Component>> = {
       if (d.context !== context) d.context = context;
     },
   },
-  BloodTable: {
-    tag: 'blood-table',
+  AgentryTable: {
+    tag: 'agentry-table',
     props: ['csv', 'columns'],
     update(el, p) {
-      const t = el as BloodTable, csv = text(p.csv);
+      const t = el as AgentryTable, csv = text(p.csv);
       if (Array.isArray(p.columns)) t.columns = p.columns as Column[];
       if (shownCsv.get(t) !== csv) { shownCsv.set(t, csv); void t.loadCsv(csv); }
     },
@@ -70,14 +70,14 @@ export interface LitParts {
 /** Builds a catalog for A2UI's Lit renderer: `new MessageProcessor([basicCatalog, createLitCatalog({…})])`. */
 export function createLitCatalog({ A2uiLitElement, Catalog, CommonSchemas, z }: LitParts): any {
   const schemas: Record<string, any> = {
-    BloodMarkdown: z.object({ value: CommonSchemas.DynamicString }),
-    BloodDiff: z.object({
+    AgentryMarkdown: z.object({ value: CommonSchemas.DynamicString }),
+    AgentryDiff: z.object({
       oldText: CommonSchemas.DynamicString,
       newText: CommonSchemas.DynamicString,
       mode: z.enum(['unified', 'split']).default('unified').optional(),
       context: z.number().int().min(0).max(1000).default(3).optional(),
     }),
-    BloodTable: z.object({
+    AgentryTable: z.object({
       csv: CommonSchemas.DynamicString,
       columns: z.array(z.object({ label: z.string().optional(), type: z.enum(['text', 'number']).optional(), align: z.enum(['start', 'end', 'center']).optional() })).optional(),
     }),

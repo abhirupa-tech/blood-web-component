@@ -46,10 +46,11 @@ if (only !== 'wasm') {
     outdir: 'dist',
     bundle: true, splitting: true, format: 'esm', target: 'es2022', minify: true, legalComments: 'none',
     chunkNames: 'chunks/[name]-[hash]',
-    define: { HASHES: JSON.stringify(hashes) },
     // `new URL('./md.wasm', import.meta.url)` sits in a shared chunk one folder down.
     plugins: [{ name: 'wasm-path', setup(b) {
-      b.onLoad({ filter: /shell\/loader\.ts$/ }, () => ({ loader: 'ts', contents: readFileSync(join(root, 'src/shell/loader.ts'), 'utf8').replaceAll("'./", (m, at, all) => all.slice(at).match(/^'\.\/\w+\.wasm'/) ? "'../" : m) }));
+      b.onLoad({ filter: /shell\/loader\.ts$/ }, () => ({ loader: 'ts', contents: readFileSync(join(root, 'src/shell/loader.ts'), 'utf8').replaceAll("'./", (m, at, all) => all.slice(at).match(/^'\.\/\w+\.wasm'/) ? "'../" : m)
+        // Filled in here, not with `define`: that would add a file of hashes to elements without a module.
+        .replace(/(?<!const )\bHASHES\b/, () => JSON.stringify(hashes)) }));
       b.onLoad({ filter: /src\/.*\.ts$/ }, ({ path }) => ({ loader: 'ts', contents: shortCss(readFileSync(path, 'utf8')) }));
     } }],
   });

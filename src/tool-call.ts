@@ -1,4 +1,4 @@
-import { BloodElement, cardCss, define, h, nextFrame, pillCss } from './shell/element.ts';
+import { AgentryElement, cardCss, define, h, nextFrame, pillCss } from './shell/element.ts';
 import { addVisible, hiddenCss } from './shell/hidden.ts';
 import { CHEVRON, icon, iconCss } from './shell/icon.ts';
 import type { UrlPolicy } from './shell/policy.ts';
@@ -25,15 +25,15 @@ ${cardCss}${pillCss}${iconCss}
 section { min-inline-size: 0; }
 pre { margin: 0; white-space: pre-wrap; font: .923em/1.5 var(--_mono); color: var(--_quiet); }
 .result pre { color: var(--_tone); } .result:has(pre) { display: flex; gap: .6em; font-family: var(--_mono); } .result:has(pre)::before { content: '→'; content: '→' / ''; font-size: .923em; line-height: 1.5; color: var(--_tone); }
-.result > :last-child { font-size: 1em; } .result > pre:last-child, .result > blood-json:last-child, .inputs > blood-json { font-size: .923em; }
-.result > blood-diff { margin-block: .3em; }
-blood-json::part(root) { display: none; } blood-json::part(entries) { margin: 0; padding: 0; border: 0; }
+.result > :last-child { font-size: 1em; } .result > pre:last-child, .result > agentry-json:last-child, .inputs > agentry-json { font-size: .923em; }
+.result > agentry-diff { margin-block: .3em; }
+agentry-json::part(root) { display: none; } agentry-json::part(entries) { margin: 0; padding: 0; border: 0; }
 @media (prefers-reduced-motion: no-preference) { .toggle > .icon { transition: transform .2s cubic-bezier(.2, 0, 0, 1); } .running .pill::before { animation: pulse 1.4s ease-in-out infinite; } @keyframes pulse { 50% { opacity: .35; } } }
 ${hiddenCss}
 `;
 
 /** Shows one tool call: its name, inputs, status and result. It never runs the tool. */
-export class BloodToolCall extends BloodElement {
+export class AgentryToolCall extends AgentryElement {
   #name = h('span', { class: 'name', part: 'name' });
   #state = h('span', { class: 'pill', part: 'status', role: 'status' }, LABELS.running);
   #inputs = h('section', { class: 'inputs', part: 'inputs', hidden: '' }, h('h3', { class: 'sr' }, 'Inputs'));
@@ -104,7 +104,7 @@ export class BloodToolCall extends BloodElement {
     if (try_ && isJson(text)) {
       void import('./json.ts').then(() => {
         if (this.#args.trim() !== text) return;
-        const view = h('blood-json');
+        const view = h('agentry-json');
         view.value = text;
         fill(this.#inputs, view);
       });
@@ -122,18 +122,18 @@ export class BloodToolCall extends BloodElement {
     let view: HTMLElement;
     if ('markdown' in r) {
       await import('./markdown.ts');
-      const m = h('blood-markdown');
+      const m = h('agentry-markdown');
       if (this.urlPolicy) m.urlPolicy = this.urlPolicy;
       m.value = r.markdown;
       view = m;
     } else if ('json' in r) {
       await import('./json.ts');
-      const j = h('blood-json');
+      const j = h('agentry-json');
       j.value = r.json;
       view = j;
     } else {
       await import('./diff.ts');
-      view = Object.assign(h('blood-diff'), { oldText: r.oldText, newText: r.newText });
+      view = Object.assign(h('agentry-diff'), { oldText: r.oldText, newText: r.newText });
     }
     if (this.#result === r) fill(this.#output, view);
   }
@@ -148,8 +148,8 @@ function plain(text: string): HTMLElement {
 const fill = (section: HTMLElement, view: HTMLElement): void => section.replaceChildren(section.firstElementChild!, view);
 const isJson = (text: string): boolean => { try { JSON.parse(text); return true; } catch { return false; } };
 
-define('blood-tool-call', BloodToolCall);
+define('agentry-tool-call', AgentryToolCall);
 
 declare global {
-  interface HTMLElementTagNameMap { 'blood-tool-call': BloodToolCall }
+  interface HTMLElementTagNameMap { 'agentry-tool-call': AgentryToolCall }
 }

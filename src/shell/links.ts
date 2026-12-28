@@ -21,7 +21,7 @@ a[href] { color: var(--_accent); text-decoration: underline; text-underline-offs
 a[data-host]::after { content: ' (' attr(data-host) ')'; color: var(--_quiet); font-size: .85em; }
 `;
 
-/** Fires `blood-link` before a link opens, however it was clicked. The app can cancel it. */
+/** Fires `agentry-link` before a link opens, however it was clicked. The app can cancel it. */
 export function watchLinks(root: ShadowRoot, emit: (detail: { href: string; host: string }) => boolean): void {
   const onClick = (e: Event) => {
     const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;

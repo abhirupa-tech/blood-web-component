@@ -17,7 +17,7 @@ const newText = `export function total(items, discount = 0) {
 }
 `;
 export default {
-  title: 'Components/Diff', component: 'blood-diff', render: element('blood-diff'), args: { oldText, newText, mode: 'unified', context: 3 },
+  title: 'Components/Diff', component: 'agentry-diff', render: element('agentry-diff'), args: { oldText, newText, mode: 'unified', context: 3 },
   argTypes: { mode: { control: 'inline-radio', options: ['unified', 'split'] } },
 };
 export const Unified = {};

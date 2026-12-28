@@ -6,10 +6,10 @@ const editable = { ...approval, properties: { ...approval.properties, editedArgs
 const email = { id: 't1', name: 'send_email', args: '{"to":"a@b.co","body":"hi"}' };
 
 async function show(page: Page, requests: unknown[], toolCalls: unknown[] = []) {
-  await page.evaluate(() => { (globalThis as any).sent = []; document.addEventListener('blood-response', (e) => (globalThis as any).sent.push((e as CustomEvent).detail)); });
-  await mount(page, 'request', 'blood-request', { toolCalls, requests });
+  await page.evaluate(() => { (globalThis as any).sent = []; document.addEventListener('agentry-response', (e) => (globalThis as any).sent.push((e as CustomEvent).detail)); });
+  await mount(page, 'request', 'agentry-request', { toolCalls, requests });
   await page.waitForTimeout(550); // past the guard against stray clicks
-  return page.locator('blood-request');
+  return page.locator('agentry-request');
 }
 const sent = (page: Page) => page.evaluate(() => (globalThis as any).sent);
 
@@ -20,18 +20,18 @@ test('approving fires one response in AG-UI format', async ({ strict: page }) =>
   await expect(el.locator('h3').last()).toHaveText('What the agent says about it (not verified)');
   await expect(el.locator('blockquote')).toHaveText('Totally safe <b>!</b>');
   await el.getByRole('button', { name: 'Approve' }).dblclick();
-  await page.evaluate(() => { const e = document.querySelector('blood-request')!; e.requests = structuredClone(e.requests) as any; e.toolCalls = []; e.respond('i1', { approved: true }); });
+  await page.evaluate(() => { const e = document.querySelector('agentry-request')!; e.requests = structuredClone(e.requests) as any; e.toolCalls = []; e.respond('i1', { approved: true }); });
   expect(await sent(page)).toEqual([{ resume: [{ interruptId: 'i1', status: 'resolved', payload: { approved: true } }] }]);
   await expect(el.getByRole('status')).toHaveText('Answer sent.');
 });
 
 test('nothing is approved by Enter, by a stray early click, or by default', async ({ strict: page }) => {
-  await page.evaluate(() => { (globalThis as any).sent = []; document.addEventListener('blood-response', (e) => (globalThis as any).sent.push((e as CustomEvent).detail)); });
-  await mount(page, 'request', 'blood-request', { toolCalls: [email], requests: [{ id: 'i1', reason: 'tool_call', toolCallId: 't1' }] });
-  await page.evaluate(() => (document.querySelector('blood-request')!.shadowRoot!.querySelectorAll('button')[1] as HTMLElement).click());
-  expect(await page.evaluate(() => document.querySelector('blood-request')!.shadowRoot!.activeElement)).toBeNull();
+  await page.evaluate(() => { (globalThis as any).sent = []; document.addEventListener('agentry-response', (e) => (globalThis as any).sent.push((e as CustomEvent).detail)); });
+  await mount(page, 'request', 'agentry-request', { toolCalls: [email], requests: [{ id: 'i1', reason: 'tool_call', toolCallId: 't1' }] });
+  await page.evaluate(() => (document.querySelector('agentry-request')!.shadowRoot!.querySelectorAll('button')[1] as HTMLElement).click());
+  expect(await page.evaluate(() => document.querySelector('agentry-request')!.shadowRoot!.activeElement)).toBeNull();
   await page.waitForTimeout(550);
-  const approve = page.locator('blood-request').getByRole('button', { name: 'Approve' });
+  const approve = page.locator('agentry-request').getByRole('button', { name: 'Approve' });
   await approve.focus();
   await page.keyboard.press('Enter');
   expect(await sent(page)).toEqual([]);
@@ -57,7 +57,7 @@ test('input rows keep repeated, odd and nested values exactly as sent', async ({
   await expect(el.locator('dt')).toHaveText(['a', 'a', '""', '" b "', 'c', 'x\\": 1'], { useInnerText: false });
   expect(await el.locator('dd').allTextContents()).toEqual(['1.0', '"1"', 'null', '[]', '{\n  "d": [\n    1e3\n  ]\n}', '"<b>"']);
   for (const other of ['[1,2]', '{}', '"text"', '{"a":']) {
-    await page.evaluate((args) => { document.querySelector('blood-request')!.toolCalls = [{ id: 't1', name: 'x', args }]; }, other);
+    await page.evaluate((args) => { document.querySelector('agentry-request')!.toolCalls = [{ id: 't1', name: 'x', args }]; }, other);
     await expect(el.locator('pre.inputs')).toHaveText(other === '[1,2]' ? '[\n  1,\n  2\n]' : other);
   }
 });
@@ -70,7 +70,7 @@ test('edits show as a diff and are sent in full', async ({ strict: page }) => {
   await el.getByRole('button', { name: 'Approve' }).click();
   await expect(el.getByRole('alert')).toHaveText('Your edited inputs are not valid JSON.');
   await area.fill('{\n  "to": "a@b.co",\n  "body": "hello"\n}');
-  await expect(el.locator('blood-diff .summary')).toHaveText('1 added, 1 removed');
+  await expect(el.locator('agentry-diff .summary')).toHaveText('1 added, 1 removed');
   await el.getByRole('button', { name: 'Approve' }).click();
   expect(await sent(page)).toEqual([{ resume: [{ interruptId: 'i1', status: 'resolved', payload: { approved: true, editedArgs: { to: 'a@b.co', body: 'hello' } } }] }]);
 });
@@ -129,13 +129,13 @@ test('expired requests lock, also while open', async ({ strict: page }) => {
   el = await show(page, [{ id: 'i2', reason: 'confirmation', expiresAt: new Date(Date.now() + 1200).toISOString() }]);
   await expect(el.getByRole('button', { name: 'Approve' })).toBeEnabled();
   await expect(el.getByRole('button', { name: 'Approve' })).toBeDisabled();
-  await page.evaluate(() => document.querySelector('blood-request')!.respond('i2', true));
+  await page.evaluate(() => document.querySelector('agentry-request')!.respond('i2', true));
   expect(await sent(page)).toEqual([]);
 });
 
 test('unsupported forms are left to the app', async ({ strict: page }) => {
   const el = await show(page, [{ id: 'i1', reason: 'input_required', responseSchema: { type: 'object', properties: { tags: { type: 'array' } } } }]);
   await expect(el.getByText('This question needs a form')).toBeVisible();
-  await page.evaluate(() => document.querySelector('blood-request')!.respond('i1', { tags: ['a'] }));
+  await page.evaluate(() => document.querySelector('agentry-request')!.respond('i1', { tags: ['a'] }));
   expect(await sent(page)).toEqual([{ resume: [{ interruptId: 'i1', status: 'resolved', payload: { tags: ['a'] } }] }]);
 });

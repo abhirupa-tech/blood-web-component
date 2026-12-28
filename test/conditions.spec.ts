@@ -14,7 +14,7 @@ async function slow(page: Page, kbps: number, latency: number): Promise<void> {
 /** Reads a streamed reply into the element, as an app would, and notes what a reader could see. */
 async function chat(page: Page, query: string): Promise<{ first: number; shrank: boolean; moved: boolean; stalls: number; failed: boolean }> {
   return page.evaluate(async (query) => {
-    const el = document.createElement('blood-markdown');
+    const el = document.createElement('agentry-markdown');
     document.querySelector('#main')!.replaceChildren(el);
     const content = el.shadowRoot!.querySelector('.content')!;
     const out = { first: 0, shrank: false, moved: false, stalls: 0, failed: false };
@@ -44,7 +44,7 @@ async function chat(page: Page, query: string): Promise<{ first: number; shrank:
     return out;
   }, query);
 }
-const headings = (page: Page) => page.locator('blood-markdown').getByRole('heading').count();
+const headings = (page: Page) => page.locator('agentry-markdown').getByRole('heading').count();
 const wanted = (bytes: number) => makeDoc(bytes).match(/^## /gm)!.length;
 
 for (const [name, kbps, latency] of [['1.6 Mbps, 150 ms delay', 1600, 150], ['400 kbps, 400 ms delay', 400, 400]] as const) {
@@ -64,7 +64,7 @@ test('lost connection during the module download: text stays, and formatting fol
   await page.route('**/md.wasm', (r) => r.abort());
   await page.evaluate(() => import('/dist/markdown.js' as string));
   await chat(page, 'bytes=3000&gap=5');
-  const el = page.locator('blood-markdown');
+  const el = page.locator('agentry-markdown');
   await expect(el.locator('.source')).toContainText('## Section 1');
   await page.unroute('**/md.wasm');
   await page.evaluate(() => dispatchEvent(new Event('online')));
@@ -78,7 +78,7 @@ test('lost connection during a reply: received text stays and is marked as cut s
   expect(seen).toMatchObject({ failed: true, shrank: false });
   await settled(page);
   expect(await headings(page)).toBeGreaterThan(0);
-  await expect(page.locator('blood-markdown')).toContainText('stopped before it was finished');
+  await expect(page.locator('agentry-markdown')).toContainText('stopped before it was finished');
 });
 
 test('uneven stream: long pauses and large bursts lose nothing and move nothing', async ({ strict: page }) => {
@@ -95,7 +95,7 @@ test('6× slower processor: the page still responds while 100 KB streams in', as
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
   const longest = await page.evaluate(async (doc) => {
     await import('/dist/markdown.js' as string);
-    const el = document.createElement('blood-markdown');
+    const el = document.createElement('agentry-markdown');
     document.querySelector('#main')!.replaceChildren(el);
     el.append(doc.slice(0, 80_000));
     await new Promise((r) => setTimeout(r, 2000));
@@ -122,14 +122,14 @@ for (const name of ['Pixel 7', 'iPhone 15']) {
         await import('/dist/index.js' as string);
         const long = 'word'.repeat(80);
         const make: Record<string, (el: any) => void> = {
-          'blood-markdown': (el) => { el.value = `${doc}\n\n${long}\n\n| ${'a | '.repeat(12)}\n|${'---|'.repeat(12)}\n\n\`\`\`\n${long}\n\`\`\``; },
-          'blood-sources': (el) => { el.sources = [{ id: '1', title: long, url: `https://a.example/${long}` }]; },
-          'blood-diff': (el) => { el.oldText = `${long}\nb`; el.newText = `${long}x\nc`; el.mode = 'split'; },
-          'blood-reasoning': (el) => { el.value = long; el.open = true; },
-          'blood-json': (el) => { el.value = { [long]: long }; },
-          'blood-tool-call': (el) => { el.name = long; el.args = { long }; el.result = long; el.status = 'done'; },
-          'blood-request': (el) => { el.requests = [{ id: 'a', reason: 'input_required', message: long, responseSchema: { type: 'object', properties: { [long]: { type: 'string', title: long } } } }]; },
-          'blood-table': (el) => { void el.loadCsv(`${Array(8).fill(long).join(',')}\n${Array(8).fill(long).join(',')}`); },
+          'agentry-markdown': (el) => { el.value = `${doc}\n\n${long}\n\n| ${'a | '.repeat(12)}\n|${'---|'.repeat(12)}\n\n\`\`\`\n${long}\n\`\`\``; },
+          'agentry-sources': (el) => { el.sources = [{ id: '1', title: long, url: `https://a.example/${long}` }]; },
+          'agentry-diff': (el) => { el.oldText = `${long}\nb`; el.newText = `${long}x\nc`; el.mode = 'split'; },
+          'agentry-reasoning': (el) => { el.value = long; el.open = true; },
+          'agentry-json': (el) => { el.value = { [long]: long }; },
+          'agentry-tool-call': (el) => { el.name = long; el.args = { long }; el.result = long; el.status = 'done'; },
+          'agentry-request': (el) => { el.requests = [{ id: 'a', reason: 'input_required', message: long, responseSchema: { type: 'object', properties: { [long]: { type: 'string', title: long } } } }]; },
+          'agentry-table': (el) => { void el.loadCsv(`${Array(8).fill(long).join(',')}\n${Array(8).fill(long).join(',')}`); },
         };
         const wide: string[] = [];
         for (const [tag, fill] of Object.entries(make)) {

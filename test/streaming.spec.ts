@@ -4,12 +4,12 @@ import { expect, html, mount, settled, test } from './helpers.ts';
 const spec = createRequire(import.meta.url)('commonmark-spec') as { tests: { markdown: string }[] };
 
 test('any chunking ends in the same page as setting the value', async ({ strict: page }) => {
-  await mount(page, 'markdown', 'blood-markdown', { value: 'x' });
+  await mount(page, 'markdown', 'agentry-markdown', { value: 'x' });
   await settled(page);
   const wrong = await page.evaluate(async (docs) => {
     let seed = 42;
     const random = (n: number) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };
-    const el = document.querySelector('blood-markdown')!;
+    const el = document.querySelector('agentry-markdown')!;
     const content = el.shadowRoot!.querySelector('.content')!;
     // Render synchronously instead of once a frame, so thousands of steps finish quickly.
     let due: (() => void) | null = null;
@@ -45,9 +45,9 @@ test('text sent before the module loads is shown, then formatted', async ({ stri
   let release = () => {};
   const gate = new Promise<void>((r) => { release = r; });
   await page.route('**/md.wasm', async (route) => { await gate; await route.continue(); });
-  await mount(page, 'markdown', 'blood-markdown');
-  await page.evaluate(() => { const el = document.querySelector('blood-markdown')!; el.append('**a'); el.append('b** <b>'); });
-  await page.waitForFunction(() => document.querySelector('blood-markdown')!.shadowRoot!.textContent!.includes('**ab** <b>'));
+  await mount(page, 'markdown', 'agentry-markdown');
+  await page.evaluate(() => { const el = document.querySelector('agentry-markdown')!; el.append('**a'); el.append('b** <b>'); });
+  await page.waitForFunction(() => document.querySelector('agentry-markdown')!.shadowRoot!.textContent!.includes('**ab** <b>'));
   release();
   await settled(page);
   expect(await html(page)).toBe('<p><strong>ab</strong> &lt;b&gt;</p>');
@@ -55,8 +55,8 @@ test('text sent before the module loads is shown, then formatted', async ({ stri
 
 test('a failed download shows the text and recovers on retry', async ({ strict: page }) => {
   await page.route('**/md.wasm', (route) => route.abort());
-  await mount(page, 'markdown', 'blood-markdown', { value: '# hi' });
-  await expect(page.locator('blood-markdown .source')).toHaveText('# hi');
+  await mount(page, 'markdown', 'agentry-markdown', { value: '# hi' });
+  await expect(page.locator('agentry-markdown .source')).toHaveText('# hi');
   await page.waitForTimeout(50);
   await page.unroute('**/md.wasm');
   await page.evaluate(() => { dispatchEvent(new Event('online')); });
@@ -72,17 +72,17 @@ test('a changed module file is refused', async ({ page }) => {
     await route.fulfill({ response: r, body: b });
   });
   await page.goto('/test/page.html');
-  await mount(page, 'markdown', 'blood-markdown', { value: '# hi' });
+  await mount(page, 'markdown', 'agentry-markdown', { value: '# hi' });
   await page.waitForTimeout(300);
-  await expect(page.locator('blood-markdown .source')).toHaveText('# hi');
+  await expect(page.locator('agentry-markdown .source')).toHaveText('# hi');
 });
 
 test('selection, scroll and nodes survive while text streams in', async ({ strict: page }) => {
-  await mount(page, 'markdown', 'blood-markdown', { value: 'x' });
+  await mount(page, 'markdown', 'agentry-markdown', { value: 'x' });
   await settled(page);
   const same = await page.evaluate(async () => {
     const frame = () => new Promise(requestAnimationFrame);
-    const el = document.querySelector('blood-markdown')!;
+    const el = document.querySelector('agentry-markdown')!;
     el.reset();
     el.append('first paragraph\n\nsecond grows');
     await frame(); await frame();
@@ -95,22 +95,22 @@ test('selection, scroll and nodes survive while text streams in', async ({ stric
 });
 
 test('text appended after finish() keeps what came before', async ({ strict: page }) => {
-  await mount(page, 'markdown', 'blood-markdown', { value: '# a\n\nb' });
+  await mount(page, 'markdown', 'agentry-markdown', { value: '# a\n\nb' });
   await settled(page);
-  await page.evaluate(() => { const el = document.querySelector('blood-markdown')!; el.append('c'); el.finish(); });
+  await page.evaluate(() => { const el = document.querySelector('agentry-markdown')!; el.append('c'); el.finish(); });
   expect(await html(page)).toBe('<h1>a</h1><p>bc</p>');
 });
 
 test('moving the element keeps its content', async ({ strict: page }) => {
-  await mount(page, 'markdown', 'blood-markdown');
-  await page.evaluate(() => { const el = document.querySelector('blood-markdown')!; el.append('# a'); });
+  await mount(page, 'markdown', 'agentry-markdown');
+  await page.evaluate(() => { const el = document.querySelector('agentry-markdown')!; el.append('# a'); });
   await settled(page);
-  await page.evaluate(() => { const el = document.querySelector('blood-markdown')!; const s = document.createElement('section'); document.body.append(s); s.append(el); el.append('b'); el.finish(); });
+  await page.evaluate(() => { const el = document.querySelector('agentry-markdown')!; const s = document.createElement('section'); document.body.append(s); s.append(el); el.append('b'); el.finish(); });
   expect(await html(page)).toBe('<h1>ab</h1>');
 });
 
 test('a stopped reply is marked', async ({ strict: page }) => {
-  await mount(page, 'markdown', 'blood-markdown', { value: 'half' });
-  await page.evaluate(() => { document.querySelector('blood-markdown')!.incomplete = true; });
-  await expect(page.locator('blood-markdown .notice')).toHaveText('This message stopped before it was finished.');
+  await mount(page, 'markdown', 'agentry-markdown', { value: 'half' });
+  await page.evaluate(() => { document.querySelector('agentry-markdown')!.incomplete = true; });
+  await expect(page.locator('agentry-markdown .notice')).toHaveText('This message stopped before it was finished.');
 });

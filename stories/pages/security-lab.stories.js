@@ -17,11 +17,11 @@ export const Lab = {
   name: 'Security lab',
   render: () => {
     const log = el('ul'), requests = el('p', { role: 'status' });
-    const output = el('blood-markdown', { sources: [{ id: '1', title: 'Returns handbook', url: 'https://example.com/handbook' }] });
+    const output = el('agentry-markdown', { sources: [{ id: '1', title: 'Returns handbook', url: 'https://example.com/handbook' }] });
     const input = el('textarea', { spellcheck: false });
     const note = (text) => log.append(el('li', {}, text));
     let started = 0;
-    output.addEventListener('blood-blocked', (e) => note(`Blocked ${e.detail.kind} (${e.detail.host || 'no host'}). ${WHY[e.detail.kind]}`));
+    output.addEventListener('agentry-blocked', (e) => note(`Blocked ${e.detail.kind} (${e.detail.host || 'no host'}). ${WHY[e.detail.kind]}`));
     const run = async () => {
       log.replaceChildren();
       started = performance.now();

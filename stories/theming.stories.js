@@ -1,11 +1,11 @@
 import { el } from './dom.js';
 
 const sample = () => [
-  el('blood-reasoning', { duration: 12, open: true, value: 'The order is 12 days old, so it can be refunded.\n\nChecking how the customer paid.' }),
-  el('blood-markdown', { value: 'Order **1042** qualifies for a refund under the [returns policy](https://example.com/returns). Run `refund` to send it.\n\n- [x] Check the date\n- [ ] Send the money' }),
-  el('blood-tool-call', { name: 'search_orders', status: 'done', args: { limit: 5, status: 'open' }, result: 'Found 2 orders.' }),
-  Object.assign(el('blood-request'), { requests: [{ id: 'theme', reason: 'input_required', message: 'How should I send it?', responseSchema: { type: 'object', properties: { method: { type: 'string', title: 'Method', enum: ['Card', 'Bank transfer'] } }, required: ['method'] } }] }),
-  el('blood-diff', { oldText: 'retries: 1\ntimeout: 30\n', newText: 'retries: 3\ntimeout: 30\n' }),
+  el('agentry-reasoning', { duration: 12, open: true, value: 'The order is 12 days old, so it can be refunded.\n\nChecking how the customer paid.' }),
+  el('agentry-markdown', { value: 'Order **1042** qualifies for a refund under the [returns policy](https://example.com/returns). Run `refund` to send it.\n\n- [x] Check the date\n- [ ] Send the money' }),
+  el('agentry-tool-call', { name: 'search_orders', status: 'done', args: { limit: 5, status: 'open' }, result: 'Found 2 orders.' }),
+  Object.assign(el('agentry-request'), { requests: [{ id: 'theme', reason: 'input_required', message: 'How should I send it?', responseSchema: { type: 'object', properties: { method: { type: 'string', title: 'Method', enum: ['Card', 'Bank transfer'] } }, required: ['method'] } }] }),
+  el('agentry-diff', { oldText: 'retries: 1\ntimeout: 30\n', newText: 'retries: 3\ntimeout: 30\n' }),
 ];
 export default { title: 'Theming', parameters: { controls: { disable: true } } };
 
@@ -40,10 +40,10 @@ export const ThemeBuilder = {
     const set = (change, preset) => {
       theme = { ...theme, ...change };
       const css = {
-        ...(theme.accent && { '--blood-accent': theme.accent }), ...(theme.radius !== START.radius && { '--blood-radius': `${theme.radius}px` }),
-        ...(theme.space !== START.space && { '--blood-space': `${theme.space}em` }), ...(theme.shadow && { '--blood-shadow': SHADOW }),
+        ...(theme.accent && { '--agentry-accent': theme.accent }), ...(theme.radius !== START.radius && { '--agentry-radius': `${theme.radius}px` }),
+        ...(theme.space !== START.space && { '--agentry-space': `${theme.space}em` }), ...(theme.shadow && { '--agentry-shadow': SHADOW }),
       };
-      for (const k of ['accent', 'radius', 'space', 'shadow']) preview.style.removeProperty(`--blood-${k}`);
+      for (const k of ['accent', 'radius', 'space', 'shadow']) preview.style.removeProperty(`--agentry-${k}`);
       for (const [k, v] of Object.entries(css)) preview.style.setProperty(k, v);
       accent.value = theme.accent || '#0f0f0f'; radius.value = theme.radius; space.value = theme.space; shadow.checked = theme.shadow;
       for (const b of presets) b.setAttribute('aria-pressed', String(b.textContent === preset));
@@ -64,5 +64,5 @@ export const ThemeBuilder = {
 /** For anything else, style a named part. */
 export const Parts = {
   render: () => el('div', { className: 'lab' }, el('style', {}, '.fancy::part(name) { text-transform: uppercase; letter-spacing: .08em; } .fancy::part(status) { font-weight: 700; }'),
-    el('blood-tool-call', { className: 'fancy', name: 'search_orders', status: 'done', args: { limit: 5 }, result: 'Found 2 orders.' })),
+    el('agentry-tool-call', { className: 'fancy', name: 'search_orders', status: 'done', args: { limit: 5 }, result: 'Found 2 orders.' })),
 };

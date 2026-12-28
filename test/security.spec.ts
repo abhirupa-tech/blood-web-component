@@ -13,10 +13,10 @@ const HOSTILE = [
 ];
 
 test('hostile content runs nothing and requests nothing', async ({ strict: page }) => {
-  await mount(page, 'markdown', 'blood-markdown', { value: 'x' });
+  await mount(page, 'markdown', 'agentry-markdown', { value: 'x' });
   await settled(page);
   const found = await page.evaluate(async (list) => {
-    const el = document.querySelector('blood-markdown')!;
+    const el = document.querySelector('agentry-markdown')!;
     const root = el.shadowRoot!.querySelector('.content')!;
     const allowed = new Set('P H1 H2 H3 H4 H5 H6 BLOCKQUOTE UL OL LI PRE CODE DIV TABLE THEAD TBODY TR TH TD EM STRONG DEL A SPAN BR HR'.split(' '));
     const attributes = new Set('class role tabindex data-language start scope aria-label href target rel title data-host'.split(' '));
@@ -41,20 +41,20 @@ test('hostile content runs nothing and requests nothing', async ({ strict: page 
 });
 
 test('links show their real host, and the app can cancel them', async ({ strict: page }) => {
-  await mount(page, 'markdown', 'blood-markdown', { value: '[my bank](https://evil.example/x) <https://a.example/>' });
+  await mount(page, 'markdown', 'agentry-markdown', { value: '[my bank](https://evil.example/x) <https://a.example/>' });
   await settled(page);
   expect(await html(page)).toBe('<p><a href="https://evil.example/x" target="_blank" rel="noopener noreferrer nofollow" data-host="evil.example">my bank</a> <a href="https://a.example/" target="_blank" rel="noopener noreferrer nofollow">https://a.example/</a></p>');
-  await page.evaluate(() => { document.addEventListener('blood-link', (e) => { (globalThis as any).link = (e as CustomEvent).detail; e.preventDefault(); }); });
-  await page.locator('blood-markdown a').first().click();
+  await page.evaluate(() => { document.addEventListener('agentry-link', (e) => { (globalThis as any).link = (e as CustomEvent).detail; e.preventDefault(); }); });
+  await page.locator('agentry-markdown a').first().click();
   expect(await page.evaluate(() => (globalThis as any).link)).toEqual({ href: 'https://evil.example/x', host: 'evil.example' });
   expect(page.context().pages().length).toBe(1);
 });
 
 test('links in the last block are inactive until the stream moves on', async ({ strict: page }) => {
-  await mount(page, 'markdown', 'blood-markdown', { value: 'x' });
+  await mount(page, 'markdown', 'agentry-markdown', { value: 'x' });
   await settled(page);
   const seen = await page.evaluate(async () => {
-    const el = document.querySelector('blood-markdown')!;
+    const el = document.querySelector('agentry-markdown')!;
     const frames = async () => { await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); };
     const count = () => el.shadowRoot!.querySelectorAll('a[href]').length;
     el.reset();
@@ -70,29 +70,29 @@ test('images load only from allowed hosts, and blocked ones are reported once wi
   const requests: string[] = [];
   await page.goto('/test/page.html');
   page.on('request', (r) => requests.push(r.url()));
-  await page.evaluate(() => { (globalThis as any).blocked = []; document.addEventListener('blood-blocked', (e) => (globalThis as any).blocked.push((e as CustomEvent).detail)); });
-  await mount(page, 'markdown', 'blood-markdown', { urlPolicy: { images: ['*.good.example'] }, value: '![cat](https://cdn.good.example/c.png) ![dog](https://evil.example/d.png?secret=1) ![dog](https://evil.example/d.png?secret=1) ![x](https://good.example.evil.example/)' });
+  await page.evaluate(() => { (globalThis as any).blocked = []; document.addEventListener('agentry-blocked', (e) => (globalThis as any).blocked.push((e as CustomEvent).detail)); });
+  await mount(page, 'markdown', 'agentry-markdown', { urlPolicy: { images: ['*.good.example'] }, value: '![cat](https://cdn.good.example/c.png) ![dog](https://evil.example/d.png?secret=1) ![dog](https://evil.example/d.png?secret=1) ![x](https://good.example.evil.example/)' });
   await settled(page);
-  await expect(page.locator('blood-markdown .blocked').first()).toHaveText('Image not loaded: dog (evil.example)');
-  expect(await page.locator('blood-markdown img').evaluateAll((l) => l.map((i) => (i as HTMLImageElement).src))).toEqual(['https://cdn.good.example/c.png']);
+  await expect(page.locator('agentry-markdown .blocked').first()).toHaveText('Image not loaded: dog (evil.example)');
+  expect(await page.locator('agentry-markdown img').evaluateAll((l) => l.map((i) => (i as HTMLImageElement).src))).toEqual(['https://cdn.good.example/c.png']);
   expect(requests.filter((r) => r.includes('evil'))).toEqual([]);
   expect(await page.evaluate(() => (globalThis as any).blocked)).toEqual([{ kind: 'image', host: 'evil.example' }, { kind: 'image', host: 'good.example.evil.example' }]);
 });
 
 test('only supplied sources become citations', async ({ strict: page }) => {
-  await mount(page, 'markdown', 'blood-markdown', { sources: [{ id: '1', title: '<b>One</b>', url: 'https://a.example' }], value: 'Fact [1], claim [2], `code [1]` and [link [1]](https://a.example).\n\n- item [1]' });
+  await mount(page, 'markdown', 'agentry-markdown', { sources: [{ id: '1', title: '<b>One</b>', url: 'https://a.example' }], value: 'Fact [1], claim [2], `code [1]` and [link [1]](https://a.example).\n\n- item [1]' });
   await settled(page);
-  await expect(page.locator('blood-markdown .cite')).toHaveCount(2);
-  await expect(page.locator('blood-markdown .cite').first()).toHaveAccessibleName('Source 1: <b>One</b>');
-  const id = await page.evaluate(() => new Promise((r) => { document.addEventListener('blood-cite', (e) => r((e as CustomEvent).detail.id)); (document.querySelector('blood-markdown')!.shadowRoot!.querySelector('.cite') as HTMLElement).click(); }));
+  await expect(page.locator('agentry-markdown .cite')).toHaveCount(2);
+  await expect(page.locator('agentry-markdown .cite').first()).toHaveAccessibleName('Source 1: <b>One</b>');
+  const id = await page.evaluate(() => new Promise((r) => { document.addEventListener('agentry-cite', (e) => r((e as CustomEvent).detail.id)); (document.querySelector('agentry-markdown')!.shadowRoot!.querySelector('.cite') as HTMLElement).click(); }));
   expect(id).toBe('1');
 });
 
 test('very long and deeply nested documents stay usable', async ({ strict: page }) => {
-  await mount(page, 'markdown', 'blood-markdown', { value: 'x' });
+  await mount(page, 'markdown', 'agentry-markdown', { value: 'x' });
   await settled(page);
   const times = await page.evaluate(() => {
-    const el = document.querySelector('blood-markdown')!;
+    const el = document.querySelector('agentry-markdown')!;
     const run = (s: string) => { const t = performance.now(); el.value = s; return [Math.round(performance.now() - t), el.shadowRoot!.querySelectorAll('*').length, el.shadowRoot!.querySelector('.notice')!.textContent!.length > 0]; };
     return {
       quotes: run('>'.repeat(50000) + 'x'), lists: run(Array.from({ length: 2000 }, (_, i) => ' '.repeat(i) + '- a').join('\n')),

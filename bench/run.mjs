@@ -1,4 +1,4 @@
-// Compares <blood-markdown> with Streamdown, plain JavaScript and react-markdown in Chromium.
+// Compares <agentry-markdown> with Streamdown, plain JavaScript and react-markdown in Chromium.
 //   node bench/run.mjs            one streaming run per setting, about four minutes
 //   node bench/run.mjs --repeat 3 medians of three streaming runs
 // Runs one thing at a time, because parallel work would distort the timings.

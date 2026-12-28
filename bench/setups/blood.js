@@ -10,7 +10,7 @@ export async function create(host) {
       for (let i = 0; !this.headings(); i++) { if (i > 600) throw new Error('The module did not load.'); await new Promise(requestAnimationFrame); }
       this.unmount();
     },
-    mount() { el = document.createElement('blood-markdown'); host.append(el); sent = 0; },
+    mount() { el = document.createElement('agentry-markdown'); host.append(el); sent = 0; },
     show(text) { el.value = text; },
     stream(text) { el.append(text.slice(sent)); sent = text.length; },
     end() { el.finish(); },

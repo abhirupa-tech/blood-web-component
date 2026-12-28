@@ -1,4 +1,4 @@
-import { BloodElement, cardCss, define, h, nextFrame } from './shell/element.ts';
+import { AgentryElement, cardCss, define, h, nextFrame } from './shell/element.ts';
 import { addVisible, hiddenCss } from './shell/hidden.ts';
 import { BloodEngine, type TableEngine } from './table-engine.ts';
 
@@ -25,7 +25,7 @@ ${cardCss}
 .bar { display: flex; flex-wrap: wrap; gap: .4em 1em; align-items: center; padding: calc(var(--_space) * .35) var(--_space); border-block-end: 1px solid var(--_line); }
 input[type=search] { flex: 1 1 12em; min-inline-size: 0; padding: .45em 0; border: 0; } input[type=search]::placeholder { color: var(--_quiet); opacity: 1; }
 .count { color: var(--_quiet); }
-.grid { position: relative; overflow: auto; block-size: var(--blood-table-height, 24em); contain: strict; }
+.grid { position: relative; overflow: auto; block-size: var(--agentry-table-height, 24em); contain: strict; }
 .row { display: grid; grid-template-columns: repeat(var(--_columns, 1), minmax(9em, 1fr)); min-inline-size: calc(9em * var(--_columns, 1)); block-size: 2.6em; border-block-end: 1px solid var(--_line); }
 .head { position: sticky; inset-block-start: 0; z-index: 1; background: linear-gradient(var(--_soft), var(--_soft)) var(--_card); }
 .head button { inline-size: 100%; block-size: 100%; position: relative; padding: 0 1em; border: 0; border-radius: 0; text-align: inherit; color: var(--_quiet); background: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -42,7 +42,7 @@ input[type=search] { flex: 1 1 12em; min-inline-size: 0; padding: .45em 0; borde
 ${hiddenCss}`;
 
 /** Shows CSV data that can be sorted, filtered and scrolled, with only the visible rows on the page. */
-export class BloodTable extends BloodElement {
+export class AgentryTable extends AgentryElement {
   #search = h('input', { type: 'search', 'aria-label': 'Filter rows', placeholder: 'Filter rows', part: 'filter' });
   #count = h('span', { class: 'count', role: 'status', part: 'count' });
   #head = h('div', { role: 'row', class: 'row head', part: 'header', 'aria-rowindex': '1' });
@@ -106,8 +106,8 @@ export class BloodTable extends BloodElement {
       forgotten.register(this, engine, engine);
     } catch (error) {
       if (job !== this.#load) return;
-      console.error('blood-table:', error);
-      this.dispatchEvent(new Event('blood-error'));
+      console.error('agentry-table:', error);
+      this.dispatchEvent(new Event('agentry-error'));
       return this.#say(error instanceof Error && error.message.includes('CSV') ? error.message : 'The table could not be shown.');
     }
     this.#message.hidden = true;
@@ -142,9 +142,9 @@ export class BloodTable extends BloodElement {
       await this.loadCsv(await new Blob(parts as BlobPart[]).arrayBuffer());
     } catch (error) {
       if (job !== this.#load) return;
-      console.error('blood-table:', error);
+      console.error('agentry-table:', error);
       this.#say('The data could not be downloaded.');
-      this.dispatchEvent(new Event('blood-error'));
+      this.dispatchEvent(new Event('agentry-error'));
     }
   }
 
@@ -257,12 +257,12 @@ export class BloodTable extends BloodElement {
 
   #select(): void {
     const row = this.#engine?.read(this.#active, this.#active + 1)[0]?.row;
-    if (row !== undefined) this.emit('blood-row-select', { row });
+    if (row !== undefined) this.emit('agentry-row-select', { row });
   }
 }
 
-define('blood-table', BloodTable);
+define('agentry-table', AgentryTable);
 
 declare global {
-  interface HTMLElementTagNameMap { 'blood-table': BloodTable }
+  interface HTMLElementTagNameMap { 'agentry-table': AgentryTable }
 }

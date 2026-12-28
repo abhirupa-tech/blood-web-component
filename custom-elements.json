@@ -8,8 +8,8 @@
         {
           "kind": "class",
           "customElement": true,
-          "name": "BloodMarkdown",
-          "tagName": "blood-markdown",
+          "name": "AgentryMarkdown",
+          "tagName": "agentry-markdown",
           "description": "Shows Markdown from an agent, all at once or as it arrives. HTML in the text is shown as text.",
           "members": [
             {
@@ -81,28 +81,28 @@
           ],
           "events": [
             {
-              "name": "blood-link",
+              "name": "agentry-link",
               "type": {
                 "text": "CustomEvent<{ href: string, host: string }>"
               },
               "description": "Before a link opens. Call `preventDefault()` to stop it."
             },
             {
-              "name": "blood-cite",
+              "name": "agentry-cite",
               "type": {
                 "text": "CustomEvent<{ id: string }>"
               },
               "description": "The reader pressed a citation."
             },
             {
-              "name": "blood-blocked",
+              "name": "agentry-blocked",
               "type": {
                 "text": "CustomEvent<{ kind: 'link' | 'image', host: string }>"
               },
               "description": "A link or image was not allowed."
             },
             {
-              "name": "blood-error",
+              "name": "agentry-error",
               "type": {
                 "text": "Event"
               },
@@ -122,35 +122,35 @@
           ],
           "cssProperties": [
             {
-              "name": "--blood-accent",
+              "name": "--agentry-accent",
               "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
-              "name": "--blood-surface",
+              "name": "--agentry-surface",
               "description": "Code, inputs and hover"
             },
             {
-              "name": "--blood-border",
+              "name": "--agentry-border",
               "description": "Lines and outlines"
             },
             {
-              "name": "--blood-muted",
+              "name": "--agentry-muted",
               "description": "Secondary text"
             },
             {
-              "name": "--blood-radius",
+              "name": "--agentry-radius",
               "description": "Corner size, 16px by default. Smaller corners scale with it"
             },
             {
-              "name": "--blood-space",
+              "name": "--agentry-space",
               "description": "Inner spacing, 1em by default"
             },
             {
-              "name": "--blood-mono",
+              "name": "--agentry-mono",
               "description": "Font for code"
             },
             {
-              "name": "--blood-danger",
+              "name": "--agentry-danger",
               "description": "Errors, failures and hidden characters"
             }
           ]
@@ -159,9 +159,9 @@
       "exports": [
         {
           "kind": "custom-element-definition",
-          "name": "blood-markdown",
+          "name": "agentry-markdown",
           "declaration": {
-            "name": "BloodMarkdown",
+            "name": "AgentryMarkdown",
             "module": "dist/markdown.js"
           }
         }
@@ -174,8 +174,8 @@
         {
           "kind": "class",
           "customElement": true,
-          "name": "BloodSources",
-          "tagName": "blood-sources",
+          "name": "AgentrySources",
+          "tagName": "agentry-sources",
           "description": "Shows the sources behind a reply as pills, each with its title and real website.",
           "members": [
             {
@@ -207,19 +207,19 @@
                   }
                 }
               ],
-              "description": "Highlights and focuses one source, for example after a `blood-cite` event."
+              "description": "Highlights and focuses one source, for example after an `agentry-cite` event."
             }
           ],
           "events": [
             {
-              "name": "blood-link",
+              "name": "agentry-link",
               "type": {
                 "text": "CustomEvent<{ href: string, host: string }>"
               },
               "description": "Before a link opens. Call `preventDefault()` to stop it."
             },
             {
-              "name": "blood-blocked",
+              "name": "agentry-blocked",
               "type": {
                 "text": "CustomEvent<{ kind: 'link' | 'image', host: string }>"
               },
@@ -239,35 +239,35 @@
           ],
           "cssProperties": [
             {
-              "name": "--blood-accent",
+              "name": "--agentry-accent",
               "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
-              "name": "--blood-surface",
+              "name": "--agentry-surface",
               "description": "Code, inputs and hover"
             },
             {
-              "name": "--blood-border",
+              "name": "--agentry-border",
               "description": "Lines and outlines"
             },
             {
-              "name": "--blood-muted",
+              "name": "--agentry-muted",
               "description": "Secondary text"
             },
             {
-              "name": "--blood-radius",
+              "name": "--agentry-radius",
               "description": "Corner size, 16px by default. Smaller corners scale with it"
             },
             {
-              "name": "--blood-space",
+              "name": "--agentry-space",
               "description": "Inner spacing, 1em by default"
             },
             {
-              "name": "--blood-mono",
+              "name": "--agentry-mono",
               "description": "Font for code"
             },
             {
-              "name": "--blood-danger",
+              "name": "--agentry-danger",
               "description": "Errors, failures and hidden characters"
             }
           ]
@@ -276,9 +276,9 @@
       "exports": [
         {
           "kind": "custom-element-definition",
-          "name": "blood-sources",
+          "name": "agentry-sources",
           "declaration": {
-            "name": "BloodSources",
+            "name": "AgentrySources",
             "module": "dist/sources.js"
           }
         }
@@ -291,8 +291,8 @@
         {
           "kind": "class",
           "customElement": true,
-          "name": "BloodDiff",
-          "tagName": "blood-diff",
+          "name": "AgentryDiff",
+          "tagName": "agentry-diff",
           "description": "Shows what changed between two texts, by line and by word.",
           "members": [
             {
@@ -341,14 +341,14 @@
           ],
           "events": [
             {
-              "name": "blood-diff-ready",
+              "name": "agentry-diff-ready",
               "type": {
                 "text": "CustomEvent<DiffStats>"
               },
               "description": "The diff is on the page."
             },
             {
-              "name": "blood-error",
+              "name": "agentry-error",
               "type": {
                 "text": "Event"
               },
@@ -365,63 +365,63 @@
           ],
           "cssProperties": [
             {
-              "name": "--blood-accent",
+              "name": "--agentry-accent",
               "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
-              "name": "--blood-surface",
+              "name": "--agentry-surface",
               "description": "Code, inputs and hover"
             },
             {
-              "name": "--blood-border",
+              "name": "--agentry-border",
               "description": "Lines and outlines"
             },
             {
-              "name": "--blood-muted",
+              "name": "--agentry-muted",
               "description": "Secondary text"
             },
             {
-              "name": "--blood-radius",
+              "name": "--agentry-radius",
               "description": "Corner size, 16px by default. Smaller corners scale with it"
             },
             {
-              "name": "--blood-space",
+              "name": "--agentry-space",
               "description": "Inner spacing, 1em by default"
             },
             {
-              "name": "--blood-mono",
+              "name": "--agentry-mono",
               "description": "Font for code"
             },
             {
-              "name": "--blood-danger",
+              "name": "--agentry-danger",
               "description": "Errors, failures and hidden characters"
             },
             {
-              "name": "--blood-background",
+              "name": "--agentry-background",
               "description": "Card background"
             },
             {
-              "name": "--blood-text",
+              "name": "--agentry-text",
               "description": "Card text"
             },
             {
-              "name": "--blood-shadow",
+              "name": "--agentry-shadow",
               "description": "Card shadow, none by default"
             },
             {
-              "name": "--blood-add",
+              "name": "--agentry-add",
               "description": "Added lines"
             },
             {
-              "name": "--blood-add-word",
+              "name": "--agentry-add-word",
               "description": "Added words"
             },
             {
-              "name": "--blood-delete",
+              "name": "--agentry-delete",
               "description": "Removed lines"
             },
             {
-              "name": "--blood-delete-word",
+              "name": "--agentry-delete-word",
               "description": "Removed words"
             }
           ]
@@ -430,9 +430,9 @@
       "exports": [
         {
           "kind": "custom-element-definition",
-          "name": "blood-diff",
+          "name": "agentry-diff",
           "declaration": {
-            "name": "BloodDiff",
+            "name": "AgentryDiff",
             "module": "dist/diff.js"
           }
         }
@@ -445,8 +445,8 @@
         {
           "kind": "class",
           "customElement": true,
-          "name": "BloodReasoning",
-          "tagName": "blood-reasoning",
+          "name": "AgentryReasoning",
+          "tagName": "agentry-reasoning",
           "description": "Shows an agent’s reasoning in a section that starts closed.",
           "members": [
             {
@@ -529,35 +529,35 @@
           ],
           "cssProperties": [
             {
-              "name": "--blood-accent",
+              "name": "--agentry-accent",
               "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
-              "name": "--blood-surface",
+              "name": "--agentry-surface",
               "description": "Code, inputs and hover"
             },
             {
-              "name": "--blood-border",
+              "name": "--agentry-border",
               "description": "Lines and outlines"
             },
             {
-              "name": "--blood-muted",
+              "name": "--agentry-muted",
               "description": "Secondary text"
             },
             {
-              "name": "--blood-radius",
+              "name": "--agentry-radius",
               "description": "Corner size, 16px by default. Smaller corners scale with it"
             },
             {
-              "name": "--blood-space",
+              "name": "--agentry-space",
               "description": "Inner spacing, 1em by default"
             },
             {
-              "name": "--blood-mono",
+              "name": "--agentry-mono",
               "description": "Font for code"
             },
             {
-              "name": "--blood-danger",
+              "name": "--agentry-danger",
               "description": "Errors, failures and hidden characters"
             }
           ]
@@ -566,9 +566,9 @@
       "exports": [
         {
           "kind": "custom-element-definition",
-          "name": "blood-reasoning",
+          "name": "agentry-reasoning",
           "declaration": {
-            "name": "BloodReasoning",
+            "name": "AgentryReasoning",
             "module": "dist/reasoning.js"
           }
         }
@@ -581,8 +581,8 @@
         {
           "kind": "class",
           "customElement": true,
-          "name": "BloodJson",
-          "tagName": "blood-json",
+          "name": "AgentryJson",
+          "tagName": "agentry-json",
           "description": "Shows JSON as a tree. JSON text is shown exactly, including large numbers and repeated keys.",
           "members": [
             {
@@ -614,43 +614,43 @@
           ],
           "cssProperties": [
             {
-              "name": "--blood-accent",
+              "name": "--agentry-accent",
               "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
-              "name": "--blood-surface",
+              "name": "--agentry-surface",
               "description": "Code, inputs and hover"
             },
             {
-              "name": "--blood-border",
+              "name": "--agentry-border",
               "description": "Lines and outlines"
             },
             {
-              "name": "--blood-muted",
+              "name": "--agentry-muted",
               "description": "Secondary text"
             },
             {
-              "name": "--blood-radius",
+              "name": "--agentry-radius",
               "description": "Corner size, 16px by default. Smaller corners scale with it"
             },
             {
-              "name": "--blood-space",
+              "name": "--agentry-space",
               "description": "Inner spacing, 1em by default"
             },
             {
-              "name": "--blood-mono",
+              "name": "--agentry-mono",
               "description": "Font for code"
             },
             {
-              "name": "--blood-danger",
+              "name": "--agentry-danger",
               "description": "Errors, failures and hidden characters"
             },
             {
-              "name": "--blood-key",
+              "name": "--agentry-key",
               "description": "JSON keys"
             },
             {
-              "name": "--blood-string",
+              "name": "--agentry-string",
               "description": "JSON strings"
             }
           ]
@@ -659,9 +659,9 @@
       "exports": [
         {
           "kind": "custom-element-definition",
-          "name": "blood-json",
+          "name": "agentry-json",
           "declaration": {
-            "name": "BloodJson",
+            "name": "AgentryJson",
             "module": "dist/json.js"
           }
         }
@@ -674,8 +674,8 @@
         {
           "kind": "class",
           "customElement": true,
-          "name": "BloodToolCall",
-          "tagName": "blood-tool-call",
+          "name": "AgentryToolCall",
+          "tagName": "agentry-tool-call",
           "description": "Shows a tool call: its name, status, inputs and result. It never runs anything.",
           "members": [
             {
@@ -757,63 +757,63 @@
           ],
           "cssProperties": [
             {
-              "name": "--blood-accent",
+              "name": "--agentry-accent",
               "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
-              "name": "--blood-surface",
+              "name": "--agentry-surface",
               "description": "Code, inputs and hover"
             },
             {
-              "name": "--blood-border",
+              "name": "--agentry-border",
               "description": "Lines and outlines"
             },
             {
-              "name": "--blood-muted",
+              "name": "--agentry-muted",
               "description": "Secondary text"
             },
             {
-              "name": "--blood-radius",
+              "name": "--agentry-radius",
               "description": "Corner size, 16px by default. Smaller corners scale with it"
             },
             {
-              "name": "--blood-space",
+              "name": "--agentry-space",
               "description": "Inner spacing, 1em by default"
             },
             {
-              "name": "--blood-mono",
+              "name": "--agentry-mono",
               "description": "Font for code"
             },
             {
-              "name": "--blood-danger",
+              "name": "--agentry-danger",
               "description": "Errors, failures and hidden characters"
             },
             {
-              "name": "--blood-background",
+              "name": "--agentry-background",
               "description": "Card background"
             },
             {
-              "name": "--blood-text",
+              "name": "--agentry-text",
               "description": "Card text"
             },
             {
-              "name": "--blood-shadow",
+              "name": "--agentry-shadow",
               "description": "Card shadow, none by default"
             },
             {
-              "name": "--blood-key",
+              "name": "--agentry-key",
               "description": "JSON keys"
             },
             {
-              "name": "--blood-string",
+              "name": "--agentry-string",
               "description": "JSON strings"
             },
             {
-              "name": "--blood-success",
+              "name": "--agentry-success",
               "description": "A finished call"
             },
             {
-              "name": "--blood-warning",
+              "name": "--agentry-warning",
               "description": "A call that waits for the reader"
             }
           ]
@@ -822,9 +822,9 @@
       "exports": [
         {
           "kind": "custom-element-definition",
-          "name": "blood-tool-call",
+          "name": "agentry-tool-call",
           "declaration": {
-            "name": "BloodToolCall",
+            "name": "AgentryToolCall",
             "module": "dist/tool-call.js"
           }
         }
@@ -837,8 +837,8 @@
         {
           "kind": "class",
           "customElement": true,
-          "name": "BloodRequest",
-          "tagName": "blood-request",
+          "name": "AgentryRequest",
+          "tagName": "agentry-request",
           "description": "Asks a person for approval or an answer. Shows the exact inputs apart from what the agent says about them.",
           "members": [
             {
@@ -881,7 +881,7 @@
           ],
           "events": [
             {
-              "name": "blood-response",
+              "name": "agentry-response",
               "type": {
                 "text": "CustomEvent<{ resume: ResumeEntry[] }>"
               },
@@ -904,51 +904,51 @@
           ],
           "cssProperties": [
             {
-              "name": "--blood-accent",
+              "name": "--agentry-accent",
               "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
-              "name": "--blood-surface",
+              "name": "--agentry-surface",
               "description": "Code, inputs and hover"
             },
             {
-              "name": "--blood-border",
+              "name": "--agentry-border",
               "description": "Lines and outlines"
             },
             {
-              "name": "--blood-muted",
+              "name": "--agentry-muted",
               "description": "Secondary text"
             },
             {
-              "name": "--blood-radius",
+              "name": "--agentry-radius",
               "description": "Corner size, 16px by default. Smaller corners scale with it"
             },
             {
-              "name": "--blood-space",
+              "name": "--agentry-space",
               "description": "Inner spacing, 1em by default"
             },
             {
-              "name": "--blood-mono",
+              "name": "--agentry-mono",
               "description": "Font for code"
             },
             {
-              "name": "--blood-danger",
+              "name": "--agentry-danger",
               "description": "Errors, failures and hidden characters"
             },
             {
-              "name": "--blood-background",
+              "name": "--agentry-background",
               "description": "Card background"
             },
             {
-              "name": "--blood-text",
+              "name": "--agentry-text",
               "description": "Card text"
             },
             {
-              "name": "--blood-shadow",
+              "name": "--agentry-shadow",
               "description": "Card shadow, none by default"
             },
             {
-              "name": "--blood-warning",
+              "name": "--agentry-warning",
               "description": "The edge of a request"
             }
           ]
@@ -957,9 +957,9 @@
       "exports": [
         {
           "kind": "custom-element-definition",
-          "name": "blood-request",
+          "name": "agentry-request",
           "declaration": {
-            "name": "BloodRequest",
+            "name": "AgentryRequest",
             "module": "dist/request.js"
           }
         }
@@ -972,8 +972,8 @@
         {
           "kind": "class",
           "customElement": true,
-          "name": "BloodTable",
-          "tagName": "blood-table",
+          "name": "AgentryTable",
+          "tagName": "agentry-table",
           "description": "Shows CSV that can be sorted, filtered and scrolled. Only visible rows are on the page, so 100,000 rows stay smooth.",
           "members": [
             {
@@ -1032,14 +1032,14 @@
           ],
           "events": [
             {
-              "name": "blood-row-select",
+              "name": "agentry-row-select",
               "type": {
                 "text": "CustomEvent<{ row: number }>"
               },
               "description": "The reader chose a row. `row` is its position in the file, counted from 0."
             },
             {
-              "name": "blood-error",
+              "name": "agentry-error",
               "type": {
                 "text": "Event"
               },
@@ -1062,51 +1062,51 @@
           ],
           "cssProperties": [
             {
-              "name": "--blood-accent",
+              "name": "--agentry-accent",
               "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
             },
             {
-              "name": "--blood-surface",
+              "name": "--agentry-surface",
               "description": "Code, inputs and hover"
             },
             {
-              "name": "--blood-border",
+              "name": "--agentry-border",
               "description": "Lines and outlines"
             },
             {
-              "name": "--blood-muted",
+              "name": "--agentry-muted",
               "description": "Secondary text"
             },
             {
-              "name": "--blood-radius",
+              "name": "--agentry-radius",
               "description": "Corner size, 16px by default. Smaller corners scale with it"
             },
             {
-              "name": "--blood-space",
+              "name": "--agentry-space",
               "description": "Inner spacing, 1em by default"
             },
             {
-              "name": "--blood-mono",
+              "name": "--agentry-mono",
               "description": "Font for code"
             },
             {
-              "name": "--blood-danger",
+              "name": "--agentry-danger",
               "description": "Errors, failures and hidden characters"
             },
             {
-              "name": "--blood-background",
+              "name": "--agentry-background",
               "description": "Card background"
             },
             {
-              "name": "--blood-text",
+              "name": "--agentry-text",
               "description": "Card text"
             },
             {
-              "name": "--blood-shadow",
+              "name": "--agentry-shadow",
               "description": "Card shadow, none by default"
             },
             {
-              "name": "--blood-table-height",
+              "name": "--agentry-table-height",
               "description": "Height of the table"
             }
           ]
@@ -1115,9 +1115,9 @@
       "exports": [
         {
           "kind": "custom-element-definition",
-          "name": "blood-table",
+          "name": "agentry-table",
           "declaration": {
-            "name": "BloodTable",
+            "name": "AgentryTable",
             "module": "dist/table.js"
           }
         }

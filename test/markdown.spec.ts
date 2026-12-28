@@ -6,7 +6,7 @@ const spec = createRequire(import.meta.url)('commonmark-spec') as { tests: { mar
 const examples = spec.tests.map((t) => ({ ...t, markdown: t.markdown.replaceAll('→', '\t'), html: t.html.replaceAll('→', '\t') }));
 
 test('renders common elements', async ({ strict: page }) => {
-  await mount(page, 'markdown', 'blood-markdown', { value: '# Hi *you*\n\n3. a\n4. b\n\n- [x] done\n- [ ] not\n\n| a | b |\n|---|--:|\n| 1 | ~~2~~ |\n\n```ts\nlet x = 1 < 2;\n```\n' });
+  await mount(page, 'markdown', 'agentry-markdown', { value: '# Hi *you*\n\n3. a\n4. b\n\n- [x] done\n- [ ] not\n\n| a | b |\n|---|--:|\n| 1 | ~~2~~ |\n\n```ts\nlet x = 1 < 2;\n```\n' });
   await settled(page);
   const out = await html(page);
   expect(out).toContain('<h1>Hi <em>you</em></h1>');
@@ -17,10 +17,10 @@ test('renders common elements', async ({ strict: page }) => {
 });
 
 test('matches the CommonMark examples', async ({ strict: page, context }) => {
-  await mount(page, 'markdown', 'blood-markdown', { value: 'x' });
+  await mount(page, 'markdown', 'agentry-markdown', { value: 'x' });
   await settled(page);
   const outputs = await page.evaluate((sources) => {
-    const el = document.querySelector('blood-markdown')!;
+    const el = document.querySelector('agentry-markdown')!;
     return sources.map((s) => { el.value = s; return el.shadowRoot!.querySelector('.content')!.innerHTML; });
   }, examples.map((t) => t.markdown));
   const blank = await context.newPage(); // the strict page can't parse HTML at all
