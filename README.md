@@ -30,6 +30,9 @@ Parsing runs in [Blood](https://github.com/anomalyco/blood), compiled to WebAsse
 | `<agentry-json>` | JSON as a tree | TypeScript |
 | `<agentry-tool-call>` | A tool call’s inputs, status and result | TypeScript |
 | `<agentry-request>` | Approvals and questions | TypeScript |
+| `<agentry-message>` | One message, from the person or the agent | TypeScript |
+| `<agentry-composer>` | A chat box with files, Send and Stop | TypeScript |
+| `<agentry-thread>` | A conversation that follows new text | TypeScript |
 
 `agentry-ui/ag-ui` connects [AG-UI](https://docs.ag-ui.com) events to the elements. `agentry-ui/a2ui` lets agents choose components through [A2UI](https://a2ui.org).
 

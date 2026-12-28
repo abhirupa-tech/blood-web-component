@@ -130,6 +130,9 @@ for (const name of ['Pixel 7', 'iPhone 15']) {
           'agentry-tool-call': (el) => { el.name = long; el.args = { long }; el.result = long; el.status = 'done'; },
           'agentry-request': (el) => { el.requests = [{ id: 'a', reason: 'input_required', message: long, responseSchema: { type: 'object', properties: { [long]: { type: 'string', title: long } } } }]; },
           'agentry-table': (el) => { void el.loadCsv(`${Array(8).fill(long).join(',')}\n${Array(8).fill(long).join(',')}`); },
+          'agentry-message': (el) => { el.textContent = long; el.from = 'user'; },
+          'agentry-composer': (el) => { el.value = long; el.attach = true; el.files = [new File([], `${long}.txt`)]; },
+          'agentry-thread': (el) => { el.append(long); },
         };
         const wide: string[] = [];
         for (const [tag, fill] of Object.entries(make)) {

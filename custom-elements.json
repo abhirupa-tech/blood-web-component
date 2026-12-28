@@ -1122,6 +1122,342 @@
           }
         }
       ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/message.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "AgentryMessage",
+          "tagName": "agentry-message",
+          "description": "One message in a conversation. Put text or any elements inside it.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "from",
+              "type": {
+                "text": "'agent' | 'user'"
+              },
+              "description": "Who wrote it. A person’s message gets a soft bubble; the agent’s uses the full width.",
+              "default": "'agent'"
+            },
+            {
+              "kind": "field",
+              "name": "side",
+              "type": {
+                "text": "'auto' | 'start' | 'end'"
+              },
+              "description": "Where it sits. `auto` puts the person at the end and the agent at the start.",
+              "default": "'auto'"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "The writer’s name for screen readers. “You” or “Agent” unless you set it."
+            },
+            {
+              "kind": "field",
+              "name": "working",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows that more is coming.",
+              "default": "false"
+            }
+          ],
+          "events": [],
+          "cssParts": [
+            {
+              "name": "body"
+            },
+            {
+              "name": "working"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--agentry-surface",
+              "description": "Code, inputs and hover"
+            },
+            {
+              "name": "--agentry-text",
+              "description": "Card text"
+            },
+            {
+              "name": "--agentry-muted",
+              "description": "Secondary text"
+            },
+            {
+              "name": "--agentry-radius",
+              "description": "Corner size, 16px by default. Smaller corners scale with it"
+            },
+            {
+              "name": "--agentry-space",
+              "description": "Inner spacing, 1em by default"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "agentry-message",
+          "declaration": {
+            "name": "AgentryMessage",
+            "module": "dist/message.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/composer.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "AgentryComposer",
+          "tagName": "agentry-composer",
+          "description": "A chat box. It never sends anything itself: your app listens for `agentry-send`.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The text being written.",
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "files",
+              "type": {
+                "text": "readonly File[]"
+              },
+              "description": "The files that will be sent.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "description": "The hint in the empty box.",
+              "default": "'Message'"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "The box’s name for screen readers.",
+              "default": "'Message'"
+            },
+            {
+              "kind": "field",
+              "name": "attach",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Lets people add files, by button, paste or drop. Turn it on only if your app handles them.",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "accept",
+              "type": {
+                "text": "string"
+              },
+              "description": "Which files to take, written as for `<input accept>`. Check them on your server too.",
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "working",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows Stop in place of Send.",
+              "default": "false"
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "FocusOptions"
+                  },
+                  "optional": true
+                }
+              ],
+              "description": "Puts the cursor in the box."
+            }
+          ],
+          "events": [
+            {
+              "name": "agentry-send",
+              "type": {
+                "text": "CustomEvent<{ text: string, files: File[] }>"
+              },
+              "description": "The person sent a message. Call `preventDefault()` to keep it in the box."
+            },
+            {
+              "name": "agentry-stop",
+              "type": {
+                "text": "CustomEvent<null>"
+              },
+              "description": "The person pressed Stop."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "input"
+            },
+            {
+              "name": "attach"
+            },
+            {
+              "name": "send"
+            },
+            {
+              "name": "stop"
+            },
+            {
+              "name": "files"
+            },
+            {
+              "name": "notice"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--agentry-accent",
+              "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
+            },
+            {
+              "name": "--agentry-background",
+              "description": "Card background"
+            },
+            {
+              "name": "--agentry-text",
+              "description": "Card text"
+            },
+            {
+              "name": "--agentry-surface",
+              "description": "Code, inputs and hover"
+            },
+            {
+              "name": "--agentry-muted",
+              "description": "Secondary text"
+            },
+            {
+              "name": "--agentry-radius",
+              "description": "Corner size, 16px by default. Smaller corners scale with it"
+            },
+            {
+              "name": "--agentry-shadow",
+              "description": "Card shadow, none by default"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "agentry-composer",
+          "declaration": {
+            "name": "AgentryComposer",
+            "module": "dist/composer.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/thread.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "AgentryThread",
+          "tagName": "agentry-thread",
+          "description": "A scrolling conversation. Give it a height, or put it in a column with one.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "The conversation’s name for screen readers.",
+              "default": "'Conversation'"
+            },
+            {
+              "kind": "field",
+              "name": "following",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether new text is being followed. False while the reader looks at something earlier.",
+              "default": "true",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "scrollToLatest",
+              "parameters": [],
+              "description": "Goes to the end and follows new text again. Call it when the person sends a message."
+            }
+          ],
+          "events": [],
+          "cssParts": [
+            {
+              "name": "scroll"
+            },
+            {
+              "name": "latest"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--agentry-background",
+              "description": "Card background"
+            },
+            {
+              "name": "--agentry-text",
+              "description": "Card text"
+            },
+            {
+              "name": "--agentry-accent",
+              "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
+            },
+            {
+              "name": "--agentry-space",
+              "description": "Inner spacing, 1em by default"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "agentry-thread",
+          "declaration": {
+            "name": "AgentryThread",
+            "module": "dist/thread.js"
+          }
+        }
+      ]
     }
   ]
 }

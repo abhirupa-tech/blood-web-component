@@ -5,5 +5,8 @@ export * from './reasoning.ts';
 export * from './json.ts';
 export * from './tool-call.ts';
 export * from './request.ts';
+export * from './message.ts';
+export * from './composer.ts';
+export * from './thread.ts';
 export * from './ag-ui.ts';
 export * from './table.ts';

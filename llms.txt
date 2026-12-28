@@ -1,6 +1,6 @@
 # agentry-ui
 
-> Web components that display AI agent output safely: Markdown, sources, diffs, reasoning, JSON, tool calls, approval requests and tables. No runtime dependencies. Works with any framework.
+> Web components that display AI agent output safely: Markdown, sources, diffs, reasoning, JSON, tool calls, approval requests, tables and chat. No runtime dependencies. Works with any framework.
 
 Import one element per file: `import 'agentry-ui/markdown'` defines `<agentry-markdown>`. Data goes in through JavaScript properties and methods, not HTML attributes. `custom-elements.json` in this package describes every property, method, event, CSS part and CSS variable.
 
@@ -13,6 +13,9 @@ Import one element per file: `import 'agentry-ui/markdown'` defines `<agentry-ma
 - `agentry-ui/json`, `<agentry-json>`: `value`, JSON text or any value
 - `agentry-ui/tool-call`, `<agentry-tool-call>`: `name`, `status`, `args`, `result`
 - `agentry-ui/request`, `<agentry-request>`: `toolCalls`, then `requests`; listen for `agentry-response`
+- `agentry-ui/message`, `<agentry-message>`: `from` (`agent` or `user`), `working`; put text or elements inside
+- `agentry-ui/composer`, `<agentry-composer>`: `working`, `attach`; listen for `agentry-send` and `agentry-stop`
+- `agentry-ui/thread`, `<agentry-thread>`: put messages inside; `scrollToLatest()`
 - `agentry-ui/table`, `<agentry-table>`: `loadCsv(bytesOrText)`, `columns`, `sort`, `filter`
 
 ## Agent protocols

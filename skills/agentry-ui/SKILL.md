@@ -66,6 +66,43 @@ document.body.append(request);
 
 Send `resume` to your server and check it there again.
 
+## A whole chat
+
+`<agentry-composer>` never sends anything itself. Your app does, when it hears `agentry-send`.
+
+```js example
+import 'agentry-ui/thread';
+import 'agentry-ui/message';
+import 'agentry-ui/composer';
+import 'agentry-ui/markdown';
+
+const thread = document.createElement('agentry-thread');
+thread.style.height = '60vh';
+const composer = document.createElement('agentry-composer');
+document.body.append(thread, composer);
+
+const say = (from, ...content) => {
+  const message = document.createElement('agentry-message');
+  message.from = from;
+  message.append(...content);
+  thread.append(message);
+  return message;
+};
+composer.addEventListener('agentry-send', (event) => {
+  say('user', event.detail.text);
+  thread.scrollToLatest();
+  const reply = document.createElement('agentry-markdown');
+  const message = say('agent', reply);
+  message.working = composer.working = true;
+  // Stream your agent's reply into `reply`, then:
+  reply.append('Hello!');
+  reply.finish();
+  message.working = composer.working = false;
+});
+```
+
+Listen for `agentry-stop` to cancel the run. Set `composer.attach = true` only if your app handles `event.detail.files`, and check files again on the server.
+
 ## Large tables
 
 ```js example

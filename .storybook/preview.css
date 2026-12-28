@@ -18,7 +18,7 @@
 .lab .scroll { overflow-x: auto; } .lab .number { text-align: end; font-variant-numeric: tabular-nums; }
 .lab .missed { font-weight: 700; } .lab ul { margin: 0; padding-inline-start: 1.2rem; }
 .chat, .mode { display: grid; gap: .875rem; min-inline-size: 0; } .lab.chat { max-inline-size: 38rem; }
-#storybook-root > :is(agentry-tool-call, agentry-request, agentry-reasoning, agentry-sources, agentry-json) { max-inline-size: 36rem; } #storybook-root > :is(agentry-markdown, agentry-diff, agentry-table) { max-inline-size: 48rem; }
+#storybook-root > :is(agentry-tool-call, agentry-request, agentry-reasoning, agentry-sources, agentry-json, agentry-message, agentry-composer) { max-inline-size: 36rem; } #storybook-root > :is(agentry-markdown, agentry-diff, agentry-table) { max-inline-size: 48rem; }
  .chat > *, .mode > * { min-inline-size: 0; }
 .mode { padding: 1.75rem; border-radius: 16px; background: var(--page); color: var(--ink); outline: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);} .mode.light { color-scheme: light; } .mode.dark { color-scheme: dark; }
 .mode { --page: light-dark(#fff, #0c0c0e); --ink: light-dark(#0f0f0f, #ededed); }
@@ -26,3 +26,4 @@
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; } .lab .chips button { padding: .3rem .8rem; }
 .lab .check { display: flex; align-items: center; } .lab input { accent-color: var(--ink); margin: 0; } .lab input[type=color] { inline-size: 100%; block-size: 2.5rem; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; } .lab input[type=color]::-webkit-color-swatch-wrapper { padding: 0; } .lab input[type=color]::-webkit-color-swatch { border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); border-radius: 10px; }
 .lab .code { margin: 0; padding: .9rem 1rem; font: .75rem/1.6 ui-monospace, monospace; background: var(--field); border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.talk { display: flex; flex-direction: column; gap: .75rem; block-size: min(34rem, 80vh); max-inline-size: 42rem; }

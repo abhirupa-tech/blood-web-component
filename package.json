@@ -62,6 +62,18 @@
       "types": "./dist/types/table.d.ts",
       "default": "./dist/table.js"
     },
+    "./message": {
+      "types": "./dist/types/message.d.ts",
+      "default": "./dist/message.js"
+    },
+    "./composer": {
+      "types": "./dist/types/composer.d.ts",
+      "default": "./dist/composer.js"
+    },
+    "./thread": {
+      "types": "./dist/types/thread.d.ts",
+      "default": "./dist/thread.js"
+    },
     "./ag-ui": {
       "types": "./dist/types/ag-ui.d.ts",
       "default": "./dist/ag-ui.js"
