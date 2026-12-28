@@ -11,7 +11,7 @@
 .lab textarea { font: .85rem/1.6 ui-monospace, monospace; min-block-size: 14rem; resize: vertical; }
 .lab button { font: inherit; font-size: .92rem; font-weight: 500; color: inherit; background: color-mix(in srgb, var(--ink) 9%, transparent); border: 1px solid transparent; border-radius: 99px; padding: .5rem 1.15rem; justify-self: start; cursor: pointer; }
 .lab button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 16%, transparent); } .lab button:disabled { opacity: .7; cursor: default; }
-.lab button[aria-pressed=true] { background: var(--ink); color: var(--page); }
+.lab button[aria-pressed=true], .lab button[aria-pressed=true]:hover:not(:disabled) { background: var(--ink); color: var(--page); }
 .lab :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .lab .panel { background: var(--panel); border-radius: 20px; padding: 1.25rem; display: grid; gap: .9rem; }
 .lab .panel :is(blood-tool-call, blood-request, blood-reasoning, blood-diff, blood-table) { --blood-background: var(--page); }
