@@ -1,0 +1,38 @@
+namespace diffw
+
+test "changes keep their context" {
+    assert compare("a\nb\nc\nd\ne\nf\n", "a\nb\nc\nD\ne\nf\n", 1).outline() == "@2\n c\n-d\n+D\n e\n@1\n"
+    assert compare("a\nb\n", "a\nb\n", 1).outline() == "@2\n"
+    assert compare("a\nb", "a\nb", 2).outline() == " a\n b $\n"
+    assert compare("", "", 3).outline() == ""
+}
+
+test "new, deleted and unended files" {
+    assert compare("", "a\nb\n", 3).outline() == "+a\n+b\n"
+    assert compare("a\n", "", 3).outline() == "-a\n"
+    assert compare("a", "a\n", 3).outline() == "-a $\n+a\n"
+    assert compare("a\r\n", "a\n", 3).outline() == "-a\r [1-2]\n+a\n"
+}
+
+test "changed words are marked in UTF-16 units" {
+    assert compare("let x = 1;\n", "let x = 2;\n", 3).outline() == "-let x = 1; [8-9]\n+let x = 2; [8-9]\n"
+    assert compare("😀 é old end\n", "😀 é new end\n", 3).outline() == "-😀 é old end [5-8]\n+😀 é new end [5-8]\n"
+    assert compare("one two three four\n", "one 2 3 four\n", 3).outline() == "-one two three four [4-13]\n+one 2 3 four [4-7]\n"
+}
+
+test "unrelated lines have no marks, and extra lines pair in order" {
+    assert compare("alpha beta\n", "x = 12345\n", 3).outline() == "-alpha beta\n+x = 12345\n"
+    assert compare("a b c d\n", "a b c e\nf\n", 3).outline() == "-a b c d [6-7]\n+a b c e [6-7]\n+f\n"
+}
+
+test "counts" {
+    let r = compare("a\nb\nc\n", "a\nx\ny\nc\n", 0)
+    assert r.added == 2 && r.deleted == 1
+}
+
+test "the row limit is reported" {
+    let big = std.bytes.Bytes.new()
+    for _ in 0..MAX_ROWS + 10 { big.push_str("a\n") }
+    let r = compare("", big.view_of(), 3)
+    assert r.cut && r.rows.len() == 5 * MAX_ROWS
+}

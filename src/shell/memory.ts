@@ -30,11 +30,27 @@ export class Module {
 
   /**
    * Calls `name(...before, ...inputs, ...after, out)` and hands the output bytes to `use`. When the
-   * output buffer is too small, it grows and `again` fetches the same result. The bytes are only
-   * valid inside `use`.
+   * output buffer is too small, it grows and `again(...before, out)` fetches the same result. The
+   * bytes are only valid inside `use`.
    */
   run<T>(name: string, before: bigint[], inputs: (string | Uint8Array)[], after: number[], again: string, use: (bytes: Uint8Array) => T): T {
-    const args: (number | bigint)[] = [...before];
+    if (!this.#cap) this.#grow(1 << 16);
+    let need = Number(this.send(name, before, inputs, [...after, this.#out, this.#cap]));
+    if (need > this.#cap) {
+      this.#grow(need + (need >> 1));
+      need = Number(this.call(again, ...before, this.#out, this.#cap));
+    }
+    if (need < 0 || need > this.#cap) throw new Error(`${name}: ${need}`);
+    try {
+      return use(new Uint8Array(this.#ex.memory.buffer, this.#out, need));
+    } finally {
+      if (!this.dead && this.#cap > KEEP) this.#grow(0);
+    }
+  }
+
+  /** Copies `inputs` in, calls `name(...before, ...inputs, ...after)` and frees the copies. */
+  send(name: string, before: (number | bigint)[], inputs: (string | Uint8Array)[], after: (number | bigint)[]): number | bigint {
+    const args = [...before];
     const held: [number, number][] = [];
     try {
       for (const input of inputs) {
@@ -44,19 +60,9 @@ export class Module {
         new Uint8Array(this.#ex.memory.buffer).set(bytes, ptr);
         args.push(ptr, bytes.length);
       }
-      if (!this.#cap) this.#grow(1 << 16);
-      let need = Number(this.call(name, ...args, ...after, this.#out, this.#cap));
-      if (need > this.#cap) {
-        this.#grow(need + (need >> 1));
-        need = Number(this.call(again, ...before, this.#out, this.#cap));
-      }
-      if (need < 0 || need > this.#cap) throw new Error(`${name}: ${need}`);
-      return use(new Uint8Array(this.#ex.memory.buffer, this.#out, need));
+      return this.call(name, ...args, ...after);
     } finally {
-      if (!this.dead) {
-        for (const [ptr, len] of held) this.#free(ptr, len);
-        if (this.#cap > KEEP) this.#grow(0);
-      }
+      if (!this.dead) for (const [ptr, len] of held) this.#free(ptr, len);
     }
   }
 

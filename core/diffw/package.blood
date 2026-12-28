@@ -1,0 +1,14 @@
+/// The diff module: line and word differences between two texts, as rows.
+Package {
+    name: "diffw"
+    src: "."
+    caps: []
+    deps: [
+        Dep { name: "wire" },
+        Dep {
+            name: "diff", source: .Blood, caps: [], allow_ffi: true,
+            allow_callbacks: ["blood_diff_abi_version", "blood_diff_lines", "blood_diff_patch", "blood_diff_unified", "blood_differ_free", "blood_differ_lines", "blood_differ_new", "blood_differ_unified", "blood_edit_find", "blood_edit_replace"],
+        },
+    ]
+    ffi: Ffi { symbols: ["wc_*"] }
+}

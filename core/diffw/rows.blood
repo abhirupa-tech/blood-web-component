@@ -1,0 +1,220 @@
+namespace diffw
+
+// Row kinds. Keep in step with src/diff.ts.
+priv const EQUAL: u32 = 0
+priv const DELETE: u32 = 1
+priv const INSERT: u32 = 2
+priv const GAP: u32 = 3 // `a` holds how many unchanged lines are hidden
+/// Set when the text's last line has no line ending.
+priv const NO_NEWLINE: u32 = 256
+
+priv const MAX_ROWS: u64 = 50_000
+/// Longer lines are shown without word highlights.
+priv const MAX_WORD_LINE: u64 = 2_000
+/// All lines compared word by word, per diff.
+priv const MAX_WORD_BYTES: u64 = 1_000_000
+
+/// The minimal search can take quadratic time, so it is kept to small inputs.
+priv const MINIMAL_BYTES: u64 = 64_000
+
+pub struct Rows {
+    /// Five words per row: kind and flags, line in `before`, line in `after`, UTF-16 length, marks.
+    priv rows: Vec<u32> = []
+    /// UTF-16 start and end of each changed part, counted from its line's start.
+    priv marks: Vec<u32> = []
+    priv text: std.bytes.Bytes
+    priv added: u64 = 0
+    priv deleted: u64 = 0
+    priv words_left: u64 = MAX_WORD_BYTES
+    priv cut: bool = false
+}
+
+@overflow(wrap)
+priv fn units(s: [u8]) -> u32 {
+    let n: u32 = 0
+    for b in s {
+        if (b & 0xC0u8) != 0x80u8 { n += 1 }
+        if b >= 0xF0u8 { n += 1 }
+    }
+    n
+}
+
+priv fn row(mut r: Rows, kind: u32, a: u64, b: u64, line: [u8], marks: [(u32, u32)]) {
+    if r.rows.len() >= 5 * MAX_ROWS { r.cut = true; return }
+    let ended = line.len > 0 && line[line.len - 1] == '\n'
+    let text = if ended { line[0..line.len - 1] } else { line }
+    r.rows.push(if ended || kind == GAP { kind } else { kind | NO_NEWLINE })
+    r.rows.push(a.to_u32()); r.rows.push(b.to_u32())
+    r.rows.push(units(text)); r.rows.push(marks.len.to_u32())
+    for (from, to) in marks { r.marks.push(from); r.marks.push(to) }
+    r.text.push_bytes(text)
+}
+
+priv fn gap(mut r: Rows, hidden: u64) { if hidden > 0 { row(mut r, GAP, hidden, 0, "", []) } }
+
+/// Compares two texts. `context` unchanged lines stay around each change.
+pub fn compare(a: [u8], b: [u8], context: u64) -> Rows {
+    let r = Rows { text: std.bytes.Bytes.new() }
+    let algorithm = if a.len + b.len <= MINIMAL_BYTES { diff.Algorithm.Minimal } else { diff.Algorithm.Standard }
+    let c = diff.compare(a, b, diff.Options { algorithm }, context)
+    let stats = c.visible_stats(a, b)
+    r.added = stats.added
+    r.deleted = stats.deleted
+    let edits = c.edits.view_of()
+    let left = c.left.view_of(); let right = c.right.view_of()
+    let at: u64 = 0
+    let shown: u64 = 0
+    while c.next(a, b, context, mut at) is .Some(s) {
+        gap(mut r, s.a0 - shown)
+        let k: u64 = 0
+        while k < s.parts() {
+            let e = s.part(edits, k)
+            k += 1
+            if e.op is .Equal {
+                for i in 0..e.a_len {
+                    row(mut r, EQUAL, e.a_start + i + 1, e.b_start + i + 1, a[left[e.a_start + i]..left[e.a_start + i + 1]], [])
+                }
+                continue
+            }
+            // A change is a run of removed lines and a run of added ones, in either order.
+            let gone = if e.op is .Delete { (e.a_start, e.a_len) } else { (0u64, 0u64) }
+            let come = if e.op is .Insert { (e.b_start, e.b_len) } else { (0u64, 0u64) }
+            if k < s.parts() {
+                let f = s.part(edits, k)
+                if f.op is .Delete && gone.1 == 0 { gone = (f.a_start, f.a_len); k += 1 }
+                else if f.op is .Insert && come.1 == 0 { come = (f.b_start, f.b_len); k += 1 }
+            }
+            change(mut r, a, b, left, right, gone, come)
+        }
+        shown = s.a1
+    }
+    let rest = left.len - 1 - shown
+    if shown > 0 || rest > context { gap(mut r, rest); return move r }
+    // Only reached with lines left over when nothing changed and all lines were asked for.
+    for i in shown..shown + rest { row(mut r, EQUAL, i + 1, i + 1, a[left[i]..left[i + 1]], []) }
+    r
+}
+
+priv fn change(mut r: Rows, a: [u8], b: [u8], left: [u64], right: [u64], gone: (u64, u64), come: (u64, u64)) {
+    let none: Vec<(u32, u32)> = []
+    let added: Vec<Vec<(u32, u32)>> = []
+    // Lines pair up in order. Pairs with little in common get no marks, so a wrong guess is harmless.
+    let pairs = std.num.min(gone.1, come.1)
+    for i in 0..gone.1 {
+        let old = a[left[gone.0 + i]..left[gone.0 + i + 1]]
+        if i < pairs {
+            let (x, y) = words(mut r, old, b[right[come.0 + i]..right[come.0 + i + 1]])
+            row(mut r, DELETE, gone.0 + i + 1, 0, old, x.view_of())
+            added.push(move y)
+        } else { row(mut r, DELETE, gone.0 + i + 1, 0, old, []) }
+    }
+    for j in 0..come.1 {
+        let marks = if j < pairs { added[j].view_of() } else { none.view_of() }
+        row(mut r, INSERT, 0, come.0 + j + 1, b[right[come.0 + j]..right[come.0 + j + 1]], marks)
+    }
+}
+
+priv fn class(c: u8) -> u8 {
+    if (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c >= 0x80u8 { 1u8 }
+    else if c == ' ' || c == '\t' { 2u8 }
+    else { 3u8 }
+}
+
+/// Splits a line into words, blanks and single marks. `lines` gets one per line, for the line diff.
+priv fn split(s: [u8], mut ends: Vec<u64>, mut lines: std.bytes.Bytes) {
+    let i: u64 = 0
+    while i < s.len {
+        let from = i
+        let k = class(s[i])
+        i += 1
+        while k != 3u8 && i < s.len && class(s[i]) == k { i += 1 }
+        ends.push(i)
+        lines.push_bytes(s[from..i])
+        lines.push_byte('\n')
+    }
+}
+
+/// The parts of two paired lines that differ. Empty when the lines have little in common, because
+/// highlighting everything says nothing.
+priv fn words(mut r: Rows, old: [u8], new: [u8]) -> (Vec<(u32, u32)>, Vec<(u32, u32)>) {
+    let x: Vec<(u32, u32)> = []
+    let y: Vec<(u32, u32)> = []
+    let size = old.len + new.len
+    if old.len > MAX_WORD_LINE || new.len > MAX_WORD_LINE || size > r.words_left { return (move x, move y) }
+    r.words_left -= size
+    let a = trim_newline(old); let b = trim_newline(new)
+    let ends_a: Vec<u64> = []; let ends_b: Vec<u64> = []
+    let lines_a = std.bytes.Bytes.new(); let lines_b = std.bytes.Bytes.new()
+    split(a, mut ends_a, mut lines_a)
+    split(b, mut ends_b, mut lines_b)
+    let same: u64 = 0
+    for e in diff.diff_lines(lines_a.view_of(), lines_b.view_of()) {
+        if e.op is .Equal {
+            for i in e.a_start..e.a_start + e.a_len {
+                let from = start(ends_a.view_of(), i)
+                if class(a[from]) != 2u8 { same += ends_a[i] - from }
+            }
+        }
+        else if e.op is .Delete { mark(mut x, a, ends_a.view_of(), e.a_start, e.a_len) }
+        else { mark(mut y, b, ends_b.view_of(), e.b_start, e.b_len) }
+    }
+    if same * 3 < std.num.max(a.len, b.len) { x.clear(); y.clear() }
+    (move x, move y)
+}
+
+priv fn trim_newline(s: [u8]) -> [u8] { if s.len > 0 && s[s.len - 1] == '\n' { s[0..s.len - 1] } else { s } }
+priv fn start(ends: [u64], i: u64) -> u64 { if i == 0 { 0 } else { ends[i - 1] } }
+
+/// Adds a mark, joining it to the previous one when only blanks lie between.
+priv fn mark(mut out: Vec<(u32, u32)>, line: [u8], ends: [u64], at: u64, n: u64) {
+    let from = units(line[0..start(ends, at)])
+    let to = units(line[0..ends[at + n - 1]])
+    let k = out.len()
+    if k > 0 && from == out[k - 1].1 + 1 { out[k - 1] = (out[k - 1].0, to) }
+    else { out.push((from, to)) }
+}
+
+/// Layout, little-endian: status, rows, marks, text bytes, added, deleted; rows; marks; text.
+pub fn Rows.write(r: Rows, mut out: std.bytes.Bytes) {
+    out.reserve(24 + 4 * (r.rows.len() + r.marks.len()) + r.text.len())
+    out.push_u32_le(if r.cut { 1u32 } else { 0u32 })
+    out.push_u32_le((r.rows.len() / 5).to_u32())
+    out.push_u32_le((r.marks.len() / 2).to_u32())
+    out.push_u32_le(r.text.len().to_u32())
+    out.push_u32_le(r.added.to_u32())
+    out.push_u32_le(r.deleted.to_u32())
+    for w in r.rows { out.push_u32_le(w) }
+    for w in r.marks { out.push_u32_le(w) }
+    out.push_bytes(r.text.view_of())
+}
+
+/// A readable form for tests.
+pub fn Rows.outline(r: Rows) -> str {
+    let out = std.bytes.Bytes.new()
+    let text = r.text.view_of()
+    let from: u64 = 0
+    let m: u64 = 0
+    for i in 0..r.rows.len() / 5 {
+        let w = r.rows[5 * i]
+        let kind = w & 0xFFu32
+        if kind == GAP { out.push_str("@"); out.push_u64(r.rows[5 * i + 1].to_u64()); out.push_byte('\n'); continue }
+        out.push_byte(if kind == EQUAL { ' ' } else if kind == DELETE { '-' } else { '+' })
+        // Finds the line's end by counting UTF-16 units.
+        let left = r.rows[5 * i + 3]
+        let to = from
+        while to < text.len && (left > 0 || (text[to] & 0xC0u8) == 0x80u8) {
+            let b = text[to]
+            if (b & 0xC0u8) != 0x80u8 { left -= if b >= 0xF0u8 { 2u32 } else { 1u32 } }
+            to += 1
+        }
+        out.push_bytes(text[from..to])
+        from = to
+        for _ in 0..r.rows[5 * i + 4] {
+            out.push_str(" ["); out.push_u64(r.marks[2 * m].to_u64()); out.push_byte('-'); out.push_u64(r.marks[2 * m + 1].to_u64()); out.push_byte(']')
+            m += 1
+        }
+        if w & NO_NEWLINE != 0 { out.push_str(" $") }
+        out.push_byte('\n')
+    }
+    out.into_str_lossy()
+}

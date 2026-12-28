@@ -1,0 +1,19 @@
+namespace diffw
+
+@export("wc_diff_open")
+pub fn c_open(before: [u8], after: [u8], context: u64) -> u64 {
+    let out = std.bytes.Bytes.new()
+    compare(before, after, context).write(mut out)
+    match std.hot.try_box_new<std.bytes.Bytes>(move out) { .Ok(h) => h, .Err(_) => 0 }
+}
+
+@export("wc_diff_read")
+pub fn c_read(h: u64, mut out: [u8]) -> i64 {
+    let .Some(s) = std.hot.try_box_take<std.bytes.Bytes>(h) else { return -2 }
+    let n = wire.answer(s.view_of(), mut out)
+    std.hot.box_put<std.bytes.Bytes>(h, move s)
+    n
+}
+
+@export("wc_diff_free")
+pub fn c_free(h: u64) { let _ = std.hot.try_box_drop<std.bytes.Bytes>(h) }
