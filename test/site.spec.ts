@@ -133,7 +133,7 @@ test('the chat example answers, and Replay streams the reply again', async ({ pa
   await expect(page.locator('#stage')).toContainText('so the money goes back there.', { timeout: 10_000 });
 });
 
-test('the live test sends one answer to all three and marks the one that was first', async ({ page }) => {
+test('the live test sends one answer to all three and marks the one that was first', async ({ page, problems }) => {
   test.slow();
   await open(page, 'index.html');
   await page.locator('#race').scrollIntoViewIfNeeded();
@@ -147,6 +147,8 @@ test('the live test sends one answer to all three and marks the one that was fir
   for (const l of lanes) if (l.first) expect(l.seconds).toBe(best);
   expect(lanes.filter((l) => l.first).length).toBeLessThanOrEqual(1);
   for (const f of page.frames().slice(1)) await expect(f.locator('#chat')).toContainText('That is the whole report.');
+  // Chats watch their own size to scroll along. WebKit reports it when that takes one more frame. Nothing is lost, and anything else still fails.
+  problems.splice(0, problems.length, ...problems.filter((p) => p !== 'error: ResizeObserver loop completed with undelivered notifications.'));
 });
 
 // The code people copy has to run. Each version must give the element the values the page shows.
