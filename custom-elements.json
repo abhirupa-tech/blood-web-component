@@ -1140,7 +1140,7 @@
               "type": {
                 "text": "'agent' | 'user'"
               },
-              "description": "Who wrote it. A person’s message gets a soft bubble; the agent’s uses the full width.",
+              "description": "Who wrote it. A person’s message hugs its text; the agent’s uses the full width.",
               "default": "'agent'"
             },
             {
@@ -1199,6 +1199,30 @@
             {
               "name": "--agentry-space",
               "description": "Inner spacing, 1em by default"
+            },
+            {
+              "name": "--agentry-accent",
+              "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
+            },
+            {
+              "name": "--agentry-agent-background",
+              "description": "Background of the agent’s messages. A light tint of the accent unless you set it"
+            },
+            {
+              "name": "--agentry-agent-text",
+              "description": "Text colour of the agent’s messages. Your page’s unless you set it"
+            },
+            {
+              "name": "--agentry-agent-padding",
+              "description": "Space around the agent’s messages. `0` with a `transparent` background shows them flat on the page"
+            },
+            {
+              "name": "--agentry-user-background",
+              "description": "Background of the person’s messages"
+            },
+            {
+              "name": "--agentry-user-text",
+              "description": "Text colour of the person’s messages"
             }
           ]
         }
@@ -1417,6 +1441,20 @@
               "name": "scrollToLatest",
               "parameters": [],
               "description": "Goes to the end and follows new text again. Call it when the person sends a message."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "FocusOptions"
+                  },
+                  "optional": true
+                }
+              ],
+              "description": "Moves the keyboard to the conversation."
             }
           ],
           "events": [],
@@ -1530,6 +1568,22 @@
             {
               "name": "--agentry-space",
               "description": "Inner spacing, 1em by default"
+            },
+            {
+              "name": "--agentry-suggestion-background",
+              "description": "Background of the pills"
+            },
+            {
+              "name": "--agentry-suggestion-text",
+              "description": "Text colour of the pills"
+            },
+            {
+              "name": "--agentry-suggestion-border",
+              "description": "Outline colour of the pills"
+            },
+            {
+              "name": "--agentry-suggestion-radius",
+              "description": "Corner size of the pills"
             }
           ]
         }
@@ -1646,7 +1700,16 @@
               "type": {
                 "text": "readonly string[]"
               },
-              "description": "Prompts to start from, shown until the first message.",
+              "description": "Prompts to start from. Picking one fills the chat box. Hidden while the agent works or `replies` show.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "replies",
+              "type": {
+                "text": "readonly string[]"
+              },
+              "description": "Short answers to the latest message, four at most. Picking one sends it at once. Set them after the message they answer: the next one removes them.",
               "default": "[]"
             },
             {
@@ -1798,6 +1861,9 @@
               "name": "thread"
             },
             {
+              "name": "replies"
+            },
+            {
               "name": "suggestions"
             },
             {
@@ -1844,6 +1910,42 @@
             {
               "name": "--agentry-shadow",
               "description": "Card shadow, none by default"
+            },
+            {
+              "name": "--agentry-agent-background",
+              "description": "Background of the agent’s messages. A light tint of the accent unless you set it"
+            },
+            {
+              "name": "--agentry-agent-text",
+              "description": "Text colour of the agent’s messages. Your page’s unless you set it"
+            },
+            {
+              "name": "--agentry-agent-padding",
+              "description": "Space around the agent’s messages. `0` with a `transparent` background shows them flat on the page"
+            },
+            {
+              "name": "--agentry-user-background",
+              "description": "Background of the person’s messages"
+            },
+            {
+              "name": "--agentry-user-text",
+              "description": "Text colour of the person’s messages"
+            },
+            {
+              "name": "--agentry-suggestion-background",
+              "description": "Background of the pills"
+            },
+            {
+              "name": "--agentry-suggestion-text",
+              "description": "Text colour of the pills"
+            },
+            {
+              "name": "--agentry-suggestion-border",
+              "description": "Outline colour of the pills"
+            },
+            {
+              "name": "--agentry-suggestion-radius",
+              "description": "Corner size of the pills"
             }
           ]
         }

@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, mount, test } from './helpers.ts';
 
 test.describe('message', () => {
-  test('the person sits right in a bubble, the agent left at full width, and sides can change', async ({ strict: page }) => {
+  test('the person sits right in a bubble, the agent in a tint at full width, and sides can change', async ({ strict: page }) => {
     await mount(page, 'message', 'agentry-message', { textContent: 'Hi there', from: 'user' });
     // `+ 0` turns a rounded -0 into 0.
     const box = () => page.locator('.body').evaluate((el) => { const b = el.getBoundingClientRect(), h = (el.getRootNode() as ShadowRoot).host.getBoundingClientRect(); return { start: Math.round(b.left - h.left) + 0, end: Math.round(h.right - b.right) + 0, filled: getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)' }; });
@@ -13,9 +13,30 @@ test.describe('message', () => {
     await set({ side: 'start' });
     expect(await box()).toMatchObject({ start: 0, filled: true });
     await set({ from: 'agent', side: 'auto' });
-    expect(await box()).toEqual({ start: 0, end: 0, filled: false });
+    expect(await box()).toEqual({ start: 0, end: 0, filled: true });
     await set({ from: '<b>', side: 'nowhere' });
     expect(await page.evaluate(() => { const m = document.querySelector('agentry-message')!; return [m.from, m.side]; })).toEqual(['agent', 'auto']);
+  });
+
+  test('the agent’s and the person’s colours change separately, and the agent’s can be flat', async ({ strict: page }) => {
+    await mount(page, 'message', 'agentry-message', { textContent: 'Hi' });
+    const look = (from: string, vars: Record<string, string> = {}) => page.evaluate(([from, vars]) => {
+      const m = document.querySelector('agentry-message')!;
+      m.from = from as 'agent';
+      m.removeAttribute('style');
+      for (const [k, v] of Object.entries(vars as Record<string, string>)) m.style.setProperty(k, v);
+      const { backgroundColor, color, paddingTop } = getComputedStyle(m.shadowRoot!.querySelector('.body')!);
+      return [backgroundColor, color, paddingTop];
+    }, [from, vars] as const);
+    const agent = await look('agent'), user = await look('user');
+    expect(agent[0]).not.toBe(user[0]);
+    expect(await look('agent', { '--agentry-agent-background': 'rgb(1, 2, 3)', '--agentry-agent-text': 'rgb(4, 5, 6)' })).toEqual(['rgb(1, 2, 3)', 'rgb(4, 5, 6)', agent[2]]);
+    expect(await look('user', { '--agentry-agent-background': 'rgb(1, 2, 3)', '--agentry-agent-text': 'rgb(4, 5, 6)', '--agentry-agent-padding': '0' })).toEqual(user);
+    expect(await look('user', { '--agentry-user-background': 'rgb(1, 2, 3)', '--agentry-user-text': 'rgb(4, 5, 6)' })).toEqual(['rgb(1, 2, 3)', 'rgb(4, 5, 6)', user[2]]);
+    expect(await look('agent', { '--agentry-user-background': 'rgb(1, 2, 3)', '--agentry-user-text': 'rgb(4, 5, 6)' })).toEqual(agent);
+    expect(await look('user', { '--agentry-surface': 'rgb(7, 8, 9)' })).toEqual(['rgb(7, 8, 9)', user[1], user[2]]); // as before these had names of their own
+    expect(await look('agent', { '--agentry-agent-background': 'transparent', '--agentry-agent-padding': '0' })).toEqual(['rgba(0, 0, 0, 0)', agent[1], '0px']);
+    expect((await look('agent', { '--agentry-accent': '#c2512a' }))[0]).not.toBe(agent[0]); // the tint follows the accent
   });
 
   test('says who wrote it, and when a reply is being written and ready', async ({ strict: page }) => {

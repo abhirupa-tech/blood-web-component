@@ -30,7 +30,7 @@ function build() {
     heard.textContent = `Your app hears ${name}${e.detail ? `: ${JSON.stringify(e.detail)}` : ''}`;
   });
   if (now.name === 'chat') {
-    node.addEventListener('agentry-send', () => void pretend(node, run()));
+    node.addEventListener('agentry-send', () => void answer(node, run()));
     node.addEventListener('agentry-stop', () => { run(); node.handle({ type: 'RUN_FINISHED', outcome: { type: 'cancelled' } }); });
   }
   if (now.name === 'composer') node.addEventListener('agentry-send', () => { node.value = ''; });
@@ -142,11 +142,16 @@ function open(next) {
   if (now.name === 'chat') greet();
 }
 
-function greet() { example.add('user', 'Can I still return order 1042?'); example.add('agent', 'Yes. It arrived **12 days ago**, and returns are open for 30 days.'); }
+function greet() {
+  example.add('user', 'Can I still return order 1042?');
+  example.add('agent', 'Yes. It arrived **12 days ago**, and returns are open for 30 days. Shall I start the return?');
+  example.replies = props.replies; // after the message they answer
+}
+async function answer(chat, still) { await pretend(chat, still); if (still()) chat.replies = props.replies; }
 
 function replay() {
   const still = run();
-  if (now.name === 'chat') { example.clear(); example.add('user', 'Can I still return order 1042?'); return void pretend(example, still); }
+  if (now.name === 'chat') { example.clear(); example.add('user', 'Can I still return order 1042?'); return void answer(example, still); }
   example[now.stream] = '';
   if (now.name === 'markdown') example.reset();
   void type(example, props[now.stream], still);
