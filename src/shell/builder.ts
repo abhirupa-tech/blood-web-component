@@ -11,7 +11,7 @@ export class BuildError extends Error {}
 
 /** `[tag, class, ARIA role]`. No scripts, frames, forms, styles or media. */
 type Spec = readonly [tag: string, cls?: string, role?: string];
-const TAGS: Readonly<Record<number, Spec>> = {
+export const TAGS: Readonly<Record<number, Spec>> = {
   1: ['p'], 2: ['h1'], 3: ['h2'], 4: ['h3'], 5: ['h4'], 6: ['h5'], 7: ['h6'],
   8: ['blockquote'], 9: ['ul'], 10: ['ol'], 11: ['li'], 12: ['pre'], 13: ['code'],
   14: ['div', 'scroll'], 15: ['table'], 16: ['thead'], 17: ['tbody'], 18: ['tr'], 19: ['th'], 20: ['td'],

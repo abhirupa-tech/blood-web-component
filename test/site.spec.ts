@@ -72,6 +72,52 @@ test('old Storybook links still work', async ({ page, problems }) => {
   problems.length = 0; // leaving early stops the first page's downloads, which WebKit reports as errors
 });
 
+test('under the hood: every step shows real values, on a screen and on a phone', async ({ page, browserName }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, 'under-the-hood.html');
+    const steps = page.locator('#steps button'), real = page.locator('#readout');
+    for (const [i, text] of ['16 pieces', '0 ways out', '20 instructions', 'plain text, not in the list', 'Refund approved', 'instead of'].entries()) {
+      await steps.nth(i).click();
+      await expect(steps.nth(i)).toHaveAttribute('aria-current', 'step');
+      await expect(real).toContainText(text);
+      expect(await overflow(page)).toBe(0);
+      if (browserName === 'chromium') expect(await violations(page), `step ${i + 1}, ${width}px`).toEqual([]);
+    }
+    // Only the change is sent.
+    const [sent, whole] = (await real.textContent())!.match(/(\d+) bytes/g)!.map((b) => parseInt(b, 10));
+    expect(sent).toBeLessThan(whole! / 2);
+  }
+});
+
+test('under the hood: your own text goes through the real engine, whatever it is', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'under-the-hood.html');
+  const odd = ['Hello', '[a]: https://example.com', '```js\nlet a = 1', '| a | b |\n| - | - |\n| 1 | 2 |', '> - 1. deep\n>   - 👩‍💻 ok', '![x](https://example.com/x.png) [y](javascript:alert(1))', 'שלום **עולם**', '-'.repeat(220), 'a\u0000b <iframe src=x>', '文'.repeat(200)];
+  for (const text of odd) {
+    await page.getByLabel('Try your own text').fill(text);
+    await page.getByRole('button', { name: 'Use this text' }).click();
+    for (let i = 1; i < 6; i++) { await page.getByRole('button', { name: 'Next step' }).click(); await page.waitForTimeout(30); }
+    await expect(page.locator('#step-title')).toHaveText('Only the change moves');
+  }
+  await expect(page.getByRole('button', { name: 'Next step' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Use the example' }).click();
+  await expect(page.locator('#readout')).toContainText('16 pieces');
+  await page.locator('#play').click();
+  await expect(page.locator('#step-title')).toHaveText('Into a sealed module');
+  await page.locator('#play').click();
+  await expect(page.locator('#play')).toHaveText('Play');
+});
+
+test('under the hood: without WebGL the steps still work', async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, { apply: (f, self, args) => (args[0] === 'webgl2' ? null : Reflect.apply(f, self, args)) }); });
+  await open(page, 'under-the-hood.html');
+  await expect(page.locator('.no-3d')).toBeVisible();
+  await page.getByRole('button', { name: 'Next step' }).click();
+  await expect(page.locator('#readout')).toContainText('0 ways out');
+});
+
 for (const name of names) {
   test(`the ${name} page works, in light, dark and on a phone`, async ({ page, browserName }) => {
     for (const [query, width] of [['', 1280], ['?scheme=dark&accent=rust', 1280], ['', 390]] as const) {

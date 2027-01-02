@@ -20,7 +20,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'race'), { recursive: true });
 mkdirSync(join(out, 'fonts'));
 cpSync(join(root, 'dist'), join(out, 'agentry-ui'), { recursive: true, filter: (f) => !f.includes('/types') }); // the library, exactly as published
-for (const f of ['index.html', 'components.html', 'site.css']) writeFileSync(join(out, f), fill(readFileSync(join(site, f), 'utf8')));
+for (const f of ['index.html', 'components.html', 'under-the-hood.html', 'site.css']) writeFileSync(join(out, f), fill(readFileSync(join(site, f), 'utf8')));
 for (const f of ['icon.svg', 'redirect.js']) cpSync(join(site, f), join(out, f));
 cpSync(join(modules, '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2'), join(out, 'fonts/instrument-sans.woff2'));
 cpSync(join(modules, '@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2'), join(out, 'fonts/dm-mono.woff2'));
@@ -29,7 +29,7 @@ const items = ['Desk lamp', 'Oak shelf', 'Wool throw', 'Plant pot', 'Floor rug',
 writeFileSync(join(out, 'orders.csv'), `Order,Item,Arrived,Paid\n${Array.from({ length: 1000 }, (_, i) => `${1042 - i},${items[(i * 5) % 8]},${12 + (i % 40)} days ago,${i ? 18 + ((i * 37) % 240) : 40}`).join('\n')}\n`);
 
 const shared = { absWorkingDir: root, bundle: true, minify: true, format: 'esm', target: 'es2022', logLevel: 'error', legalComments: 'none', external: ['./agentry-ui/*', '../agentry-ui/*'], define: { 'process.env.NODE_ENV': '"production"' } };
-await build({ ...shared, entryPoints: ['site/src/landing.js', 'site/src/play.js'], outdir: out, plugins: [{ name: 'sizes', setup(b) { b.onResolve({ filter: /^site:sizes$/ }, () => ({ path: 'sizes', namespace: 'site' })); b.onLoad({ filter: /./, namespace: 'site' }, () => ({ loader: 'json', contents: JSON.stringify(kb) })); } }] });
+await build({ ...shared, entryPoints: ['site/src/landing.js', 'site/src/play.js', 'site/src/hood.js'], outdir: out, plugins: [{ name: 'sizes', setup(b) { b.onResolve({ filter: /^site:sizes$/ }, () => ({ path: 'sizes', namespace: 'site' })); b.onLoad({ filter: /./, namespace: 'site' }, () => ({ loader: 'json', contents: JSON.stringify(kb) })); } }] });
 const lanes = ['agentry', 'streamdown', 'copilotkit'];
 await build({ ...shared, entryPoints: lanes.map((l) => `site/race/${l}.js`), outdir: join(out, 'race'), splitting: true, chunkNames: 'chunk-[hash]', loader: { '.woff2': 'empty', '.woff': 'empty', '.ttf': 'empty' } });
 

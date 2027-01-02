@@ -99,7 +99,7 @@ npm run storybook
 | `test/` | Browser tests |
 | `stories/` | Storybook pages |
 | `bench/` | Speed comparisons |
-| `site/` | The website: landing page, component pages and the live test |
+| `site/` | The website: landing page, component pages, the live test and the 3D "Under the hood" page |
 
 To work on the website, run `npm run site:install` once, then `npm run site`, and open `http://localhost:4173/site-dist/index.html` while `node test/server.mjs` runs. The live test's other chats are installed inside `site/race/`, so the library keeps no dependencies.
 
