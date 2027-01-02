@@ -12,7 +12,7 @@ const dist = join(root, 'dist');
 const MODULES = { md: 'mdw', diff: 'diffw', table: 'tablew' };
 /** The table exists for speed; the others are kept small. */
 const OPT = { md: 'z', diff: 'z', table: '3' };
-export const ENTRIES = ['index', 'markdown', 'sources', 'diff', 'reasoning', 'json', 'tool-call', 'request', 'table', 'message', 'composer', 'thread', 'ag-ui', 'a2ui/index']
+export const ENTRIES = ['index', 'markdown', 'sources', 'diff', 'reasoning', 'json', 'tool-call', 'request', 'table', 'message', 'composer', 'thread', 'suggestions', 'plan', 'chat', 'ag-ui', 'a2ui/index']
   .filter((e) => existsSync(join(root, 'src', `${e}.ts`)));
 const present = Object.entries(MODULES).filter(([, dir]) => existsSync(join(root, 'core', dir)));
 mkdirSync(dist, { recursive: true });

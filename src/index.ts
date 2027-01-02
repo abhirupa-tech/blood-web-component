@@ -8,5 +8,8 @@ export * from './request.ts';
 export * from './message.ts';
 export * from './composer.ts';
 export * from './thread.ts';
+export * from './suggestions.ts';
+export * from './plan.ts';
+export * from './chat.ts';
 export * from './ag-ui.ts';
 export * from './table.ts';

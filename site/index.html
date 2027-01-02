@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<title>agentry-ui: faster, smaller agent interfaces</title>
+<meta name="description" content="Free web components for AI agents: streamed replies, tool calls and approvals, in any web stack.">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script type="module" src="landing.js"></script>
+</head>
+<body>
+<div class="page">
+<header class="top"><a class="logo" href="./"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="15"/><path d="M9 11h12M9 15h8M9 19h5"/></svg>agentry-ui</a><nav aria-label="Main"><a href="#components">Components</a><a href="#race">Live test</a><a href="https://github.com/abhirupa-tech/agentry-ui-web">GitHub</a></nav></header>
+<main>
+<section class="hero"><h1>Faster, smaller agent interfaces</h1><div><p>Free components for streamed replies, tool calls and approvals. A complete chat is a {{chat}}&nbsp;KB download, in any web stack.</p><p class="go"><a class="button" href="components.html#chat">Try the components</a><span>On npm soon</span></p></div></section>
+
+<section id="components" aria-labelledby="components-title">
+<div class="lead"><h2 id="components-title">Components</h2><p>This is one conversation, taken apart. Approve the refund and watch the rest react.</p></div>
+<div class="bento">
+<article class="tile t-markdown soft"><agentry-markdown id="reply"></agentry-markdown><button type="button" id="replay" class="round" aria-label="Replay"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></svg></button><h3><a href="components.html#markdown">Markdown</a></h3></article>
+<article class="tile t-request"><agentry-request id="request"></agentry-request><button type="button" id="again" hidden>Ask again</button><h3><a href="components.html#request">Approval</a></h3></article>
+<article class="tile t-call line"><agentry-tool-call id="call"></agentry-tool-call><h3><a href="components.html#tool-call">Tool call</a></h3></article>
+<article class="tile t-plan line"><agentry-plan id="plan"></agentry-plan><h3><a href="components.html#plan">Plan</a></h3></article>
+<article class="tile t-composer warm"><agentry-composer id="composer"></agentry-composer><h3><a href="components.html#composer">Chat box</a></h3></article>
+<article class="tile t-reasoning soft"><agentry-reasoning id="reasoning"></agentry-reasoning><h3><a href="components.html#reasoning">Reasoning</a></h3></article>
+<article class="tile t-suggestions line"><agentry-suggestions id="suggestions"></agentry-suggestions><h3><a href="components.html#suggestions">Suggestions</a></h3></article>
+<article class="tile t-table soft"><agentry-table id="table"></agentry-table><h3><a href="components.html#table">Table</a></h3></article>
+<article class="tile t-sources soft"><agentry-sources id="sources"></agentry-sources><h3><a href="components.html#sources">Sources</a></h3></article>
+<article class="tile t-message line"><agentry-message id="message"></agentry-message><h3><a href="components.html#message">Message</a></h3></article>
+<article class="tile t-diff line"><agentry-diff id="diff"></agentry-diff><h3><a href="components.html#diff">Code diff</a></h3></article>
+<article class="tile t-json warm"><agentry-json id="json"></agentry-json><h3><a href="components.html#json">JSON</a></h3></article>
+<article class="tile t-thread soft"><agentry-thread id="thread"></agentry-thread><h3><a href="components.html#thread">Thread</a></h3></article>
+</div>
+<a class="all soft" href="components.html#chat"><span>Or take all of it in one tag</span><code>&lt;agentry-chat&gt;</code></a>
+</section>
+
+<section id="race" aria-labelledby="race-title">
+<div class="lead"><h2 id="race-title">See it for yourself</h2><p>One question, one long answer, three chats. Timed live on your device.</p></div>
+<div class="lanes">
+<article class="lane" data-name="Streamdown"><h3>Streamdown</h3><iframe title="Streamdown’s answer" data-src="race/streamdown.html" sandbox="allow-scripts"></iframe><p class="lane-state">Loading…</p><p class="lane-freeze"></p></article>
+<article class="lane" data-name="agentry-ui"><h3>agentry-ui</h3><iframe title="agentry-ui’s answer" data-src="race/agentry.html" sandbox="allow-scripts"></iframe><p class="lane-state">Loading…</p><p class="lane-freeze"></p></article>
+<article class="lane" data-name="CopilotKit"><h3>CopilotKit</h3><iframe title="CopilotKit’s answer" data-src="race/copilotkit.html" sandbox="allow-scripts"></iframe><p class="lane-state">Loading…</p><p class="lane-freeze"></p></article>
+</div>
+<div class="ask"><p id="race-question">{{question}}</p><button type="button" id="race-send" class="button" disabled aria-describedby="race-question"><span>Send</span></button></div>
+<p id="race-result" role="status">Loading all three…</p>
+<details class="how"><summary>How this works</summary><p>There’s no AI here. The same {{answer}} KB answer, written in advance, goes to all three in word-sized pieces over 4 seconds. That’s much faster than most models write, so you can see what each does under load. A short answer at normal speed looks the same in all of them.</p><p>Each clock stops when the last sentence is in the page. The longest freeze is the longest time that chat could not draw or react to a click. Streamdown {{streamdownVersion}} only draws the reply, so the plain chat around it is ours. CopilotKit {{copilotVersion}} is its own chat, connected to a pretend agent instead of its server, and it draws replies with an older Streamdown. All three share your device, so close other tabs for a steadier result.</p></details>
+</section>
+
+<section class="numbers" aria-label="Speed and size">
+<div><h2>7 times faster to show a long reply</h2><dl class="bars"><dt>agentry-ui</dt><dd><span class="bar ours speed"></span><b>32 ms</b></dd><dt>Streamdown</dt><dd><span class="bar"></span>224 ms</dd></dl><p>A 100 KB reply, measured Dec 28, 2026, on a 4-core Intel Xeon</p></div>
+<div><h2>A smaller chat to download</h2><dl class="bars"><dt>agentry-ui</dt><dd><span class="bar ours size"></span><b>{{chat}} KB</b></dd><dt>CopilotKit</dt><dd><span class="bar"></span>710 KB</dd></dl><p>Compressed, without React, measured Jan 2, 2027. CopilotKit does more.</p></div>
+</section>
+</main>
+<footer><p>Free to use, MIT licence</p><p><a href="storybook/">Storybook</a><a href="https://github.com/abhirupa-tech/agentry-ui-web">GitHub</a><a href="licences.txt">Licences</a></p></footer>
+</div>
+</body>
+</html>

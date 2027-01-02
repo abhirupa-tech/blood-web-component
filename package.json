@@ -74,6 +74,18 @@
       "types": "./dist/types/thread.d.ts",
       "default": "./dist/thread.js"
     },
+    "./suggestions": {
+      "types": "./dist/types/suggestions.d.ts",
+      "default": "./dist/suggestions.js"
+    },
+    "./plan": {
+      "types": "./dist/types/plan.d.ts",
+      "default": "./dist/plan.js"
+    },
+    "./chat": {
+      "types": "./dist/types/chat.d.ts",
+      "default": "./dist/chat.js"
+    },
     "./ag-ui": {
       "types": "./dist/types/ag-ui.d.ts",
       "default": "./dist/ag-ui.js"
@@ -98,12 +110,16 @@
     "bench:build": "node bench/build.mjs",
     "results": "node scripts/results.mjs",
     "storybook": "node bench/build.mjs && node scripts/results.mjs && storybook dev -p 6006 --no-open",
-    "storybook:build": "node bench/build.mjs && node scripts/results.mjs && storybook build -o storybook-static --disable-telemetry"
+    "storybook:build": "node bench/build.mjs && node scripts/results.mjs && storybook build -o storybook-static --disable-telemetry",
+    "site:install": "npm ci --ignore-scripts --prefix site/race",
+    "site": "node scripts/site.mjs"
   },
   "devDependencies": {
     "@a2ui/lit": "^0.17.3",
     "@a2ui/web_core": "^0.19.1",
     "@ag-ui/core": "^1.0.8",
+    "@fontsource-variable/instrument-sans": "^6.0.1",
+    "@fontsource/dm-mono": "^6.0.1",
     "@playwright/test": "^1.63.0",
     "@storybook/addon-a11y": "^11.1.1",
     "@storybook/addon-docs": "^11.1.1",
@@ -117,6 +133,7 @@
     "esbuild": "^0.28.2",
     "lit": "^3.3.3",
     "marked": "^18.4.4",
+    "prismjs": "^1.30.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
@@ -126,6 +143,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
+    "vue": "^3.5.49",
     "zod": "^3.25.76"
   }
 }

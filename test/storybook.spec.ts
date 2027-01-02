@@ -33,7 +33,7 @@ test('the menu lists one page per component, without its examples', async ({ pag
   const menu = page.locator('#storybook-explorer-tree');
   await expect(menu.locator('[data-item-id="security-lab--lab"]')).toBeVisible();
   const pages = stories.filter((s) => s.title.startsWith('Components/') && s.type === 'docs').map((s) => s.id);
-  expect(pages).toHaveLength(11);
+  expect(pages).toHaveLength(14);
   const shown = await menu.locator('[data-item-id^="components-"]').evaluateAll((items) => items.map((i) => (i as HTMLElement).dataset.itemId));
   expect(shown.sort()).toEqual(pages.sort());
 });

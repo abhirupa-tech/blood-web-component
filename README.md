@@ -33,6 +33,9 @@ Parsing runs in [Blood](https://github.com/anomalyco/blood), compiled to WebAsse
 | `<agentry-message>` | One message, from the person or the agent | TypeScript |
 | `<agentry-composer>` | A chat box with files, Send and Stop | TypeScript |
 | `<agentry-thread>` | A conversation that follows new text | TypeScript |
+| `<agentry-suggestions>` | Prompts to start from | TypeScript |
+| `<agentry-plan>` | The agent’s steps, ticked off as it works | TypeScript |
+| `<agentry-chat>` | All of these as one chat | TypeScript |
 
 `agentry-ui/ag-ui` connects [AG-UI](https://docs.ag-ui.com) events to the elements. `agentry-ui/a2ui` lets agents choose components through [A2UI](https://a2ui.org).
 
@@ -96,6 +99,9 @@ npm run storybook
 | `test/` | Browser tests |
 | `stories/` | Storybook pages |
 | `bench/` | Speed comparisons |
+| `site/` | The website: landing page, component pages and the live test |
+
+To work on the website, run `npm run site:install` once, then `npm run site`, and open `http://localhost:4173/site-dist/index.html` while `node test/server.mjs` runs. The live test's other chats are installed inside `site/race/`, so the library keeps no dependencies.
 
 ## Licence
 

@@ -22,7 +22,7 @@ ${cardCss}
   font-family: var(--_mono); font-size: .75em; line-height: 1.6; }
 .summary { padding: calc(var(--_space) * .8) calc(var(--_space) * 1.2); font: 1.05em/1.5 system-ui, sans-serif; color: var(--_quiet); }
 [role=table]:not(:empty) { padding-block-end: .6em; }
-.group { content-visibility: auto; contain-intrinsic-size: auto 150em; }
+.group:not(:only-child) { content-visibility: auto; contain-intrinsic-size: auto 150em; }
 .row { display: grid; grid-template-columns: var(--_digits) var(--_digits) minmax(0, 1fr); }
 .split .row { grid-template-columns: var(--_digits) minmax(0, 1fr) var(--_digits) minmax(0, 1fr); }
 .d1, .d2 { --_digits: 3.5em; } .d3, .d4 { --_digits: 4.5em; } .d5, .d6, .d7 { --_digits: 6em; }

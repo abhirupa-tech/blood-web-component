@@ -68,6 +68,25 @@ Send `resume` to your server and check it there again.
 
 ## A whole chat
 
+`<agentry-chat>` is the thread, messages and chat box in one tag. Your app keeps the connection to the agent: it sends what `agentry-send` holds, and passes the agent's AG-UI events to `handle(event)`.
+
+```js example
+import 'agentry-ui/chat';
+
+const chat = document.createElement('agentry-chat');
+chat.style.height = '60vh';
+chat.suggestions = ['Where is my order?'];
+document.body.append(chat);
+chat.addEventListener('agentry-send', (event) => {
+  // Send event.detail.text to your agent, then pass on each event it sends back:
+  chat.handle({ type: 'TEXT_MESSAGE_CHUNK', messageId: 'm1', role: 'assistant', delta: 'Hi' });
+});
+```
+
+Cancel the run on `agentry-stop`, and continue it with `event.detail.resume` on `agentry-response`. To show your own element for a tool's result, set `chat.tools = { get_weather: 'weather-card' }`.
+
+### Build the chat yourself
+
 `<agentry-composer>` never sends anything itself. Your app does, when it hears `agentry-send`.
 
 ```js example
@@ -102,6 +121,20 @@ composer.addEventListener('agentry-send', (event) => {
 ```
 
 Listen for `agentry-stop` to cancel the run. Set `composer.attach = true` only if your app handles `event.detail.files`, and check files again on the server.
+
+## Steps and suggestions
+
+```js example
+import 'agentry-ui/plan';
+import 'agentry-ui/suggestions';
+
+const plan = document.createElement('agentry-plan');
+plan.steps = [{ label: 'Find the order', status: 'done' }, { label: 'Send the refund', status: 'running', note: 'Waiting for the bank' }];
+const suggestions = document.createElement('agentry-suggestions');
+suggestions.suggestions = ['Where is my order?'];
+suggestions.addEventListener('agentry-suggest', (event) => console.log(event.detail.text));
+document.body.append(plan, suggestions);
+```
 
 ## Large tables
 

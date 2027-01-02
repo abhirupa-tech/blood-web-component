@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<title>Components – agentry-ui</title>
+<meta name="description" content="Try every agentry-ui component, change it in place and copy the code.">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script type="module" src="play.js"></script>
+</head>
+<body class="play">
+<header class="side"><a class="logo" href="./"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="15"/><path d="M9 11h12M9 15h8M9 19h5"/></svg>agentry-ui</a><a class="back" href="./#components" aria-label="All components"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></a><nav id="menu" aria-label="Components"></nav></header>
+<main>
+<div class="head"><div><h1 id="title" tabindex="-1">Component</h1><p id="about"></p></div><div id="scheme" class="tabs" role="group" aria-label="Example colours"><button type="button" value="light">Light</button><button type="button" value="dark">Dark</button></div></div>
+<section class="try" aria-labelledby="try-title"><h2 id="try-title" class="unseen">Live example</h2><div id="stage"></div><button type="button" id="replay" class="replay">Replay</button></section>
+<p id="heard" role="status"></p>
+<section class="source" aria-label="Code"><div class="source-top"><div id="langs" class="tabs" role="group" aria-label="Language"></div><button type="button" id="copy"><span aria-live="polite">Copy</span></button></div><pre tabindex="0" aria-label="Code for this example"><code id="code"></code></pre></section>
+<dl class="facts"><div><dt>Tells your app</dt><dd id="tells"></dd></div><div><dt>By keyboard</dt><dd id="keys"></dd></div><div><dt>Download</dt><dd id="download"></dd></div></dl>
+<details class="how"><summary>Full reference</summary><div class="scroll" tabindex="0" role="region" aria-label="Reference table"><table><thead><tr><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead><tbody id="reference"></tbody></table></div></details>
+</main>
+<aside id="panels" data-show="properties" aria-label="Change the example">
+<div id="sheet" class="tabs" role="group" aria-label="Panel"><button type="button" value="properties" aria-pressed="true">Properties</button><button type="button" value="style" aria-pressed="false">Style</button></div>
+<section class="panel p-properties"><h2>Properties</h2><div id="properties"></div></section>
+<section class="panel p-style"><div class="panel-top"><h2>Style</h2><button type="button" id="reset">Reset</button></div>
+<div class="field"><span class="name" aria-hidden="true">Accent</span><div id="accents" role="group" aria-label="Accent"></div></div>
+<div class="field"><label class="pair" for="radius">Corner radius<output id="radius-now" for="radius"></output></label><input id="radius" type="range" min="0" max="28"></div>
+<div class="field"><label class="pair" for="space">Spacing<output id="space-now" for="space"></output></label><input id="space" type="range" min="0.6" max="1.5" step="0.05"></div>
+<div class="field"><label class="switch" for="shadow">Shadow<input id="shadow" type="checkbox"></label></div>
+<p class="help">Your style stays as you move between components, and the page’s link keeps it.</p></section>
+</aside>
+</body>
+</html>

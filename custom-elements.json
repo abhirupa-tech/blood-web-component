@@ -1458,6 +1458,406 @@
           }
         }
       ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/suggestions.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "AgentrySuggestions",
+          "tagName": "agentry-suggestions",
+          "description": "Prompts to start from. Picking one tells your app its text, and sends nothing.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "suggestions",
+              "type": {
+                "text": "readonly string[]"
+              },
+              "description": "The prompts. The element hides when there are none.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "The list’s name for screen readers.",
+              "default": "'Suggestions'"
+            }
+          ],
+          "events": [
+            {
+              "name": "agentry-suggest",
+              "type": {
+                "text": "CustomEvent<{ text: string }>"
+              },
+              "description": "The person picked a prompt."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "list"
+            },
+            {
+              "name": "suggestion"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--agentry-accent",
+              "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
+            },
+            {
+              "name": "--agentry-background",
+              "description": "Card background"
+            },
+            {
+              "name": "--agentry-text",
+              "description": "Card text"
+            },
+            {
+              "name": "--agentry-border",
+              "description": "Lines and outlines"
+            },
+            {
+              "name": "--agentry-surface",
+              "description": "Code, inputs and hover"
+            },
+            {
+              "name": "--agentry-space",
+              "description": "Inner spacing, 1em by default"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "agentry-suggestions",
+          "declaration": {
+            "name": "AgentrySuggestions",
+            "module": "dist/suggestions.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/plan.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "AgentryPlan",
+          "tagName": "agentry-plan",
+          "description": "The agent’s steps, ticked off as it works.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "steps",
+              "type": {
+                "text": "readonly PlanStep[]"
+              },
+              "description": "Each step has a `label`, and can have a `status` (`'waiting'`, `'running'`, `'done'` or `'failed'`) and a `note`. Set the whole list again when something changes.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "The list’s name for screen readers.",
+              "default": "'Plan'"
+            }
+          ],
+          "events": [],
+          "cssParts": [
+            {
+              "name": "list"
+            },
+            {
+              "name": "step"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "note"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--agentry-accent",
+              "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
+            },
+            {
+              "name": "--agentry-text",
+              "description": "Card text"
+            },
+            {
+              "name": "--agentry-border",
+              "description": "Lines and outlines"
+            },
+            {
+              "name": "--agentry-muted",
+              "description": "Secondary text"
+            },
+            {
+              "name": "--agentry-danger",
+              "description": "Errors, failures and hidden characters"
+            },
+            {
+              "name": "--agentry-space",
+              "description": "Inner spacing, 1em by default"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "agentry-plan",
+          "declaration": {
+            "name": "AgentryPlan",
+            "module": "dist/plan.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/chat.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "AgentryChat",
+          "tagName": "agentry-chat",
+          "description": "A complete chat in one tag. Your app keeps the connection to the agent. Give it a height, or put it in a column with one.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "suggestions",
+              "type": {
+                "text": "readonly string[]"
+              },
+              "description": "Prompts to start from, shown until the first message.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "description": "The hint in the empty chat box.",
+              "default": "'Message'"
+            },
+            {
+              "kind": "field",
+              "name": "working",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows Stop in place of Send. AG-UI events set it by themselves.",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "attach",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Lets people add files. Turn it on only if your app handles them.",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "accept",
+              "type": {
+                "text": "string"
+              },
+              "description": "Which files to take, written as for `<input accept>`.",
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "The conversation’s name for screen readers.",
+              "default": "'Conversation'"
+            },
+            {
+              "kind": "field",
+              "name": "urlPolicy",
+              "type": {
+                "text": "UrlPolicy"
+              },
+              "description": "Which addresses replies may link to and load images from.",
+              "default": "{}"
+            },
+            {
+              "kind": "field",
+              "name": "tools",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "description": "Your own element for a tool’s result, by tool name: `{ get_weather: 'weather-card' }`. It receives a `tool` property.",
+              "default": "{}"
+            },
+            {
+              "kind": "method",
+              "name": "handle",
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "AgUiEvent"
+                  }
+                }
+              ],
+              "description": "Shows one AG-UI event."
+            },
+            {
+              "kind": "method",
+              "name": "add",
+              "parameters": [
+                {
+                  "name": "from",
+                  "type": {
+                    "text": "'agent' | 'user'"
+                  }
+                },
+                {
+                  "name": "...content",
+                  "type": {
+                    "text": "(string | Node)[]"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "AgentryMessage"
+                }
+              },
+              "description": "Adds a message yourself. The agent’s text is read as Markdown."
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "parameters": [],
+              "description": "Empties the conversation."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "FocusOptions"
+                  },
+                  "optional": true
+                }
+              ],
+              "description": "Puts the cursor in the chat box."
+            }
+          ],
+          "events": [
+            {
+              "name": "agentry-send",
+              "type": {
+                "text": "CustomEvent<{ text: string, files: File[] }>"
+              },
+              "description": "The person sent a message, already shown. Send it to your agent."
+            },
+            {
+              "name": "agentry-stop",
+              "type": {
+                "text": "CustomEvent<null>"
+              },
+              "description": "The person pressed Stop. Cancel the run."
+            },
+            {
+              "name": "agentry-response",
+              "type": {
+                "text": "CustomEvent<{ resume: object[] }>"
+              },
+              "description": "The person answered a request. Continue the run with `resume`."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "thread"
+            },
+            {
+              "name": "suggestions"
+            },
+            {
+              "name": "composer"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--agentry-accent",
+              "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
+            },
+            {
+              "name": "--agentry-background",
+              "description": "Card background"
+            },
+            {
+              "name": "--agentry-text",
+              "description": "Card text"
+            },
+            {
+              "name": "--agentry-surface",
+              "description": "Code, inputs and hover"
+            },
+            {
+              "name": "--agentry-border",
+              "description": "Lines and outlines"
+            },
+            {
+              "name": "--agentry-muted",
+              "description": "Secondary text"
+            },
+            {
+              "name": "--agentry-danger",
+              "description": "Errors, failures and hidden characters"
+            },
+            {
+              "name": "--agentry-radius",
+              "description": "Corner size, 16px by default. Smaller corners scale with it"
+            },
+            {
+              "name": "--agentry-space",
+              "description": "Inner spacing, 1em by default"
+            },
+            {
+              "name": "--agentry-shadow",
+              "description": "Card shadow, none by default"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "agentry-chat",
+          "declaration": {
+            "name": "AgentryChat",
+            "module": "dist/chat.js"
+          }
+        }
+      ]
     }
   ]
 }

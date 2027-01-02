@@ -164,3 +164,4 @@ storybook-static/
 results/tests.json
 results/sizes.json
 results/report-*.json
+site-dist/

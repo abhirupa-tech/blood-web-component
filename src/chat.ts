@@ -1,0 +1,168 @@
+import './markdown.ts';
+import './message.ts';
+import './reasoning.ts';
+import './request.ts';
+import './suggestions.ts';
+import './thread.ts';
+import './tool-call.ts';
+import { createAgUiAdapter, type AgUiEvent, type AgUiHost } from './ag-ui.ts';
+import type { AgentryMessage } from './message.ts';
+import './composer.ts';
+import type { Draft } from './composer.ts';
+import { AgentryElement, define, h } from './shell/element.ts';
+import type { UrlPolicy } from './shell/policy.ts';
+
+/** What your own tool component receives, as properties. `args` is null until the inputs are complete. */
+export interface ToolView { name: string; status: string; args: unknown; result: unknown }
+
+const css = `
+:host { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; gap: calc(var(--_space) * .75); }
+agentry-suggestions, agentry-composer { flex: none; }
+.failed { margin: 0; font-size: .875em; color: var(--_danger); }
+`;
+
+/**
+ * A whole chat in one tag. It only displays the conversation: your app listens for `agentry-send`, talks to
+ * the agent, and passes the agent's AG-UI events to `handle`. Give it a height, or put it in a column with one.
+ */
+export class AgentryChat extends AgentryElement {
+  #thread = h('agentry-thread', { part: 'thread' });
+  #suggestions = h('agentry-suggestions', { part: 'suggestions' });
+  #composer = h('agentry-composer', { part: 'composer' });
+  /** The agent's message being written. Everything until the person's next message goes into it. */
+  #turn: AgentryMessage | null = null;
+  #adapter = this.#connect();
+  #tools: Record<string, string> = {};
+  #policy: UrlPolicy = {};
+
+  constructor() {
+    super(css);
+    this.view.append(this.#thread, this.#suggestions, this.#composer);
+    this.#composer.addEventListener('agentry-send', (e) => {
+      e.stopPropagation();
+      const draft = (e as CustomEvent<Draft>).detail;
+      // Shown first, so an answer your app adds at once lands below it.
+      const message = this.add('user', [draft.text, ...draft.files.map((f) => `Attached: ${f.name}`)].filter(Boolean).join('\n'));
+      if (this.emit('agentry-send', draft, true)) this.#thread.scrollToLatest();
+      else { message.remove(); e.preventDefault(); }
+    });
+    this.#suggestions.addEventListener('agentry-suggest', (e) => {
+      this.#composer.value = (e as CustomEvent<{ text: string }>).detail.text;
+      this.#composer.focus();
+    });
+  }
+
+  connectedCallback(): void { this.upgrade('urlPolicy', 'tools', 'label', 'suggestions', 'placeholder', 'attach', 'accept', 'working'); }
+
+
+  /** Shows one AG-UI event from your agent. */
+  handle(event: AgUiEvent): void {
+    if (event.type === 'RUN_STARTED') { this.#answer(); this.working = true; }
+    this.#adapter.handle(event);
+    if (event.type === 'RUN_FINISHED' || event.type === 'RUN_ERROR') this.working = false;
+    // The agent's own error text can hold details that aren't meant for the reader.
+    if (event.type === 'RUN_ERROR') this.#answer().append(h('p', { class: 'failed', role: 'alert' }, 'The agent couldn’t finish. You can send your message again.'));
+  }
+
+  /** Adds a message, for example from a saved conversation. An agent's text is Markdown. Elements are added as they are. */
+  add(from: 'agent' | 'user', ...content: (string | Node)[]): AgentryMessage {
+    const message = h('agentry-message');
+    message.from = from;
+    message.append(...content.map((c) => (typeof c === 'string' && from === 'agent' ? Object.assign(this.#markdown(), { value: c }) : c)));
+    if (this.#turn) this.#turn.working = false;
+    this.#turn = null;
+    this.#thread.append(message);
+    return message;
+  }
+
+  /** Removes the conversation, for a new one. */
+  clear(): void {
+    this.#thread.replaceChildren();
+    this.#turn = null;
+    this.#adapter = this.#connect(); // late events of the old conversation find nothing to change
+    this.working = false;
+  }
+
+  /** Suggested prompts. Picking one fills the chat box, for the person to check and send. */
+  get suggestions(): readonly string[] { return this.#suggestions.suggestions; }
+  set suggestions(list: readonly string[]) { this.#suggestions.suggestions = list; this.#suggestions.hidden ||= this.working; }
+
+  /** Shows Stop in place of Send. Follows the run's events, or set it yourself. */
+  get working(): boolean { return this.#composer.working; }
+  set working(working: boolean) {
+    this.#composer.working = !!working;
+    if (this.#turn) this.#turn.working = !!working;
+    this.#suggestions.hidden = !!working || !this.suggestions.length;
+  }
+
+  get placeholder(): string { return this.#composer.placeholder; }
+  set placeholder(text: string) { this.#composer.placeholder = text; }
+
+  /** Lets people add files. Turn it on only if your app handles them. */
+  get attach(): boolean { return this.#composer.attach; }
+  set attach(attach: boolean) { this.#composer.attach = attach; }
+
+  /** Which files to take, written as for `<input accept>`. */
+  get accept(): string { return this.#composer.accept; }
+  set accept(accept: string) { this.#composer.accept = accept; }
+
+  /** The conversation's name for screen readers. */
+  get label(): string { return this.#thread.label; }
+  set label(label: string) { this.#thread.label = label; }
+
+  /** Which hosts links and images may use, in messages that come after it. Only your code can set this. */
+  get urlPolicy(): UrlPolicy { return this.#policy; }
+  set urlPolicy(policy: UrlPolicy) { this.#policy = structuredClone(policy ?? {}); }
+
+  /** Your own components for some tools, as `{ get_weather: 'weather-card' }`. Each gets `name`, `status`, `args` and `result`. Keeping that data safe is your component's job. */
+  get tools(): Record<string, string> { return this.#tools; }
+  set tools(tools: Record<string, string>) { this.#tools = { ...tools }; }
+
+  override focus(options?: FocusOptions): void { this.#composer.focus(options); }
+
+  #markdown() { const m = h('agentry-markdown'); m.urlPolicy = this.#policy; return m; }
+
+  #answer(): AgentryMessage {
+    if (!this.#turn) { const turn = this.add('agent'); turn.working = this.working; this.#turn = turn; }
+    return this.#turn!;
+  }
+
+  #connect() {
+    const show = <T extends Node>(el: T): T => { this.#answer().append(el); return el; };
+    const host: AgUiHost = {
+      message: ({ role }) => {
+        if (role === 'assistant') return show(this.#markdown());
+        if (role !== 'user') return null; // instructions to the agent aren't part of the conversation
+        const text = document.createTextNode('');
+        this.add('user', text);
+        return { append: (...chunks: string[]) => text.appendData(chunks.join('')), finish() {} };
+      },
+      reasoning: () => show(Object.assign(h('agentry-reasoning'), { urlPolicy: this.#policy })),
+      toolCall: ({ name = '' }) => {
+        // `hasOwn`, because the agent picks the name: "constructor" must not find something else.
+        const tag = Object.hasOwn(this.#tools, name) ? this.#tools[name]! : '';
+        return tag ? plainData(show(document.createElement(tag) as HTMLElement & ToolView)) : show(Object.assign(h('agentry-tool-call'), { urlPolicy: this.#policy }));
+      },
+      request: () => show(h('agentry-request')),
+    };
+    return createAgUiAdapter(host);
+  }
+}
+
+/** Passes a call to your component: complete inputs as data, never half a JSON text. */
+function plainData(el: HTMLElement & ToolView): ReturnType<NonNullable<AgUiHost['toolCall']>> {
+  el.args = null;
+  return {
+    set name(name: string) { el.name = name; }, get name() { return el.name; },
+    set status(status: any) { el.status = status; }, get status() { return el.status as any; },
+    set args(args: any) { try { el.args = JSON.parse(args); } catch { el.args = args; } }, get args() { return String(el.args); },
+    set result(result: any) { el.result = result; }, get result() { return el.result as any; },
+    appendArgs() {},
+  };
+}
+
+define('agentry-chat', AgentryChat);
+
+declare global {
+  interface HTMLElementTagNameMap { 'agentry-chat': AgentryChat }
+}

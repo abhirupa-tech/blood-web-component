@@ -1,0 +1,8 @@
+/* One plain look for all three frames. Each library keeps its own styles inside. */
+@font-face { font-family: 'Instrument Sans'; src: url(../fonts/instrument-sans.woff2) format('woff2'); font-weight: 400 700; }
+html, body { height: 100%; margin: 0; } body { font: 14px/1.5 'Instrument Sans', system-ui, sans-serif; color: #3d444d; background: #fff; }
+#chat { height: 100%; box-sizing: border-box; overflow: auto; padding: 14px; }
+.agentry #chat, .copilotkit #chat { overflow: hidden; } .copilotkit #chat { padding: 0; } .copilotkit #chat > * { height: 100%; }
+agentry-chat { height: 100%; --agentry-accent: #5f6975; --agentry-text: #3d444d; } agentry-chat::part(composer) { display: none; } /* the page has one box for all three */
+.you { width: fit-content; max-width: 85%; margin: 0 0 16px auto; padding: 10px 16px; border-radius: 16px; background: #f2f2f3; }
+.copilotkit [data-testid=copilot-chat-input], .copilotkit [data-testid=copilot-assistant-toolbar] { display: none; }
