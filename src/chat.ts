@@ -28,6 +28,8 @@ agentry-suggestions, agentry-composer { flex: none; }
 export class AgentryChat extends AgentryElement {
   #thread = h('agentry-thread', { part: 'thread' });
   #suggestions = h('agentry-suggestions', { part: 'suggestions' });
+  /** Always the last thing in the thread. */
+  #replies = h('agentry-suggestions', { part: 'replies' });
   #composer = h('agentry-composer', { part: 'composer' });
   /** The agent's message being written. Everything until the person's next message goes into it. */
   #turn: AgentryMessage | null = null;
@@ -37,14 +39,17 @@ export class AgentryChat extends AgentryElement {
 
   constructor() {
     super(css);
+    this.#replies.label = 'Suggested replies';
+    this.#thread.append(this.#replies);
     this.view.append(this.#thread, this.#suggestions, this.#composer);
     this.#composer.addEventListener('agentry-send', (e) => {
       e.stopPropagation();
-      const draft = (e as CustomEvent<Draft>).detail;
-      // Shown first, so an answer your app adds at once lands below it.
-      const message = this.add('user', [draft.text, ...draft.files.map((f) => `Attached: ${f.name}`)].filter(Boolean).join('\n'));
-      if (this.emit('agentry-send', draft, true)) this.#thread.scrollToLatest();
-      else { message.remove(); e.preventDefault(); }
+      if (!this.#send((e as CustomEvent<Draft>).detail)) e.preventDefault();
+    });
+    this.#replies.addEventListener('agentry-suggest', (e) => {
+      e.stopPropagation(); // your app hears `agentry-send`
+      this.#thread.focus({ preventScroll: true }); // the pill is about to go; the chat box would open a phone's keyboard
+      this.#send({ text: (e as CustomEvent<{ text: string }>).detail.text, files: [] });
     });
     this.#suggestions.addEventListener('agentry-suggest', (e) => {
       this.#composer.value = (e as CustomEvent<{ text: string }>).detail.text;
@@ -52,11 +57,12 @@ export class AgentryChat extends AgentryElement {
     });
   }
 
-  connectedCallback(): void { this.upgrade('urlPolicy', 'tools', 'label', 'suggestions', 'placeholder', 'attach', 'accept', 'working'); }
+  connectedCallback(): void { this.upgrade('urlPolicy', 'tools', 'label', 'suggestions', 'replies', 'placeholder', 'attach', 'accept', 'working'); }
 
 
   /** Shows one AG-UI event from your agent. */
   handle(event: AgUiEvent): void {
+    if (event.type === 'RUN_STARTED' || event.type === 'RUN_ERROR') this.replies = []; // they answered what came before
     if (event.type === 'RUN_STARTED') { this.#answer(); this.working = true; }
     this.#adapter.handle(event);
     if (event.type === 'RUN_FINISHED' || event.type === 'RUN_ERROR') this.working = false;
@@ -71,13 +77,15 @@ export class AgentryChat extends AgentryElement {
     message.append(...content.map((c) => (typeof c === 'string' && from === 'agent' ? Object.assign(this.#markdown(), { value: c }) : c)));
     if (this.#turn) this.#turn.working = false;
     this.#turn = null;
-    this.#thread.append(message);
+    this.replies = [];
+    this.#replies.before(message);
     return message;
   }
 
   /** Removes the conversation, for a new one. */
   clear(): void {
-    this.#thread.replaceChildren();
+    this.replies = [];
+    this.#thread.replaceChildren(this.#replies);
     this.#turn = null;
     this.#adapter = this.#connect(); // late events of the old conversation find nothing to change
     this.working = false;
@@ -85,14 +93,21 @@ export class AgentryChat extends AgentryElement {
 
   /** Suggested prompts. Picking one fills the chat box, for the person to check and send. */
   get suggestions(): readonly string[] { return this.#suggestions.suggestions; }
-  set suggestions(list: readonly string[]) { this.#suggestions.suggestions = list; this.#suggestions.hidden ||= this.working; }
+  set suggestions(list: readonly string[]) { this.#suggestions.suggestions = list; this.#offer(); }
+
+  /**
+   * Short answers to the latest message, four at most. Picking one sends it at once, as the person's message.
+   * Set them after the message they answer: the next one removes them. Only your app can set them.
+   */
+  get replies(): readonly string[] { return this.#replies.suggestions; }
+  set replies(list: readonly string[]) { this.#replies.suggestions = [...(list ?? [])].map(String).filter((text) => text.trim()).slice(0, 4); this.#offer(); }
 
   /** Shows Stop in place of Send. Follows the run's events, or set it yourself. */
   get working(): boolean { return this.#composer.working; }
   set working(working: boolean) {
     this.#composer.working = !!working;
     if (this.#turn) this.#turn.working = !!working;
-    this.#suggestions.hidden = !!working || !this.suggestions.length;
+    this.#offer();
   }
 
   get placeholder(): string { return this.#composer.placeholder; }
@@ -119,6 +134,23 @@ export class AgentryChat extends AgentryElement {
   set tools(tools: Record<string, string>) { this.#tools = { ...tools }; }
 
   override focus(options?: FocusOptions): void { this.#composer.focus(options); }
+
+  /** Shows the message, then tells your app. Takes it back if your app refuses it. */
+  #send(draft: Draft): boolean {
+    const replies = this.replies;
+    // Shown first, so an answer your app adds at once lands below it.
+    const message = this.add('user', [draft.text, ...draft.files.map((f) => `Attached: ${f.name}`)].filter(Boolean).join('\n'));
+    const sent = this.emit('agentry-send', draft, true);
+    if (sent) this.#thread.scrollToLatest();
+    else { message.remove(); this.replies = replies; }
+    return sent;
+  }
+
+  /** One row of pills at a time, as replies send and suggestions only fill the box. None while the agent works. */
+  #offer(): void {
+    this.#replies.hidden = this.working || !this.replies.length;
+    this.#suggestions.hidden = this.working || !this.#replies.hidden || !this.suggestions.length;
+  }
 
   #markdown() { const m = h('agentry-markdown'); m.urlPolicy = this.#policy; return m; }
 

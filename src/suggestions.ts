@@ -2,10 +2,12 @@ import { AgentryElement, define, h } from './shell/element.ts';
 import { addVisible, hiddenCss } from './shell/hidden.ts';
 
 const css = `
-:host { font-size: .875em; line-height: 1.4; }
+:host { font-size: .875em; line-height: 1.4; --_fill: var(--agentry-suggestion-background, transparent); }
 ul { display: flex; flex-wrap: wrap; gap: calc(var(--_space) * .5); margin: 0; padding: 0; list-style: none; }
 li { max-inline-size: 100%; }
-button { max-inline-size: 100%; padding: .5em 1.1em; font-weight: 400; text-align: start; border-radius: min(var(--_pill), 1.25em); }
+button { max-inline-size: 100%; padding: .5em 1.1em; font-weight: 400; text-align: start; color: var(--agentry-suggestion-text, inherit); background: var(--_fill); border-color: var(--agentry-suggestion-border, color-mix(in srgb, currentColor 17%, transparent)); border-radius: var(--agentry-suggestion-radius, min(var(--_pill), 1.25em)); }
+button:hover:not(:disabled) { background: color-mix(in srgb, currentColor 6%, var(--_fill)); }
+button:active:not(:disabled) { background: color-mix(in srgb, currentColor 12%, var(--_fill)); }
 /* The page edge would cut off an outline drawn outside the button. */
 button:focus-visible { outline-offset: -2px; }
 @media (pointer: coarse) { button { min-block-size: 44px; } }
