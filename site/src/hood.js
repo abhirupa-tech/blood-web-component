@@ -27,7 +27,7 @@ try { gl = screen(canvas); } catch (error) { console.error(error); }
 document.documentElement.classList.toggle('flat', !gl);
 
 let text = SAMPLE, result, scene, atlas, step = 0, playing = 0, hot = new Set();
-let camera = null, from = null, goal = null, began = 0, turned = 0, tipped = 0, asked = false;
+let camera = null, from = null, goal = null, began = 0, asked = false;
 
 /* Movement */
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -53,7 +53,7 @@ function frame(now) {
   camera = mix(from, goal, ease(Math.max(k, 0)));
   for (const t of everything()) t.now = between(t.was, t.steps[step], (since - t.order * SPREAD) / MOVE);
   const shown = scene.things.filter((t) => t.now.w > 0.01).map((t) => (hot.has(t) ? { ...t.now, colour: [0.761, 0.318, 0.165], z: t.now.z + 0.25, solid: Math.max(t.now.solid, step > 3 ? 0 : 1) } : t.now));
-  gl.draw([scene.table.map((t) => t.now), shown, scene.glass.map((t) => t.now).filter((t) => t.solid > 0.01)], { ...camera, turn: camera.turn + turned, lift: Math.min(Math.max(camera.lift + tipped, 0.35), 1.5) });
+  gl.draw([scene.table.map((t) => t.now), shown, scene.glass.map((t) => t.now).filter((t) => t.solid > 0.01)], camera);
   if (since < MOVE + SPREAD) draw();
 }
 
@@ -143,19 +143,6 @@ own.value = SAMPLE;
 $('#own-form').addEventListener('submit', (e) => { e.preventDefault(); if (!own.value.trim()) return own.focus(); stop(); load(own.value); camera = null; go(0, { jump: true }); canvas.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); });
 $('#own-reset').addEventListener('click', () => { own.value = SAMPLE; $('#own-form').requestSubmit(); });
 
-// Drag, or use the arrow keys, to look around. Up and down stay free for scrolling on a phone.
-let held = null;
-canvas.addEventListener('pointerdown', (e) => { held = { x: e.clientX, y: e.clientY, turned, tipped }; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', (e) => { if (!held) return; turned = Math.min(Math.max(held.turned + (e.clientX - held.x) * 0.006, -1.3), 1.3); if (e.pointerType === 'mouse') tipped = held.tipped + (e.clientY - held.y) * 0.004; draw(); });
-for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, () => { held = null; });
-canvas.addEventListener('keydown', (e) => {
-  const [a, b] = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key] ?? [];
-  if (a === undefined) return;
-  e.preventDefault();
-  turned += a; tipped += b;
-  draw();
-});
-canvas.addEventListener('dblclick', () => { turned = tipped = 0; draw(); });
 canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
 canvas.addEventListener('webglcontextrestored', () => { gl.open(); gl.picture(atlas.canvas); draw(); });
 new ResizeObserver(() => { if (!scene) return; goal = aim(step); if (performance.now() - began > MOVE) from = goal; draw(); }).observe(canvas);

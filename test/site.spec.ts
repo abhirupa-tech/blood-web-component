@@ -129,7 +129,12 @@ test('the chat is marked as work in progress', async ({ page }) => {
 
 test('the line around the focused chat box is never cut off', async ({ page }) => {
   await open(page, 'components.html#chat');
-  await page.locator('agentry-chat textarea').click();
+  // A plain mouse click: WebKit names the outer element for text boxes this deep, which Playwright's own click refuses.
+  const box = page.locator('agentry-chat textarea');
+  await box.scrollIntoViewIfNeeded();
+  const at = (await box.boundingBox())!;
+  await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+  await expect(box).toBeFocused();
   const ring = await page.locator('agentry-chat agentry-composer').evaluate((box: Element) => { const s = getComputedStyle(box); return parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth); });
   expect(ring).toBeLessThanOrEqual(0);
 });
