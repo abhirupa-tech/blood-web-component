@@ -91,9 +91,13 @@ test('under the hood: every step shows real values, on a screen and on a phone',
   }
 });
 
-test('under the hood: takes 40% of a large screen, and fits on a small one', async ({ page }) => {
+for (const webgl of [true, false]) test(`under the hood: takes 40% of a large screen, and fits on a small one${webgl ? '' : ', without WebGL'}`, async ({ page }) => {
+  if (!webgl) await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, { apply: (f, self, args) => (args[0] === 'webgl2' ? null : Reflect.apply(f, self, args)) }); });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'index.html', '#under-the-hood[data-ready]');
+  // Firefox has no WebGL in CI, so there the note takes the place of the 3D view.
+  const flat = await page.evaluate(() => document.documentElement.classList.contains('flat'));
+  if (!webgl) expect(flat).toBe(true);
   for (const [width, height, most] of [[1920, 1080, 0.4], [1280, 720, 0.4], [1000, 700, 0.4], [768, 1024, 0.8], [390, 844, 0.85], [360, 640, 1]] as const) {
     await page.setViewportSize({ width, height });
     for (let i = 0; i < 6; i++) {
@@ -103,7 +107,7 @@ test('under the hood: takes 40% of a large screen, and fits on a small one', asy
         return { tall: box('#under-the-hood').height, scene: box('#scene').height, spare: box('.step').bottom - box('#step-text').bottom };
       });
       expect(at.tall, `step ${i + 1}, ${width}px`).toBeLessThanOrEqual(height * most + 0.5);
-      expect(at.scene).toBeGreaterThan(160);
+      if (flat) await expect(page.locator('.no-3d')).toBeVisible(); else expect(at.scene).toBeGreaterThan(160);
       expect(at.spare, 'the explanation is never cut off').toBeGreaterThanOrEqual(-0.5);
     }
   }
