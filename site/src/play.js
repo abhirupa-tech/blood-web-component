@@ -3,7 +3,7 @@ import './agentry-ui/index.js';
 import manifest from '../../custom-elements.json';
 import { COMPONENTS } from './catalog.js';
 import { code, LANGS, styleVars } from './code.js';
-import { $, el, latest, prose, pretend, type } from './dom.js';
+import { $, around, el, latest, prose, pretend, type } from './dom.js';
 import { colour } from './prism.js';
 import sizes from 'site:sizes';
 
@@ -36,6 +36,14 @@ function build() {
   if (now.name === 'composer') node.addEventListener('agentry-send', () => { node.value = ''; });
   example = node;
   stage.replaceChildren(node);
+  surround();
+}
+
+/** What comes next in this state, under the example. */
+function surround() {
+  $('.around', stage)?.remove();
+  const next = around(now.states?.[props.status]);
+  if (next) stage.append(next);
 }
 
 function write() {
@@ -78,9 +86,18 @@ function read() {
 }
 
 function change(key, value) {
+  const before = props.status;
   props = { ...props, [key]: value };
   run(); // a replay in progress would overwrite it
   example[key] = value;
+  if (key === 'status' && now.states) {
+    // The example's own result follows the status. One that someone typed stays.
+    if (props.result === now.states[before].result) {
+      props.result = example.result = now.states[value].result;
+      $('#p-result').closest('.field').replaceWith(control(spec().members.find((m) => m.name === 'result')));
+    }
+    surround();
+  }
   write();
 }
 
