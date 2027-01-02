@@ -18,7 +18,7 @@
 .lab .scroll { overflow-x: auto; } .lab .number { text-align: end; font-variant-numeric: tabular-nums; }
 .lab .missed { font-weight: 700; } .lab ul { margin: 0; padding-inline-start: 1.2rem; }
 .chat, .mode { display: grid; gap: .875rem; min-inline-size: 0; } .lab.chat { max-inline-size: 38rem; }
-#storybook-root > :is(agentry-tool-call, agentry-request, agentry-reasoning, agentry-sources, agentry-json, agentry-message, agentry-composer, agentry-plan, agentry-suggestions) { max-inline-size: 36rem; } #storybook-root > :is(agentry-markdown, agentry-diff, agentry-table) { max-inline-size: 48rem; }
+#storybook-root > :is(agentry-tool-call, agentry-request, agentry-reasoning, agentry-sources, agentry-json, agentry-message, agentry-composer, agentry-menu, agentry-plan, agentry-suggestions) { max-inline-size: 36rem; } #storybook-root > :is(agentry-markdown, agentry-diff, agentry-table) { max-inline-size: 48rem; }
  .chat > *, .mode > * { min-inline-size: 0; }
 .mode { padding: 1.75rem; border-radius: 16px; background: var(--page); color: var(--ink); outline: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);} .mode.light { color-scheme: light; } .mode.dark { color-scheme: dark; }
 .mode { --page: light-dark(#fff, #0c0c0e); --ink: light-dark(#0f0f0f, #ededed); }

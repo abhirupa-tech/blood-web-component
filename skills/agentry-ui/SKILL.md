@@ -122,6 +122,25 @@ composer.addEventListener('agentry-send', (event) => {
 
 Listen for `agentry-stop` to cancel the run. Set `composer.attach = true` only if your app handles `event.detail.files`, and check files again on the server.
 
+### The plus menu and slash commands
+
+You choose every line of the menu, and you provide the commands. `<agentry-chat>` and `<agentry-composer>` take the same properties.
+
+```js example
+import 'agentry-ui/composer';
+
+const input = document.createElement('agentry-composer');
+input.menu = ['files', 'commands', { id: 'web', label: 'Search the web', icon: 'globe', checked: false }];
+input.commands = [{ name: 'refund', text: 'Refund an order' }];
+// Your own lines. 'files' and 'commands' work by themselves.
+input.addEventListener('agentry-pick', (event) => console.log(event.detail.id, event.detail.checked));
+// "/refund 1042" arrives as text, with command: 'refund'.
+input.addEventListener('agentry-send', (event) => console.log(event.detail.command, event.detail.text));
+document.body.append(input);
+```
+
+Commands can come from your code, your agent's settings, or the prompts of an MCP server. Without `menu` there is no menu. `<agentry-menu>` from `agentry-ui/menu` is the same menu by itself: set `items`, and listen for `agentry-pick`.
+
 ## Steps and suggestions
 
 ```js example

@@ -8,7 +8,8 @@ import './tool-call.ts';
 import { createAgUiAdapter, type AgUiEvent, type AgUiHost } from './ag-ui.ts';
 import type { AgentryMessage } from './message.ts';
 import './composer.ts';
-import type { Draft } from './composer.ts';
+import type { Command, Draft } from './composer.ts';
+import type { MenuItem } from './menu.ts';
 import { AgentryElement, define, h } from './shell/element.ts';
 import type { UrlPolicy } from './shell/policy.ts';
 
@@ -34,6 +35,7 @@ export class AgentryChat extends AgentryElement {
   #adapter = this.#connect();
   #tools: Record<string, string> = {};
   #policy: UrlPolicy = {};
+  #smooth = true;
 
   constructor() {
     super(css);
@@ -52,8 +54,7 @@ export class AgentryChat extends AgentryElement {
     });
   }
 
-  connectedCallback(): void { this.upgrade('urlPolicy', 'tools', 'label', 'suggestions', 'placeholder', 'attach', 'accept', 'working'); }
-
+  connectedCallback(): void { this.upgrade('urlPolicy', 'tools', 'label', 'suggestions', 'placeholder', 'attach', 'accept', 'menu', 'commands', 'smooth', 'working'); }
 
   /** Shows one AG-UI event from your agent. */
   handle(event: AgUiEvent): void {
@@ -106,6 +107,18 @@ export class AgentryChat extends AgentryElement {
   get accept(): string { return this.#composer.accept; }
   set accept(accept: string) { this.#composer.accept = accept; }
 
+  /** The lines of the plus menu, in your order: `'files'`, `'commands'` and your own. Without any there is no menu. */
+  get menu(): readonly ('files' | 'commands' | MenuItem)[] { return this.#composer.menu; }
+  set menu(menu: readonly ('files' | 'commands' | MenuItem)[]) { this.#composer.menu = menu; }
+
+  /** Commands people can type after a slash. Your app provides them and carries them out. */
+  get commands(): readonly Command[] { return this.#composer.commands; }
+  set commands(commands: readonly Command[]) { this.#composer.commands = commands; }
+
+  /** Lets arriving text flow in evenly and fade in, in messages that come after it. */
+  get smooth(): boolean { return this.#smooth; }
+  set smooth(smooth: boolean) { this.#smooth = !!smooth; }
+
   /** The conversation's name for screen readers. */
   get label(): string { return this.#thread.label; }
   set label(label: string) { this.#thread.label = label; }
@@ -120,7 +133,7 @@ export class AgentryChat extends AgentryElement {
 
   override focus(options?: FocusOptions): void { this.#composer.focus(options); }
 
-  #markdown() { const m = h('agentry-markdown'); m.urlPolicy = this.#policy; return m; }
+  #markdown() { const m = h('agentry-markdown'); m.urlPolicy = this.#policy; m.smooth = this.#smooth; return m; }
 
   #answer(): AgentryMessage {
     if (!this.#turn) { const turn = this.add('agent'); turn.working = this.working; this.#turn = turn; }
@@ -137,7 +150,7 @@ export class AgentryChat extends AgentryElement {
         this.add('user', text);
         return { append: (...chunks: string[]) => text.appendData(chunks.join('')), finish() {} };
       },
-      reasoning: () => show(Object.assign(h('agentry-reasoning'), { urlPolicy: this.#policy })),
+      reasoning: () => show(Object.assign(h('agentry-reasoning'), { urlPolicy: this.#policy, smooth: this.#smooth })),
       toolCall: ({ name = '' }) => {
         // `hasOwn`, because the agent picks the name: "constructor" must not find something else.
         const tag = Object.hasOwn(this.#tools, name) ? this.#tools[name]! : '';

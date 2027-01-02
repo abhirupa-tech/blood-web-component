@@ -29,6 +29,7 @@ export class AgentryReasoning extends AgentryElement {
   #status: 'thinking' | 'done' = 'done';
   #body: AgentryMarkdown | null = null;
   #policy: UrlPolicy = {};
+  #smooth = true;
 
   constructor() {
     super(css);
@@ -38,7 +39,7 @@ export class AgentryReasoning extends AgentryElement {
     this.#details.addEventListener('toggle', () => { if (this.#details.open && !this.#body) this.#show(); });
   }
 
-  connectedCallback(): void { this.upgrade('value', 'status', 'duration', 'urlPolicy', 'open'); }
+  connectedCallback(): void { this.upgrade('smooth', 'value', 'status', 'duration', 'urlPolicy', 'open'); }
 
   get value(): string { return this.#text; }
   set value(text: string) { this.#text = String(text ?? ''); this.status = 'done'; if (this.#body) this.#body.value = this.#text; }
@@ -82,8 +83,13 @@ export class AgentryReasoning extends AgentryElement {
   get urlPolicy(): UrlPolicy { return this.#policy; }
   set urlPolicy(policy: UrlPolicy) { this.#policy = policy; if (this.#body) this.#body.urlPolicy = policy; }
 
+  /** Lets arriving text flow in evenly and fade in. */
+  get smooth(): boolean { return this.#smooth; }
+  set smooth(smooth: boolean) { this.#smooth = !!smooth; if (this.#body) this.#body.smooth = this.#smooth; }
+
   #show(): void {
     this.#body = h('agentry-markdown', { part: 'content' });
+    this.#body.smooth = this.#smooth;
     this.#body.urlPolicy = this.#policy;
     this.#details.append(this.#body);
     if (this.#status === 'thinking') this.#body.append(this.#text);

@@ -514,6 +514,15 @@
             },
             {
               "kind": "field",
+              "name": "smooth",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Lets arriving text flow in evenly and fade in. Turn it off to show text the moment it arrives.",
+              "default": "true"
+            },
+            {
+              "kind": "field",
               "name": "duration",
               "type": {
                 "text": "number | null"
@@ -1290,6 +1299,24 @@
             },
             {
               "kind": "field",
+              "name": "menu",
+              "type": {
+                "text": "readonly ('files' | 'commands' | MenuItem)[]"
+              },
+              "description": "The lines of the plus menu, in your order: `files`, `commands` and your own, as for `<agentry-menu>`. Without any there is no menu.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "commands",
+              "type": {
+                "text": "readonly { name: string, text?: string }[]"
+              },
+              "description": "Commands people can type after a slash. Your app provides them and carries them out.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
               "name": "working",
               "type": {
                 "text": "boolean"
@@ -1316,9 +1343,9 @@
             {
               "name": "agentry-send",
               "type": {
-                "text": "CustomEvent<{ text: string, files: File[] }>"
+                "text": "CustomEvent<{ text: string, files: File[], command?: string }>"
               },
-              "description": "The person sent a message. Call `preventDefault()` to keep it in the box."
+              "description": "The person sent a message. Call `preventDefault()` to keep it in the box. `command` is there when the text starts with one of your commands."
             },
             {
               "name": "agentry-stop",
@@ -1326,6 +1353,13 @@
                 "text": "CustomEvent<null>"
               },
               "description": "The person pressed Stop."
+            },
+            {
+              "name": "agentry-pick",
+              "type": {
+                "text": "CustomEvent<{ id: string, checked?: boolean }>"
+              },
+              "description": "The person picked one of your own menu lines. `checked` is there for lines that turn on and off."
             }
           ],
           "cssParts": [
@@ -1346,6 +1380,12 @@
             },
             {
               "name": "notice"
+            },
+            {
+              "name": "menu"
+            },
+            {
+              "name": "commands"
             }
           ],
           "cssProperties": [
@@ -1387,6 +1427,161 @@
           "declaration": {
             "name": "AgentryComposer",
             "module": "dist/composer.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/menu.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "AgentryMenu",
+          "tagName": "agentry-menu",
+          "description": "A plus button with a menu you fill. It does nothing by itself: your app listens for `agentry-pick`.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "items",
+              "type": {
+                "text": "readonly MenuItem[]"
+              },
+              "description": "The lines: `id`, `label`, and if you like `note`, `hint`, `icon` (`files`, `commands`, `camera`, `search`, `globe`, `plugin`, `text` or `star`), `checked` and `disabled`. The element hides when there are none.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "The button’s name for screen readers.",
+              "default": "'Add'"
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the menu shows. It opens on a click, or when a mouse rests on the button.",
+              "default": "false"
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "parameters": [
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "{ focus?: boolean, mark?: boolean, anchor?: Element }"
+                  },
+                  "optional": true
+                }
+              ],
+              "description": "Opens the menu and puts the focus in it. With `focus: false` the focus stays where it is."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "parameters": [],
+              "description": "Closes the menu."
+            },
+            {
+              "kind": "method",
+              "name": "move",
+              "parameters": [
+                {
+                  "name": "by",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Marks the next line, or with -1 the one before, for a field that keeps the focus."
+            },
+            {
+              "kind": "method",
+              "name": "pick",
+              "parameters": [],
+              "description": "Picks the marked line."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "FocusOptions"
+                  },
+                  "optional": true
+                }
+              ],
+              "description": "Puts the focus on the button."
+            }
+          ],
+          "events": [
+            {
+              "name": "agentry-pick",
+              "type": {
+                "text": "CustomEvent<{ id: string, checked?: boolean }>"
+              },
+              "description": "The person picked a line. `checked` is there for lines that turn on and off."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "button"
+            },
+            {
+              "name": "menu"
+            },
+            {
+              "name": "item"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--agentry-accent",
+              "description": "The main button, links, focus rings and selection. Its lightness is limited in each mode, so it stays readable"
+            },
+            {
+              "name": "--agentry-background",
+              "description": "Card background"
+            },
+            {
+              "name": "--agentry-text",
+              "description": "Card text"
+            },
+            {
+              "name": "--agentry-surface",
+              "description": "Code, inputs and hover"
+            },
+            {
+              "name": "--agentry-muted",
+              "description": "Secondary text"
+            },
+            {
+              "name": "--agentry-radius",
+              "description": "Corner size, 16px by default. Smaller corners scale with it"
+            },
+            {
+              "name": "--agentry-shadow",
+              "description": "Card shadow, none by default"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "agentry-menu",
+          "declaration": {
+            "name": "AgentryMenu",
+            "module": "dist/menu.js"
           }
         }
       ]
@@ -1664,7 +1859,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "The hint in the empty chat box.",
+              "description": "The hint in the empty chat input.",
               "default": "'Message'"
             },
             {
@@ -1693,6 +1888,33 @@
               },
               "description": "Which files to take, written as for `<input accept>`.",
               "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "menu",
+              "type": {
+                "text": "readonly ('files' | 'commands' | MenuItem)[]"
+              },
+              "description": "The lines of the plus menu, in your order: `files`, `commands` and your own, as for `<agentry-menu>`. Without any there is no menu.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "commands",
+              "type": {
+                "text": "readonly { name: string, text?: string }[]"
+              },
+              "description": "Commands people can type after a slash. Your app provides them and carries them out.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "smooth",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Lets arriving text flow in evenly and fade in. Turn it off to show text the moment it arrives.",
+              "default": "true"
             },
             {
               "kind": "field",
@@ -1776,14 +1998,14 @@
                   "optional": true
                 }
               ],
-              "description": "Puts the cursor in the chat box."
+              "description": "Puts the cursor in the chat input."
             }
           ],
           "events": [
             {
               "name": "agentry-send",
               "type": {
-                "text": "CustomEvent<{ text: string, files: File[] }>"
+                "text": "CustomEvent<{ text: string, files: File[], command?: string }>"
               },
               "description": "The person sent a message, already shown. Send it to your agent."
             },
@@ -1800,6 +2022,13 @@
                 "text": "CustomEvent<{ resume: object[] }>"
               },
               "description": "The person answered a request. Continue the run with `resume`."
+            },
+            {
+              "name": "agentry-pick",
+              "type": {
+                "text": "CustomEvent<{ id: string, checked?: boolean }>"
+              },
+              "description": "The person picked one of your own menu lines. `checked` is there for lines that turn on and off."
             }
           ],
           "cssParts": [

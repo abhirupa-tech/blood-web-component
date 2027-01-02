@@ -19,7 +19,11 @@ set('reasoning', { value: 'The order is 12 days old and returns are open for 30.
 set('suggestions', { suggestions: ['Refund order 1042', 'Where is my order?', 'Change the address', 'Talk to a person'] });
 $('#suggestions').addEventListener('agentry-suggest', (e) => { const box = $('#composer'); box.value = e.detail.text; box.focus({ preventScroll: true }); });
 set('message', { from: 'user' });
-set('composer', { placeholder: 'Ask about an order', attach: true });
+set('composer', {
+  placeholder: 'Ask about an order', attach: true,
+  menu: ['files', 'commands', { id: 'web', label: 'Search the web', icon: 'globe', checked: true }, { id: 'plugins', label: 'Plugins', icon: 'plugin', hint: 'Soon', disabled: true }],
+  commands: [{ name: 'refund', text: 'Refund an order' }, { name: 'track', text: 'Find a parcel' }, { name: 'summary', text: 'Sum up this conversation' }],
+});
 $('#composer').addEventListener('agentry-send', (e) => { said = e.detail.text; ask(); });
 set('diff', { oldText: 'client: orders\nretries: 1\ntimeout: 30\nregion: eu\n', newText: 'client: orders\nretries: 3\ntimeout: 60\nregion: eu\n' });
 set('json', { value: { order: { id: 1042, paid: 40, card: true }, returns: { days: 30 } } });

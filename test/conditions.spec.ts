@@ -132,6 +132,7 @@ for (const name of ['Pixel 7', 'iPhone 15']) {
           'agentry-table': (el) => { void el.loadCsv(`${Array(8).fill(long).join(',')}\n${Array(8).fill(long).join(',')}`); },
           'agentry-message': (el) => { el.textContent = long; el.from = 'user'; },
           'agentry-composer': (el) => { el.value = long; el.attach = true; el.files = [new File([], `${long}.txt`)]; },
+          'agentry-menu': (el) => { el.items = [{ id: 'a', label: long, note: long, hint: 'x' }]; el.open = true; },
           'agentry-thread': (el) => { el.append(long); },
         };
         const wide: string[] = [];

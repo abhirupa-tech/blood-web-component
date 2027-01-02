@@ -173,6 +173,22 @@ test('controls change the example and its code, and broken JSON keeps the last v
   await expect(example).toHaveJSProperty('args', '{"a":1}');
 });
 
+test('the input menu is put together with switches, and the code follows', async ({ page }) => {
+  await open(page, 'components.html#composer');
+  const lines = page.locator('#properties').getByRole('group', { name: 'Menu' });
+  await lines.getByLabel('Plugins').uncheck();
+  await lines.getByLabel('Take a photo').check();
+  await page.locator('#stage').getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.locator('#stage').getByRole('menu').first()).toHaveText(/Add files or photos.*Slash commands.*Take a photo.*Search the web/);
+  await expect(page.locator('#stage').getByText('Plugins')).toHaveCount(0);
+  await expect(page.locator('#code')).toContainText("label: 'Take a photo'");
+  await lines.getByLabel('Menu as JSON').fill('[{ "id": "x", "label": "My own line" }]');
+  await expect(lines.getByLabel('Add files or photos')).not.toBeChecked();
+  await page.locator('#stage').getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'My own line' }).click();
+  await expect(page.locator('#heard')).toContainText('agentry-pick: {"id":"x"}');
+});
+
 test('style stays between components and goes in the link; typed text does not', async ({ page }) => {
   await open(page, 'components.html#composer');
   await page.getByRole('button', { name: 'Plum' }).click();
