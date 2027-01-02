@@ -21,7 +21,7 @@ $('#suggestions').addEventListener('agentry-suggest', (e) => { const box = $('#c
 set('message', { from: 'user' });
 set('composer', {
   placeholder: 'Ask about an order', attach: true,
-  menu: ['files', 'commands', { id: 'web', label: 'Search the web', icon: 'globe', checked: true }, { id: 'plugins', label: 'Plugins', icon: 'plugin', hint: 'Soon', disabled: true }],
+  menu: ['files', 'commands', { id: 'photo', label: 'Take a photo', icon: 'camera' }, { id: 'plugins', label: 'Plugins', icon: 'plugin', hint: 'Soon', disabled: true }],
   commands: [{ name: 'refund', text: 'Refund an order' }, { name: 'track', text: 'Find a parcel' }, { name: 'summary', text: 'Sum up this conversation' }],
 });
 $('#composer').addEventListener('agentry-send', (e) => { said = e.detail.text; ask(); });

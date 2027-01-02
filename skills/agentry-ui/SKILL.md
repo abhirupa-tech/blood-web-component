@@ -148,16 +148,21 @@ You choose every line of the menu, and you provide the commands. `<agentry-chat>
 import 'agentry-ui/composer';
 
 const input = document.createElement('agentry-composer');
-input.menu = ['files', 'commands', { id: 'web', label: 'Search the web', icon: 'globe', checked: false }];
+input.menu = [
+  { id: 'files', label: 'Upload a receipt', icon: 'files' }, // or just 'files', for the usual words
+  'commands',
+  { id: 'photo', label: 'Take a photo', icon: 'camera' },
+  { id: 'copy', label: 'Email me a copy', checked: false }, // `checked` makes it a switch
+];
 input.commands = [{ name: 'refund', text: 'Refund an order' }];
-// Your own lines. 'files' and 'commands' work by themselves.
+// Your own lines do nothing until your app acts on them here. 'files' and 'commands' work by themselves.
 input.addEventListener('agentry-pick', (event) => console.log(event.detail.id, event.detail.checked));
 // "/refund 1042" arrives as text, with command: 'refund'.
 input.addEventListener('agentry-send', (event) => console.log(event.detail.command, event.detail.text));
 document.body.append(input);
 ```
 
-Commands can come from your code, your agent's settings, or the prompts of an MCP server. Without `menu` there is no menu. `<agentry-menu>` from `agentry-ui/menu` is the same menu by itself: set `items`, and listen for `agentry-pick`.
+Commands can come from your code, your agent's settings, or the prompts of an MCP server. Without `menu` there is no menu, and nothing is in it that you didn't put there. Set `menu` again whenever the lines should change. `<agentry-menu>` from `agentry-ui/menu` is the same menu by itself: set `items`, and listen for `agentry-pick`.
 
 ## Steps and suggestions
 

@@ -122,7 +122,7 @@ export class AgentryChat extends AgentryElement {
   get accept(): string { return this.#composer.accept; }
   set accept(accept: string) { this.#composer.accept = accept; }
 
-  /** The lines of the plus menu, in your order: `'files'`, `'commands'` and your own. Without any there is no menu. */
+  /** The lines of the plus menu, in your order: `'files'`, `'commands'` and your own. Without any there is no menu. To change the words or icon of a built-in line, pass it as an item with the same `id`. */
   get menu(): readonly ('files' | 'commands' | MenuItem)[] { return this.#composer.menu; }
   set menu(menu: readonly ('files' | 'commands' | MenuItem)[]) { this.#composer.menu = menu; }
 

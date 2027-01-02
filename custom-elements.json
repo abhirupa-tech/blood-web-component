@@ -1327,7 +1327,7 @@
               "type": {
                 "text": "readonly ('files' | 'commands' | MenuItem)[]"
               },
-              "description": "The lines of the plus menu, in your order: `files`, `commands` and your own, as for `<agentry-menu>`. Without any there is no menu.",
+              "description": "The lines of the plus menu, in your order: `files`, `commands` and your own, as for `<agentry-menu>`. Without any there is no menu. To change the words or icon of a built-in line, pass it as an item with the same `id`.",
               "default": "[]"
             },
             {
@@ -1958,7 +1958,7 @@
               "type": {
                 "text": "readonly ('files' | 'commands' | MenuItem)[]"
               },
-              "description": "The lines of the plus menu, in your order: `files`, `commands` and your own, as for `<agentry-menu>`. Without any there is no menu.",
+              "description": "The lines of the plus menu, in your order: `files`, `commands` and your own, as for `<agentry-menu>`. Without any there is no menu. To change the words or icon of a built-in line, pass it as an item with the same `id`.",
               "default": "[]"
             },
             {

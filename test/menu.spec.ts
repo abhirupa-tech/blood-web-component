@@ -65,23 +65,39 @@ test.describe('menu', () => {
   });
 });
 
-const PROPS = { menu: ['files', 'commands', { id: 'web', label: 'Search the web', checked: false }], commands: [{ name: 'refund', text: 'Refund an order' }, { name: 'return' }, { name: 'track' }] };
+const PROPS = { menu: ['files', 'commands', { id: 'copy', label: 'Email me a copy', checked: false }], commands: [{ name: 'refund', text: 'Refund an order' }, { name: 'return' }, { name: 'track' }] };
 
 for (const tag of ['agentry-composer', 'agentry-chat']) test.describe(`${tag} menu`, () => {
   test('shows the lines the app chose, and none without them', async ({ strict: page }) => {
     await make(page, tag, { ...PROPS, style: 'height: 200px' });
     const plus = page.getByRole('button', { name: 'Add', exact: true });
     await plus.click();
-    await expect(page.getByRole('menu').first()).toHaveText(/Add files or photos.*Slash commands.*Search the web/);
+    await expect(page.getByRole('menu').first()).toHaveText(/Add files or photos.*Slash commands.*Email me a copy/);
     const chosen = page.waitForEvent('filechooser');
     await page.getByRole('menuitem', { name: 'Add files or photos' }).click();
     await (await chosen).setFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a') });
     await expect(page.getByRole('list', { name: 'Attached files' })).toContainText('a.txt');
     await plus.click();
-    await page.getByRole('menuitemcheckbox', { name: 'Search the web' }).click();
-    expect(await heard(page)).toEqual([['agentry-pick', { id: 'web', checked: true }]]);
+    await page.getByRole('menuitemcheckbox', { name: 'Email me a copy' }).click();
+    expect(await heard(page)).toEqual([['agentry-pick', { id: 'copy', checked: true }]]);
     await page.evaluate((tag) => { (document.querySelector(tag) as any).menu = []; }, tag);
     await expect(plus).toBeHidden();
+  });
+
+  test('the built-in lines keep working under the app’s own words', async ({ strict: page }) => {
+    await make(page, tag, { menu: [{ id: 'files', label: 'Upload a receipt' }, { id: 'commands', label: 'Shortcuts' }], style: 'height: 200px' });
+    const plus = page.getByRole('button', { name: 'Add', exact: true });
+    await plus.click();
+    await expect(page.getByRole('menuitem')).toHaveText(['Upload a receipt']); // no commands yet
+    const chosen = page.waitForEvent('filechooser');
+    await page.getByRole('menuitem').click();
+    await chosen;
+    expect(await page.evaluate((tag) => (document.querySelector(tag) as any).attach, tag)).toBe(true); // paste and drop too
+    await page.evaluate((tag) => { (document.querySelector(tag) as any).commands = [{ name: 'refund' }]; }, tag);
+    await plus.click();
+    await page.getByRole('menuitem', { name: 'Shortcuts' }).click();
+    await expect(page.getByRole('menuitem', { name: '/refund' })).toBeVisible();
+    expect(await heard(page)).toEqual([]);
   });
 
   test('a slash lists the commands, and the app learns which one was sent', async ({ strict: page }) => {
