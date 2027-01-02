@@ -34,7 +34,7 @@ test('custom-elements.json matches the elements', async ({ strict: page }) => {
   const names = (d: any, kind: string) => d.members.filter((m: any) => m.kind === kind).map((m: any) => m.name).sort();
   expect(actual).toEqual(manifest.map((d: any) => ({ fields: names(d, 'field'), methods: names(d, 'method') })));
   // Events, parts and variables must appear in the source.
-  const source = ['shell/element', 'shell/hidden', 'shell/links', 'markdown', 'sources', 'diff', 'reasoning', 'json', 'tool-call', 'request', 'table', 'message', 'composer', 'thread', 'suggestions', 'plan', 'chat'].map((f) => read(`src/${f}.ts`)).join('\n');
+  const source = ['shell/element', 'shell/hidden', 'shell/links', 'markdown', 'sources', 'diff', 'reasoning', 'json', 'tool-call', 'request', 'table', 'message', 'composer', 'menu', 'thread', 'suggestions', 'plan', 'chat'].map((f) => read(`src/${f}.ts`)).join('\n');
   for (const d of manifest) {
     for (const e of d.events) expect(source).toContain(`'${e.name}'`);
     for (const p of d.cssParts) expect(source).toContain(`part: '${p.name}'`);

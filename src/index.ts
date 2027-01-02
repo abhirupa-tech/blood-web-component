@@ -7,6 +7,7 @@ export * from './tool-call.ts';
 export * from './request.ts';
 export * from './message.ts';
 export * from './composer.ts';
+export * from './menu.ts';
 export * from './thread.ts';
 export * from './suggestions.ts';
 export * from './plan.ts';

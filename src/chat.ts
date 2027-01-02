@@ -8,7 +8,8 @@ import './tool-call.ts';
 import { createAgUiAdapter, type AgUiEvent, type AgUiHost } from './ag-ui.ts';
 import type { AgentryMessage } from './message.ts';
 import './composer.ts';
-import type { Draft } from './composer.ts';
+import type { Command, Draft } from './composer.ts';
+import type { MenuItem } from './menu.ts';
 import { AgentryElement, define, h } from './shell/element.ts';
 import type { UrlPolicy } from './shell/policy.ts';
 
@@ -16,7 +17,7 @@ import type { UrlPolicy } from './shell/policy.ts';
 export interface ToolView { name: string; status: string; args: unknown; result: unknown }
 
 const css = `
-:host { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; gap: calc(var(--_space) * .75); contain: layout style; } /* the chat box's shadow reaches past the edge */
+:host { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; gap: calc(var(--_space) * .75); contain: layout style; } /* the chat input's shadow reaches past the edge */
 agentry-suggestions, agentry-composer { flex: none; }
 .failed { margin: 0; font-size: .875em; color: var(--_danger); }
 `;
@@ -36,6 +37,7 @@ export class AgentryChat extends AgentryElement {
   #adapter = this.#connect();
   #tools: Record<string, string> = {};
   #policy: UrlPolicy = {};
+  #smooth = true;
 
   constructor() {
     super(css);
@@ -48,7 +50,7 @@ export class AgentryChat extends AgentryElement {
     });
     this.#replies.addEventListener('agentry-suggest', (e) => {
       e.stopPropagation(); // your app hears `agentry-send`
-      this.#thread.focus({ preventScroll: true }); // the pill is about to go; the chat box would open a phone's keyboard
+      this.#thread.focus({ preventScroll: true }); // the pill is about to go; the chat input would open a phone's keyboard
       this.#send({ text: (e as CustomEvent<{ text: string }>).detail.text, files: [] });
     });
     this.#suggestions.addEventListener('agentry-suggest', (e) => {
@@ -57,8 +59,7 @@ export class AgentryChat extends AgentryElement {
     });
   }
 
-  connectedCallback(): void { this.upgrade('urlPolicy', 'tools', 'label', 'suggestions', 'replies', 'placeholder', 'attach', 'accept', 'working'); }
-
+  connectedCallback(): void { this.upgrade('urlPolicy', 'tools', 'label', 'suggestions', 'replies', 'placeholder', 'attach', 'accept', 'menu', 'commands', 'smooth', 'working'); }
 
   /** Shows one AG-UI event from your agent. */
   handle(event: AgUiEvent): void {
@@ -91,7 +92,7 @@ export class AgentryChat extends AgentryElement {
     this.working = false;
   }
 
-  /** Suggested prompts. Picking one fills the chat box, for the person to check and send. */
+  /** Suggested prompts. Picking one fills the chat input, for the person to check and send. */
   get suggestions(): readonly string[] { return this.#suggestions.suggestions; }
   set suggestions(list: readonly string[]) { this.#suggestions.suggestions = list; this.#offer(); }
 
@@ -120,6 +121,18 @@ export class AgentryChat extends AgentryElement {
   /** Which files to take, written as for `<input accept>`. */
   get accept(): string { return this.#composer.accept; }
   set accept(accept: string) { this.#composer.accept = accept; }
+
+  /** The lines of the plus menu, in your order: `'files'`, `'commands'` and your own. Without any there is no menu. */
+  get menu(): readonly ('files' | 'commands' | MenuItem)[] { return this.#composer.menu; }
+  set menu(menu: readonly ('files' | 'commands' | MenuItem)[]) { this.#composer.menu = menu; }
+
+  /** Commands people can type after a slash. Your app provides them and carries them out. */
+  get commands(): readonly Command[] { return this.#composer.commands; }
+  set commands(commands: readonly Command[]) { this.#composer.commands = commands; }
+
+  /** Lets arriving text flow in evenly and fade in, in messages that come after it. */
+  get smooth(): boolean { return this.#smooth; }
+  set smooth(smooth: boolean) { this.#smooth = !!smooth; }
 
   /** The conversation's name for screen readers. */
   get label(): string { return this.#thread.label; }
@@ -152,7 +165,7 @@ export class AgentryChat extends AgentryElement {
     this.#suggestions.hidden = this.working || !this.#replies.hidden || !this.suggestions.length;
   }
 
-  #markdown() { const m = h('agentry-markdown'); m.urlPolicy = this.#policy; return m; }
+  #markdown() { const m = h('agentry-markdown'); m.urlPolicy = this.#policy; m.smooth = this.#smooth; return m; }
 
   #answer(): AgentryMessage {
     if (!this.#turn) { const turn = this.add('agent'); turn.working = this.working; this.#turn = turn; }
@@ -169,7 +182,7 @@ export class AgentryChat extends AgentryElement {
         this.add('user', text);
         return { append: (...chunks: string[]) => text.appendData(chunks.join('')), finish() {} };
       },
-      reasoning: () => show(Object.assign(h('agentry-reasoning'), { urlPolicy: this.#policy })),
+      reasoning: () => show(Object.assign(h('agentry-reasoning'), { urlPolicy: this.#policy, smooth: this.#smooth })),
       toolCall: ({ name = '' }) => {
         // `hasOwn`, because the agent picks the name: "constructor" must not find something else.
         const tag = Object.hasOwn(this.#tools, name) ? this.#tools[name]! : '';

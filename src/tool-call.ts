@@ -36,8 +36,8 @@ ${hiddenCss}
 export class AgentryToolCall extends AgentryElement {
   #name = h('span', { class: 'name', part: 'name' });
   #state = h('span', { class: 'pill', part: 'status', role: 'status' }, LABELS.running);
-  #inputs = h('section', { class: 'inputs', part: 'inputs', hidden: '' }, h('h3', { class: 'sr' }, 'Inputs'));
-  #output = h('section', { class: 'result', part: 'result', hidden: '' }, h('h3', { class: 'sr' }, 'Result'));
+  #inputs = h('section', { class: 'inputs', part: 'inputs', hidden: '' }, h('p', { class: 'sr' }, 'Inputs'));
+  #output = h('section', { class: 'result', part: 'result', hidden: '' }, h('p', { class: 'sr' }, 'Result'));
   #body = h('div', { class: 'body', part: 'body', hidden: '' }, this.#inputs, this.#output);
   #toggle = h('button', { type: 'button', class: 'toggle', part: 'toggle', 'aria-label': 'Details', 'aria-expanded': 'true', hidden: '' }, icon(CHEVRON));
   #card = h('div', { class: 'running' }, h('div', { class: 'top' }, icon(ICONS.running), this.#name, this.#state, this.#toggle), this.#body);
