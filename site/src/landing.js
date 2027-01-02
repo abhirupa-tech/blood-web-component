@@ -1,7 +1,5 @@
 // One conversation, taken apart: every tile is a real component, and they react to each other.
 import './agentry-ui/index.js';
-if (new URLSearchParams(location.search).has('path')) location.replace(`storybook/${location.search}`); // links from when Storybook was the whole site
-
 import { $, el, latest, type } from './dom.js';
 import './race.js';
 

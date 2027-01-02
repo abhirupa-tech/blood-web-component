@@ -65,10 +65,11 @@ test('the landing page fits a phone and follows accessibility rules', async ({ p
   }
 });
 
-test('old Storybook links still work', async ({ page }) => {
+test('old Storybook links still work', async ({ page, problems }) => {
   await page.route('**/site-dist/storybook/**', (r) => r.fulfill({ contentType: 'text/html', body: 'Storybook' }));
   await page.goto('/site-dist/index.html?path=/docs/components-plan--docs');
   await page.waitForURL('**/site-dist/storybook/?path=/docs/components-plan--docs');
+  problems.length = 0; // leaving early stops the first page's downloads, which WebKit reports as errors
 });
 
 for (const name of names) {

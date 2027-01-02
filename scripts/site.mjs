@@ -21,7 +21,7 @@ mkdirSync(join(out, 'race'), { recursive: true });
 mkdirSync(join(out, 'fonts'));
 cpSync(join(root, 'dist'), join(out, 'agentry-ui'), { recursive: true, filter: (f) => !f.includes('/types') }); // the library, exactly as published
 for (const f of ['index.html', 'components.html', 'site.css']) writeFileSync(join(out, f), fill(readFileSync(join(site, f), 'utf8')));
-cpSync(join(site, 'icon.svg'), join(out, 'icon.svg'));
+for (const f of ['icon.svg', 'redirect.js']) cpSync(join(site, f), join(out, f));
 cpSync(join(modules, '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2'), join(out, 'fonts/instrument-sans.woff2'));
 cpSync(join(modules, '@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2'), join(out, 'fonts/dm-mono.woff2'));
 
@@ -41,10 +41,12 @@ cpSync(join(others, '@copilotkit/react-core/dist/v2/index.css'), join(out, 'race
 cpSync(join(site, 'race/race.css'), join(out, 'race/race.css'));
 writeFileSync(join(out, 'race/agentry.css'), '');
 
+/** Where the site runs. Safari doesn't count a sandboxed frame's own site as 'self' when it downloads, so the frames name it. */
+const HOSTS = 'https://abhirupa-tech.github.io http://localhost:4173';
 // `connect-src` lets nothing out, so CopilotKit's usage reports don't leave the visitor's browser.
 for (const l of lanes) writeFileSync(join(out, `race/${l}.html`), `<!doctype html>
 <html lang="en" class="${l}"><head><meta charset="utf-8"><title>${l}</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' ${HOSTS}; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:">
 <link rel="stylesheet" href="${l}.css"><link rel="stylesheet" href="race.css"><script type="module" src="${l}.js"></script></head><body><div id="chat"></div></body></html>
 `);
 
