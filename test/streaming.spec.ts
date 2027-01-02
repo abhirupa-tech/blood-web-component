@@ -149,10 +149,58 @@ test('arriving text flows in: no raw markup, nothing taken back, and the right p
   expect(shown).toBe(await html(page));
 });
 
-test('an agent that pauses inside unfinished markup is still shown', async ({ strict: page }) => {
-  await mount(page, 'markdown', 'agentry-markdown');
-  await page.evaluate(() => { document.querySelector('agentry-markdown')!.append('Wait for **this'); });
+test('unfinished markup stays hidden through a pause, and shows as text if it never closes', async ({ strict: page }) => {
+  await mount(page, 'markdown', 'agentry-markdown', { value: 'x' });
+  await settled(page);
+  await page.evaluate(() => { const el = document.querySelector('agentry-markdown')!; el.reset(); el.append('Wait for **this'); });
+  await expect.poll(() => html(page)).toBe('<p>Wait for </p>');
+  await page.waitForTimeout(800);
+  expect(await html(page)).toBe('<p>Wait for </p>');
+  await page.evaluate(() => document.querySelector('agentry-markdown')!.finish());
   await expect.poll(() => html(page)).toBe('<p>Wait for **this</p>');
+});
+
+test('one letter at a time, no raw markup shows and nothing is taken back', async ({ strict: page }) => {
+  await mount(page, 'markdown', 'agentry-markdown', { value: 'x' });
+  await settled(page);
+  const wrong = await page.evaluate((docs) => {
+    const el = document.querySelector('agentry-markdown')!, content = el.shadowRoot!.querySelector('.content')!;
+    let due: (() => void) | null = null;
+    globalThis.requestAnimationFrame = (f) => { due = () => f(0); return 0; };
+    el.smooth = false;
+    // What a reader sees: each letter with the elements around it, without spaces.
+    const look = () => {
+      const out: string[] = [], walk = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) {
+        let around = '';
+        for (let n = walk.currentNode.parentElement; n && n !== content; n = n.parentElement) around += n.localName + ' ';
+        for (const c of walk.currentNode.nodeValue!.replace(/\s/g, '')) out.push(around + c);
+      }
+      return out;
+    };
+    const out: unknown[] = [];
+    for (const doc of docs) {
+      el.value = doc;
+      const end = look();
+      el.reset();
+      for (let i = 0; i < doc.length; i++) {
+        el.append(doc[i]!);
+        due?.(); due = null;
+        const now = look();
+        if (now.some((c, k) => c !== end[k])) { out.push([doc.slice(0, i + 1), content.innerHTML]); break; }
+      }
+      el.finish();
+    }
+    return out;
+  }, [
+    '# A **bold** title\n\nText with *one*, ***three***, _under_, ~~gone~~ and **bold with *more* inside**.\n\nNext **Note:** here, **中文** and 🎉 **yes**.\n',
+    'A [link](https://e.test/a_(b) "the *title*") and <https://e.test/x>, [1] or [a note]. Done!\n',
+    '- one\n- **two**\n  - `three`\n- [x] done\n- [ ] not\n\n1. a\n2. b\n\n> quoted *text*\n> goes on\n\n---\n\nend',
+    'Run `npm i`:\n\n```sh\nnpm i # *all*\n- x\n```\n\n~~~\n``\n~~~\n\nThen ``a ` b``.\n',
+    'Before\n\n| a | **b** |\n|:--|---|\n| `x` | [y](/z) |\n| 1 | -2 |\n\nafter',
+    '2 * 3 = 6, 2*3, snake_case_name, a < b, AT&T, x & y, ~5 minutes, f(x)[0], it\\*s &amp; 50%. 1986\n\n2024 was fine\n',
+  ]);
+  expect(wrong).toEqual([]);
 });
 
 test('people who prefer less motion get text as it arrives', async ({ strict: page }) => {

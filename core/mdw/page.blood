@@ -32,14 +32,21 @@ priv const MAX_FILL: u64 = 10_000
 
 priv struct Filled { priv cells: u64 }
 
-/// Parses `src` and writes the page it describes.
-pub fn build(src: [u8], mut page: wire.Page) {
+/// Parses `src` and writes the page it describes. With `more`, text may still follow, and markup that is
+/// unfinished at the end stays off the page.
+pub fn build(src: [u8], more: bool, mut page: wire.Page) {
     let filled = Filled { cells: 0 }
-    let text = std.text.from_utf8_slice(src) catch { _ => return }
-    md.parse_events(text, .Gfm, |batch, mut inlines| { blocks(batch, mut inlines, mut page, mut filled) })
+    let ready = if more { src[0..whole_lines(src)] } else { src }
+    let end = End { from: if more { growing_from(ready) } else { ready.len }, len: ready.len, ended: ready.len > 0 && ready[ready.len - 1] == '\n' }
+    let text = std.text.from_utf8_slice(ready) catch { _ => return }
+    md.parse_events(text, .Gfm, |batch, mut inlines| { blocks(batch, end, mut inlines, mut page, mut filled) })
 }
 
-priv fn blocks(batch: md.Batch, mut inlines: md.Inlines, mut page: wire.Page, mut filled: Filled) {
+/// Blocks that reach past `from` can still grow. When nothing can, `from` is `len`. `ended`: the last line is complete.
+priv struct End { priv from: u64, priv len: u64, priv ended: bool }
+priv fn End.grows(e: End, batch: md.Batch, text: md.Span) -> bool { e.from < e.len && batch.source_span(text).end > e.from }
+
+priv fn blocks(batch: md.Batch, end: End, mut inlines: md.Inlines, mut page: wire.Page, mut filled: Filled) {
     for i in 0..batch.events.len {
         match batch.events[i] {
             .Quote { count } => { for _ in 0..count { page.open(QUOTE, 0, true, "") } }
@@ -53,14 +60,19 @@ priv fn blocks(batch: md.Batch, mut inlines: md.Inlines, mut page: wire.Page, mu
             .EndItem => page.close(),
             .EndList { count, .. } => { for _ in 0..count { page.close(); page.close() } }
             .Heading { level, text } => {
+                let s = text.slice(batch.text)
+                // A heading ends with its line.
+                if !end.ended && end.grows(batch, text) { s = s[0..settled(s, false)]; if s.len == 0 { continue } }
                 page.open(H1 + level.to_u32() - 1, 0, false, "")
-                line(text.slice(batch.text), false, mut inlines, mut page)
+                line(s, false, mut inlines, mut page)
                 page.close()
             }
             .Para { text, .. } => {
+                let s = text.slice(batch.text)
+                if end.grows(batch, text) { s = s[0..settled(s, true)]; if s.len == 0 { continue } }
                 let tight = md.is_tight_para(batch.events, i)
                 if !tight { page.open(P, 0, false, "") }
-                line(text.slice(batch.text), false, mut inlines, mut page)
+                line(s, false, mut inlines, mut page)
                 if !tight { page.close() }
             }
             .Rule => page.void(HR, 0, []),
@@ -77,7 +89,12 @@ priv fn blocks(batch: md.Batch, mut inlines: md.Inlines, mut page: wire.Page, mu
                 page.push(trim_end(text.slice(batch.text)))
                 page.close()
             }
-            .Table { text, layout } => table(text.slice(batch.text), batch.columns[layout.start..layout.end], layout.body, mut inlines, mut page, mut filled),
+            .Table { text, layout } => {
+                let s = text.slice(batch.text)
+                // Rows arrive whole.
+                if !end.ended && end.grows(batch, text) { s = s[0..line_start(s, trim_end(s).len)] }
+                table(s, batch.columns[layout.start..layout.end], layout.body, mut inlines, mut page, mut filled)
+            }
         }
     }
 }
