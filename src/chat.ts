@@ -16,7 +16,7 @@ import type { UrlPolicy } from './shell/policy.ts';
 export interface ToolView { name: string; status: string; args: unknown; result: unknown }
 
 const css = `
-:host { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; gap: calc(var(--_space) * .75); }
+:host { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; gap: calc(var(--_space) * .75); contain: layout style; } /* the chat box's shadow reaches past the edge */
 agentry-suggestions, agentry-composer { flex: none; }
 .failed { margin: 0; font-size: .875em; color: var(--_danger); }
 `;

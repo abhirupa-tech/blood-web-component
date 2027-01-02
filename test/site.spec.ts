@@ -119,6 +119,21 @@ test('under the hood: without WebGL the steps still work', async ({ page }) => {
   await expect(page.locator('#readout')).toContainText('0 ways out');
 });
 
+test('the chat is marked as work in progress', async ({ page }) => {
+  await open(page, 'components.html#chat');
+  await expect(page.locator('#wip')).toBeVisible();
+  await expect(page.locator('#menu .wip')).toHaveCount(1);
+  await page.locator('#menu').getByRole('link', { name: 'Plan', exact: true }).click();
+  await expect(page.locator('#wip')).toBeHidden();
+});
+
+test('the line around the focused chat box is never cut off', async ({ page }) => {
+  await open(page, 'components.html#chat');
+  await page.locator('agentry-chat textarea').click();
+  const ring = await page.locator('agentry-chat agentry-composer').evaluate((box: Element) => { const s = getComputedStyle(box); return parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth); });
+  expect(ring).toBeLessThanOrEqual(0);
+});
+
 for (const name of names) {
   test(`the ${name} page works, in light, dark and on a phone`, async ({ page, browserName }) => {
     for (const [query, width] of [['', 1280], ['?scheme=dark&accent=rust', 1280], ['', 390]] as const) {

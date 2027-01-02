@@ -65,6 +65,7 @@ function address() {
   for (const a of document.querySelectorAll('#menu a')) a.href = `#${a.dataset.name}${q.size ? `?${q}` : ''}`;
 }
 
+const wip = (text) => el('span', { className: 'wip', title: 'Work in progress' }, text);
 const number = (text, min, max, or) => (text !== null && text !== '' && +text >= min && +text <= max ? +text : or);
 function read() {
   const [name, query = ''] = location.hash.slice(1).split('?'), q = new URLSearchParams(query);
@@ -117,6 +118,7 @@ function open(next) {
   run();
   document.title = `${now.title} – agentry-ui`;
   $('#title').textContent = now.title;
+  $('#wip').hidden = !now.wip;
   $('#about').textContent = now.text;
   for (const a of document.querySelectorAll('#menu a')) { if (a.dataset.name === now.name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   build();
@@ -151,7 +153,7 @@ function replay() {
 }
 
 // The menu, the style controls and the code tabs stay; only their content changes.
-for (const group of new Set(COMPONENTS.map((c) => c.group))) $('#menu').append(el('section', {}, el('h2', {}, group), el('ul', {}, ...COMPONENTS.filter((c) => c.group === group).map((c) => el('li', {}, el('a', { href: `#${c.name}`, 'data-name': c.name }, c.title))))));
+for (const group of new Set(COMPONENTS.map((c) => c.group))) $('#menu').append(el('section', {}, el('h2', {}, group), el('ul', {}, ...COMPONENTS.filter((c) => c.group === group).map((c) => el('li', {}, el('a', { href: `#${c.name}`, 'data-name': c.name }, c.title, c.wip ? wip('WIP') : ''))))));
 $('#accents').append(...Object.entries(ACCENTS).map(([name, value]) => el('button', { type: 'button', value, title: name, 'aria-label': name, className: `accent ${name.toLowerCase()}`, onclick: () => { style.accent = value; restyle(); write(); } })));
 for (const k of ['radius', 'space']) $(`#${k}`).addEventListener('input', (e) => { style[k] = +e.target.value; restyle(); write(); });
 $('#shadow').addEventListener('change', (e) => { style.shadow = e.target.checked; restyle(); write(); });

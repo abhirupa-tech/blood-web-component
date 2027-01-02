@@ -20,7 +20,7 @@ await refund({ order: 1042, amount: 40 });
  * `stream` names the text property that Replay sends in pieces.
  */
 export const COMPONENTS = [
-  { group: 'Conversation', name: 'chat', title: 'Chat', text: 'A complete conversation in one tag. Your app keeps the connection to the agent.', tall: true,
+  { group: 'Conversation', name: 'chat', title: 'Chat', wip: true, text: 'A complete conversation in one tag. Your app keeps the connection to the agent.', tall: true,
     props: { placeholder: 'Ask about an order', suggestions: ['Refund order 1042', 'Where is my order?'] },
     on: { 'agentry-send': 'sendToAgent(event.detail.text)' }, keys: 'Enter sends, and Shift+Enter adds a line. Stop can be reached with Tab.' },
   { group: 'Conversation', name: 'thread', title: 'Thread', text: 'Follows new text while you read along, and stays put when you scroll up.', tall: true, props: { label: 'Order 1042' },

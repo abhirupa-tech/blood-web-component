@@ -6,7 +6,7 @@ export interface Draft { text: string; files: File[] }
 
 const css = `
 ${iconCss}:host { color: var(--_ink); background: var(--_card); border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: calc(var(--_radius) * 1.375); box-shadow: var(--agentry-shadow, none); cursor: text; }
-:host(:focus-within) { border-color: var(--_accent); outline: 1px solid var(--_accent); }
+:host(:focus-within) { border-color: var(--_accent); outline: 2px solid var(--_accent); outline-offset: -2px; } /* inside, so no parent can cut it off */
 textarea:focus-visible { outline: 0; }
 .row { display: flex; align-items: flex-end; gap: .25em; padding: .4em; }
 textarea { flex: 1; min-inline-size: 0; block-size: auto; max-block-size: 14em; padding: .35em .6em; border: 0; outline: 0; resize: none; field-sizing: content; font-size: .9375em; line-height: 1.45; }
