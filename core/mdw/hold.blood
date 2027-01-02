@@ -1,0 +1,276 @@
+namespace mdw
+
+// While a document streams, its end can be half a piece of markup: `**bo`, `[the](https://e`, or a lone
+// `-` that may become a list, a rule or a heading. Showing that now would mean taking it back later.
+// These functions find where such an end begins, so that the page stops before it. Nothing is held for
+// good: markup that never closes is text once its block or the document ends.
+
+/// How much of `src` to parse. Leaves out a last line of which the meaning is still open: only markers
+/// so far, or the start of a code fence.
+priv fn whole_lines(src: [u8]) -> u64 {
+    let start = line_start(src, src.len)
+    let i = start
+    while i < src.len {
+        let c = src[i]
+        if (c == '`' || c == '~') && run(src, i) >= 3 {
+            // An opening fence can't have a backtick after it on its line.
+            let after = i + run(src, i)
+            return if c == '`' && std.bytes.find_byte(src, after, src.len, '`') < src.len { src.len } else { start }
+        }
+        if c >= '0' && c <= '9' {
+            let from = i
+            while i < src.len && i - from < 9 && src[i] >= '0' && src[i] <= '9' { i += 1 }
+            if i == src.len { return start }
+            if src[i] != '.' && src[i] != ')' { return src.len }
+            i += 1
+            if i < src.len && !blank(src[i]) { return src.len }
+            continue
+        }
+        if !blank(c) && !is_marker(c) { return src.len }
+        i += 1
+    }
+    start
+}
+
+priv fn is_marker(c: u8) -> bool {
+    match c { '>' | '-' | '+' | '*' | '=' | '_' | '#' | '~' | '`' | ':' | '|' => true, _ => false }
+}
+
+priv fn blank(c: u8) -> bool { c == ' ' || c == '\t' || c == '\n' || c == '\r' }
+
+/// Where the line that ends at `end` starts.
+priv fn line_start(s: [u8], end: u64) -> u64 {
+    let i = end
+    while i > 0 && s[i - 1] != '\n' { i -= 1 }
+    i
+}
+
+/// Where the last line with text starts. A block that reaches it can still grow. After an empty line
+/// nothing can, which the end of the source stands for.
+priv fn growing_from(src: [u8]) -> u64 {
+    if src.len == 0 { return 0 }
+    let start = line_start(src, src.len)
+    if start < src.len { return start }
+    let last = line_start(src, src.len - 1)
+    for c in src[last..src.len] { if !blank(c) && c != '>' { return last } }
+    src.len
+}
+
+/// Equal characters in a row from `at`.
+priv fn run(s: [u8], at: u64) -> u64 {
+    let i = at
+    while i < s.len && s[i] == s[at] { i += 1 }
+    i - at
+}
+
+/// A run of `*`, `_` or `~`.
+priv struct Mark { priv c: u8, priv at: u64, priv size: u64, priv left: u64, priv opens: bool, priv closes: bool }
+priv struct Bracket { priv at: u64, priv image: bool, priv marks: u64 }
+
+priv enum Target { Whole { end: u64 }, Open, Not }
+
+/// How much of `s`, the text of a block that can still grow, to show. `table`: its last line may turn
+/// out to be the heading of a table.
+priv fn settled(s: [u8], table: bool) -> u64 {
+    let end = s.len
+    let marks: Vec<Mark> = []
+    let brackets: Vec<Bracket> = []
+    let no_links: u64 = 0 // brackets below this can't be links, because they contain one
+    let pipe = s.len
+    let i: u64 = 0
+    while i < s.len {
+        let c = s[i]
+        if c == '\\' {
+            if i + 1 == s.len { end = i; break }
+            i += 2
+        } else if c == '\n' {
+            pipe = s.len
+            i += 1
+        } else if c == '|' {
+            if pipe == s.len { pipe = i }
+            i += 1
+        } else if c == '`' {
+            let n = run(s, i)
+            let j = i + n
+            while j < s.len {
+                j = std.bytes.find_byte(s, j, s.len, '`')
+                if j == s.len { break }
+                let m = run(s, j)
+                j += m
+                if m == n { n = 0; break }
+            }
+            if n > 0 { end = i; break }
+            i = j
+        } else if c == '<' {
+            // Only an address in angle brackets matters: other tags are shown as text.
+            let j = i + 1
+            while j < s.len && !blank(s[j]) && s[j] != '<' && s[j] != '>' { j += 1 }
+            if j == s.len && (i + 1 == s.len || letter(s[i + 1])) { end = i; break }
+            let address = j < s.len && s[j] == '>' && (std.bytes.find_byte2(s, i, j, ':', '@') < j)
+            i = if address { j + 1 } else { i + 1 }
+        } else if c == '&' {
+            let j = i + 1
+            while j < s.len && j - i < 33 && (s[j] == '#' || letter(s[j]) || digit(s[j])) { j += 1 }
+            if j == s.len { end = i; break }
+            i = j
+        } else if c == '!' {
+            if i + 1 == s.len { end = i; break }
+            if s[i + 1] == '[' {
+                brackets.push(Bracket { at: i, image: true, marks: marks.len() })
+                i += 1
+            }
+            i += 1
+        } else if c == '[' {
+            brackets.push(Bracket { at: i, image: false, marks: marks.len() })
+            i += 1
+        } else if c == ']' {
+            i += 1
+            if brackets.try_pop() is .Some(b) {
+                let can = b.image || brackets.len() >= no_links
+                no_links = std.num.min(no_links, brackets.len())
+                if can {
+                    if i == s.len { end = b.at; break }
+                    // `[name]: address` is a definition, which isn't shown at all.
+                    if b.at == 0 && s[i] == ':' && std.bytes.find_byte(s, i, s.len, '\n') == s.len { return 0 }
+                    if s[i] == '[' && std.bytes.find_byte(s, i, s.len, ']') + 1 >= s.len { end = b.at; break }
+                    if s[i] == '(' {
+                        match target(s, i + 1) {
+                            .Open => { end = b.at; break }
+                            .Whole { end: after } => {
+                                i = after
+                                while marks.len() > b.marks { let _ = marks.try_pop() }
+                                if !b.image { no_links = brackets.len() }
+                            }
+                            .Not => (),
+                        }
+                    }
+                }
+            }
+        } else if c == '*' || c == '_' || c == '~' {
+            let n = run(s, i)
+            if mark(s, i, n) is .Some(m) { marks.push(m) }
+            i += n
+        } else { i += 1 }
+    }
+    for k in 0..brackets.len() {
+        if brackets[k].image || k >= no_links { end = std.num.min(end, brackets[k].at); break }
+    }
+    if table && pipe < s.len {
+        let start = line_start(s, pipe)
+        let only = true
+        for b in s[start..pipe] { if !blank(b) { only = false } }
+        end = std.num.min(end, if only { start } else { pipe })
+    }
+    std.num.min(end, unclosed(marks.view_of(), end, s.len))
+}
+
+/// Where the first mark before `end` that is still open starts.
+priv fn unclosed(marks: [Mark], end: u64, len: u64) -> u64 {
+    let open: Vec<Mark> = []
+    for k in 0..marks.len {
+        let m = marks[k]
+        if m.at >= end { break }
+        if m.closes {
+            // Far more than real text nests. The limit keeps hostile text from taking quadratic time.
+            let j = open.len()
+            let low = if j > 64 { j - 64 } else { 0u64 }
+            while m.left > 0 && j > low {
+                let o = open[j - 1]
+                let fits = o.c == m.c && (if m.c == '~' { o.left == m.left }
+                    else { !((o.closes || m.opens) && (o.size + m.size) % 3 == 0 && !(o.size % 3 == 0 && m.size % 3 == 0)) })
+                if !fits { j -= 1; continue }
+                let used = if m.c == '~' { m.left } else if o.left >= 2 && m.left >= 2 { 2u64 } else { 1u64 }
+                while open.len() >= j { let _ = open.try_pop() }
+                m.left -= used
+                o.left -= used
+                if o.left > 0 { open.push(o) } else { j -= 1 }
+            }
+        }
+        // What is left of a run at the very end may belong to what comes next.
+        if m.left > 0 && (m.opens || m.at + m.size == len) {
+            m.at += m.size - m.left
+            open.push(m)
+        }
+    }
+    if open.len() > 0 { open[0].at } else { end }
+}
+
+/// Whether a run of `n` marks can open or close, by the rules of CommonMark.
+priv fn mark(s: [u8], at: u64, n: u64) -> Option<Mark> {
+    let c = s[at]
+    if c == '~' && n > 2 { return .None }
+    let after = at + n
+    let space_before = at == 0 || blank(s[at - 1])
+    let sign_before = !space_before && sign(s, char_start(s, at - 1))
+    if after == s.len {
+        // What follows decides whether this closes, except directly after a letter.
+        let closes = c != '_' && !space_before && !sign_before
+        return .Some(Mark { c, at, size: n, left: n, opens: false, closes })
+    }
+    let space_after = blank(s[after])
+    let sign_after = !space_after && sign(s, after)
+    let left = !space_after && (!sign_after || space_before || sign_before)
+    let right = !space_before && (!sign_before || space_after || sign_after)
+    let opens = if c == '_' { left && (!right || sign_before) } else { left }
+    let closes = if c == '_' { right && (!left || sign_after) } else { right }
+    // "2*3" and "about ~5" are far more common than marks around numbers.
+    if digit(s[after]) && n == 1 && (c == '~' || (c == '*' && at > 0 && digit(s[at - 1]))) { opens = false }
+    if !opens && !closes { return .None }
+    .Some(Mark { c, at, size: n, left: n, opens, closes })
+}
+
+priv fn digit(c: u8) -> bool { c >= '0' && c <= '9' }
+priv fn letter(c: u8) -> bool { (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') }
+
+priv fn char_start(s: [u8], at: u64) -> u64 {
+    let i = at
+    while i > 0 && (s[i] & 0xC0u8) == 0x80u8 { i -= 1 }
+    i
+}
+
+/// Punctuation or a symbol. Outside ASCII this goes by the blocks they are in.
+priv fn sign(s: [u8], at: u64) -> bool {
+    let c = s[at]
+    if c < 0x80u8 { return c > ' ' && !digit(c) && !letter(c) }
+    let next = if at + 1 < s.len { s[at + 1] } else { 0u8 }
+    (c == 0xC2u8 && next >= 0xA1u8) || c == 0xE2u8 || (c == 0xE3u8 && next == 0x80u8) || (c == 0xEFu8 && next == 0xBCu8) || (c == 0xF0u8 && next == 0x9Fu8)
+}
+
+/// Reads a link's address and title from just after its `(`.
+priv fn target(s: [u8], at: u64) -> Target {
+    let i = spaces(s, at)
+    if i == s.len { return .Open }
+    if s[i] == '<' {
+        i = std.bytes.find_byte2(s, i, s.len, '>', '\n')
+        if i == s.len { return .Open }
+        if s[i] == '\n' { return .Not }
+        i += 1
+    } else {
+        let deep: u64 = 0
+        while i < s.len && !blank(s[i]) {
+            if s[i] == '\\' { i += 1 }
+            else if s[i] == '(' { deep += 1 }
+            else if s[i] == ')' { if deep == 0 { break }; deep -= 1 }
+            i += 1
+        }
+        if i >= s.len { return .Open }
+        if deep > 0 { return .Not }
+    }
+    let next = spaces(s, i)
+    if next == s.len { return .Open }
+    if s[next] == ')' { return .Whole { end: next + 1 } }
+    if next == i { return .Not }
+    let close = match s[next] { '"' => '"', '\'' => '\'', '(' => ')', _ => return .Not }
+    i = next + 1
+    while i < s.len && s[i] != close { i += if s[i] == '\\' { 2u64 } else { 1u64 } }
+    if i >= s.len { return .Open }
+    i = spaces(s, i + 1)
+    if i == s.len { return .Open }
+    if s[i] == ')' { .Whole { end: i + 1 } } else { .Not }
+}
+
+priv fn spaces(s: [u8], at: u64) -> u64 {
+    let i = at
+    while i < s.len && blank(s[i]) { i += 1 }
+    i
+}

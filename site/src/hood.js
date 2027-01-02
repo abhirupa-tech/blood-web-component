@@ -78,7 +78,7 @@ const row = (cells, pick) => {
   return r;
 };
 const light = (pick) => { hot = new Set(pick ? scene.things.filter(pick) : []); draw(); };
-const grid = (head, rows) => el('div', { className: 'scroll', tabindex: '0', role: 'region', 'aria-label': 'Details' }, el('table', {}, el('thead', {}, el('tr', {}, ...head.map((h) => el('th', { scope: 'col' }, h)))), el('tbody', {}, ...rows)));
+const grid = (head, rows) => el('table', {}, el('thead', {}, el('tr', {}, ...head.map((h) => el('th', { scope: 'col' }, h)))), el('tbody', {}, ...rows));
 
 const TELL = [
   () => [line(count(pieces(text).length, 'piece'), `with ${count([...text].length, 'character')}`), el('p', { className: 'chips' }, ...pieces(text).map((p) => el('code', {}, p.replaceAll('\n', '↵'))))],
@@ -112,6 +112,10 @@ function tell() {
   $('#back').disabled = step === 0;
   $('#next').disabled = step === STEPS.length - 1;
   readout.replaceChildren(...TELL[step]());
+  readout.scrollTop = 0;
+  // The row of steps scrolls sideways where it doesn't fit. This never moves the page itself.
+  const row = $('#steps'), now = row.children[step];
+  row.scrollTo({ left: now.offsetLeft - (row.clientWidth - now.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' });
 }
 
 function load(value) {
@@ -140,7 +144,7 @@ $('#play').addEventListener('click', () => ($('#play').getAttribute('aria-presse
 const own = $('#own');
 own.maxLength = LIMIT;
 own.value = SAMPLE;
-$('#own-form').addEventListener('submit', (e) => { e.preventDefault(); if (!own.value.trim()) return own.focus(); stop(); load(own.value); camera = null; go(0, { jump: true }); canvas.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); });
+$('#own-form').addEventListener('submit', (e) => { e.preventDefault(); if (!own.value.trim()) return own.focus(); stop(); $('#own-form').parentElement.open = false; $('#under-the-hood summary').focus({ preventScroll: true }); load(own.value); camera = null; go(0, { jump: true }); canvas.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); });
 $('#own-reset').addEventListener('click', () => { own.value = SAMPLE; $('#own-form').requestSubmit(); });
 
 canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());

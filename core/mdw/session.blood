@@ -18,13 +18,14 @@ pub fn c_open() -> u64 {
 }
 
 /// Adds `chunk` to the source and writes the patch. Returns the bytes needed: when that is more
-/// than `out` holds, call `wc_md_read` with a larger buffer.
+/// than `out` holds, call `wc_md_read` with a larger buffer. With `more` other than 0 the document isn't
+/// finished, so unfinished markup at its end waits. To show it, append nothing with `more` at 0.
 @export("wc_md_append")
-pub fn c_append(h: u64, chunk: [u8], mut out: [u8]) -> i64 {
+pub fn c_append(h: u64, chunk: [u8], more: u32, mut out: [u8]) -> i64 {
     let .Some(s) = std.hot.try_box_take<Session>(h) else { return NO_SESSION }
     s.src.push_bytes(chunk)
     s.new.clear(wire.output_limit(s.src.len()))
-    build(s.src.view_of(), mut s.new)
+    build(s.src.view_of(), more != 0, mut s.new)
     wire.write_patch(s.old, s.new, mut s.patch)
     std.mem.swap(mut s.old, mut s.new)
     let n = wire.answer(s.patch.view_of(), mut out)

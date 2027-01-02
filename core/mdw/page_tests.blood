@@ -2,7 +2,7 @@ namespace mdw
 
 priv fn show(src: str) -> str {
     let page = wire.Page.new(1_000_000)
-    build(src, mut page)
+    build(src, false, mut page)
     page.outline()
 }
 
@@ -50,7 +50,7 @@ test "a wide header over short rows can't multiply the page" {
     src.push_str("\n")
     for _ in 0..2000u64 { src.push_str("|x\n") }
     let page = wire.Page.new(wire.output_limit(src.len()))
-    build(src.view_of(), mut page)
+    build(src.view_of(), false, mut page)
     assert page.count() < 40_000
 }
 
@@ -59,7 +59,7 @@ test "deep nesting is flattened and stays balanced" {
     for _ in 0..500u64 { src.push_str("> ") }
     src.push_str("x")
     let page = wire.Page.new(1_000_000)
-    build(src.view_of(), mut page)
+    build(src.view_of(), false, mut page)
     assert page.count() == 2 * wire.MAX_NEST + 1
 }
 

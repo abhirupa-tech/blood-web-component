@@ -1,6 +1,6 @@
 import { Builder, type Pending } from './shell/builder.ts';
 import { AgentryElement, define, h, nextFrame } from './shell/element.ts';
-import { Fade, Spring, still, stop } from './shell/flow.ts';
+import { Fade, Spring, still, wordEnd } from './shell/flow.ts';
 import { activateLink, linkCss, watchLinks } from './shell/links.ts';
 import { current, loadModule } from './shell/loader.ts';
 import type { Module } from './shell/memory.ts';
@@ -15,8 +15,6 @@ const MAX_SOURCE = 2 * 1024 * 1024;
 
 /** How hard the springs pull, per second: text stays about 0.15 s behind while it arrives, and catches up faster at the end. */
 const FOLLOW = 13, CATCH_UP = 26, FADE = 11;
-/** Unfinished markup is held back for at most this long, in milliseconds. */
-const HOLD = 500;
 
 const css = `
 :host { font-size: .9375em; line-height: 1.6; }
@@ -76,7 +74,7 @@ export class AgentryMarkdown extends AgentryElement {
   #ink = new Spring();
   #fade = new Fade();
   #time = 0;
-  #held = 0;
+  #shown = 0; // letters on the page
   #retry = () => this.retry();
 
   constructor() {
@@ -125,7 +123,7 @@ export class AgentryMarkdown extends AgentryElement {
     this.#schedule();
   }
 
-  /** Ends the stream: the last block's links and citations become active. */
+  /** Ends the stream: unfinished Markdown, hidden until now, shows as text, and the last block's links and citations become active. */
   finish(): void {
     if (!this.#streaming) return;
     if (this.#flowing() && this.#edge < this.#source.length) { this.#ending = true; return this.#schedule(); }
@@ -195,10 +193,10 @@ export class AgentryMarkdown extends AgentryElement {
   #flowing(): boolean { return this.#smooth && this.isConnected && !still(); }
 
   /** Everything received may be shown. */
-  #jump(): void { this.#edge = this.#source.length; this.#flow.rest(this.#edge); this.#ink.rest(this.#edge); }
+  #jump(): void { this.#edge = this.#source.length; this.#flow.rest(this.#edge); }
 
   /** Ends the fading. */
-  #settle(): void { this.#fade.clear(); this.#ink.rest(this.#edge); this.#content.classList.remove('live'); this.#time = 0; }
+  #settle(): void { this.#fade.clear(); this.#ink.rest(this.#shown); this.#content.classList.remove('live'); this.#time = 0; }
 
   /** One frame: lets a little more text in, and darkens what is already there. */
   #step(): void {
@@ -214,17 +212,16 @@ export class AgentryMarkdown extends AgentryElement {
     this.#time = now;
     const before = this.#edge;
     const want = Math.ceil(this.#flow.move(all, this.#ending ? CATCH_UP : FOLLOW, seconds) - 0.01);
-    if (want > before) this.#edge = stop(this.#source, before, want, this.#ending);
-    // An agent can pause in the middle of a bold word. Don't keep that to ourselves for long.
-    if (this.#edge > before || want <= before) this.#held = now;
-    else if (now - this.#held > HOLD) this.#edge = Math.min(want, all);
+    if (want > before) this.#edge = wordEnd(this.#source, want);
     if (!this.#content.classList.contains('live')) {
       this.#content.classList.add('live');
+      this.#ink.rest(this.#shown);
       for (const name of ['--_text', '--_base']) this.#content.style.setProperty(name, getComputedStyle(this.#content).color);
     }
     if (this.#edge > before || !this.#session) this.#flush();
     if (this.#ending && this.#edge === all) { this.#streaming = this.#ending = false; this.#flush(); this.#content.ariaBusy = 'false'; }
-    const faint = this.#edge - this.#ink.move(this.#edge, FADE, seconds);
+    // Blood holds back unfinished markup, so count what it let through.
+    const faint = this.#shown - this.#ink.move(this.#shown, FADE, seconds);
     this.#fade.draw(this.#content, faint);
     if (this.#edge < all || faint >= 1) this.#schedule();
     else if (!this.#streaming) this.#settle();
@@ -269,14 +266,16 @@ export class AgentryMarkdown extends AgentryElement {
         this.#plain = null;
         this.#builder.clear();
       }
-      if (chunk) {
+      // At the end Blood is called even without new text, to let out what it held back.
+      if (chunk || !this.#streaming) {
         const bytes = new TextEncoder().encode(chunk);
         this.#bytes += bytes.length;
         if (this.#bytes > MAX_SOURCE) return this.#tooLong();
-        const cut = module.run('wc_md_append', [this.#session], [bytes], [], 'wc_md_read', (out) => this.#builder.apply(out, this.#streaming));
+        const cut = module.run('wc_md_append', [this.#session], [bytes], [+this.#streaming], 'wc_md_read', (out) => this.#builder.apply(out, this.#streaming));
         this.#waiting = this.#waiting.slice(split);
         if (cut) this.#say('The rest of this message is not shown because it expands into too much content.');
       } else this.#builder.settle(this.#streaming);
+      this.#shown = this.#content.textContent!.length;
       // A finished document needs no session. More text would start a new one.
       if (!this.#streaming) { const left = this.#waiting; this.#close(); this.#waiting = left; }
     } catch (error) {
@@ -307,6 +306,7 @@ export class AgentryMarkdown extends AgentryElement {
     }
     const shown = this.#plain.length;
     if (shown < this.#source.length) this.#plain.appendData(this.#source.slice(shown));
+    this.#shown = this.#source.length;
   }
 
   #say(text: string): void {

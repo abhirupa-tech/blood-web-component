@@ -1,0 +1,93 @@
+namespace mdw
+
+/// The page while more text may still arrive.
+priv fn live(src: str) -> str {
+    let page = wire.Page.new(1_000_000)
+    build(src, true, mut page)
+    page.outline()
+}
+
+test "ordinary text flows" {
+    assert live("Hello wor") == "<1>Hello wor</>"
+    assert live("# Hi the") == "<2>Hi the</>"
+    assert live("2 * 3 is 6, 2*3 too, a_b_c, a < b, AT&T is, 5~6") == "<1>2 * 3 is 6, 2*3 too, a_b_c, a < b, AT&T is, 5~6</>"
+    assert live("arr[0] and [1] here (so") == "<1>arr[0] and [1] here (so</>"
+}
+
+test "open marks wait for their end" {
+    assert live("Hi **bo") == "<1>Hi </>"
+    assert live("Hi **bold*") == "<1>Hi </>"
+    assert live("Hi **bold**") == "<1>Hi <22>bold</></>"
+    assert live("Hi *") == "<1>Hi </>"
+    assert live("Hi *a **b** c") == "<1>Hi </>"
+    assert live("Hi *a **b** c* d") == "<1>Hi <21>a <22>b</> c</> d</>"
+    assert live("Hi _a_") == "<1>Hi </>"
+    assert live("Hi _a_ b") == "<1>Hi <21>a</> b</>"
+    assert live("Hi ~~a~") == "<1>Hi </>"
+    assert live("Hi `a *b") == "<1>Hi </>"
+    assert live("Hi ``a` b`` c") == "<1>Hi <24>a` b</> c</>"
+}
+
+test "a closing mark that the next letter could undo waits" {
+    assert live("Hi **a.**") == "<1>Hi </>"
+    assert live("Hi **a.** b") == "<1>Hi <22>a.</> b</>"
+}
+
+test "links and images wait for their address" {
+    assert live("See [the") == "<1>See </>"
+    assert live("See [the]") == "<1>See </>"
+    assert live("See [the](https://e.te") == "<1>See </>"
+    assert live("See [the](/x \"a b") == "<1>See </>"
+    assert live("See [the](/x) n") == "<1>See <25|/x^>the</> n</>"
+    assert live("See [the](not a link") == "<1>See [the](not a link</>"
+    assert live("See !") == "<1>See </>"
+    assert live("See ![a](/i") == "<1>See </>"
+    assert live("See [*a](/x) b") == "<1>See <25|/x^>*a</> b</>"
+    assert live("See *a [b* c](/x) d") == "<1>See </>"
+    assert live("See <https://e.te") == "<1>See </>"
+    assert live("See [the][b]") == "<1>See </>"
+    assert live("[a]: ") == ""
+}
+
+test "escapes and character references wait for their last letter" {
+    assert live("a\\") == "<1>a</>"
+    assert live("a &am") == "<1>a </>"
+    assert live("a &amp; b") == "<1>a & b</>"
+}
+
+test "a line of bare markers waits for what it marks" {
+    assert live("Hi\n-") == "<1>Hi</>"
+    assert live("Hi\n\n##") == "<1>Hi</>"
+    assert live("Hi\n\n1") == "<1>Hi</>"
+    assert live("Hi\n\n1. ") == "<1>Hi</>"
+    assert live("> -") == ""
+    assert live("Hi\n---\n") == "<3>Hi</>"
+    assert live("2024 was") == "<1>2024 was</>"
+}
+
+test "code fences wait for their line to end" {
+    assert live("``") == ""
+    assert live("```p") == ""
+    assert live("```py\nx = 1\n``") == "<12><13|py>x = 1\n</></>"
+    assert live("```py\na *b") == "<12><13|py>a *b\n</></>"
+}
+
+test "a table arrives a row at a time, once the line under its heading is there" {
+    assert live("Hi\n\n| a | b") == "<1>Hi</>"
+    assert live("| a | b |\n| --") == ""
+    assert live("| a |\n|---|\n| x **b") == "<14><15><16><18><19>a</></></></></>"
+    assert live("| a |\n|---|\n| *x |\n") == "<14><15><16><18><19>a</></></><17><18><20>*x</></></></></>"
+}
+
+test "marks inside quotes and lists wait too" {
+    assert live("> a **b") == "<8><1>a </></>"
+    assert live("- a\n- b `c") == "<9><11>a</><11>b </></>"
+    assert live("- [") == "<9><11></></>"
+}
+
+test "marks that never close show once their block ends" {
+    assert live("a *b\n\nc") == "<1>a *b</><1>c</>"
+    assert live("a *b\n\n") == "<1>a *b</>"
+    assert live("# a *b\n") == "<2>a *b</>"
+    assert show("a **b [c `d") == "<1>a **b [c `d</>"
+}
