@@ -46,7 +46,7 @@
               "kind": "method",
               "name": "finish",
               "parameters": [],
-              "description": "Ends the stream. The last block’s links and citations become active."
+              "description": "Ends the stream. Markdown that was still unfinished, and hidden until now, shows as text, and the last block’s links and citations become active."
             },
             {
               "kind": "method",

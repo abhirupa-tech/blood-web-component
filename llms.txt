@@ -6,7 +6,7 @@ Import one element per file: `import 'agentry-ui/markdown'` defines `<agentry-ma
 
 ## Elements
 
-- `agentry-ui/markdown`, `<agentry-markdown>`: `value`, or `append(chunk)` then `finish()` for streams
+- `agentry-ui/markdown`, `<agentry-markdown>`: `value`, or `append(chunk)` then `finish()` for streams; unfinished Markdown at the end stays hidden until the rest arrives or `finish()` is called
 - `agentry-ui/sources`, `<agentry-sources>`: `sources`, a list of `{ id, title, url }`
 - `agentry-ui/diff`, `<agentry-diff>`: `oldText`, `newText`, `mode` (`unified` or `split`)
 - `agentry-ui/reasoning`, `<agentry-reasoning>`: `value`, or `append(chunk)` then `finish()`
