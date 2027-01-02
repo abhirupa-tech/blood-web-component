@@ -11,12 +11,22 @@
 <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 <script type="module" src="landing.js"></script>
+<script type="module" src="hood.js"></script>
 </head>
 <body>
 <div class="page">
-<header class="top"><a class="logo" href="./"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="15"/><path d="M9 11h12M9 15h8M9 19h5"/></svg>agentry-ui</a><nav aria-label="Main"><a href="#components">Components</a><a href="#race">Live test</a><a href="under-the-hood.html">Under the hood</a><a href="https://github.com/abhirupa-tech/agentry-ui-web">GitHub</a></nav></header>
+<header class="top"><a class="logo" href="./"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="15"/><path d="M9 11h12M9 15h8M9 19h5"/></svg>agentry-ui</a><nav aria-label="Main"><a href="#under-the-hood">Under the hood</a><a href="#components">Components</a><a href="#race">Live test</a><a href="https://github.com/abhirupa-tech/agentry-ui-web">GitHub</a></nav></header>
 <main>
 <section class="hero"><h1>Faster, smaller agent interfaces</h1><div><p>Free components for streamed replies, tool calls and approvals. A complete chat is a {{chat}}&nbsp;KB download, in any web stack.</p><p class="go"><a class="button" href="components.html#chat">Try the components</a><span>On npm soon</span></p></div></section>
+
+<section id="under-the-hood" aria-labelledby="hood-title">
+<div class="lead"><h2 id="hood-title">Under the hood</h2><p>Follow one reply from your agent to the page. Drag to look around.</p></div>
+<canvas id="scene" tabindex="0" role="img" aria-label="The letters of the reply as tiles on a table, moving from step to step. The text below says what happens."></canvas>
+<p class="no-3d">Your browser can’t show the 3D view, but the steps and their real values are all below.</p>
+<div class="walk"><button type="button" id="play" class="button" aria-pressed="false">Play</button><ol id="steps"></ol><div class="turn"><button type="button" id="back" class="round" aria-label="Previous step"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button><button type="button" id="next" class="round" aria-label="Next step"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button></div></div>
+<div class="story"><section aria-live="polite"><h3 id="step-title"></h3><p id="step-text"></p></section><section id="readout" aria-label="The real values"></section></div>
+<details class="how"><summary>Try your own text</summary><form id="own-form" class="own"><label for="own">The same engine reads it, here in your browser. Nothing is sent anywhere.</label><textarea id="own" rows="5" spellcheck="false"></textarea><div><button type="submit" class="button">Use this text</button><button type="button" id="own-reset" class="plain">Use the example</button></div></form></details>
+</section>
 
 <section id="components" aria-labelledby="components-title">
 <div class="lead"><h2 id="components-title">Components</h2><p>This is one conversation, taken apart. Approve the refund and watch the rest react.</p></div>
@@ -54,7 +64,6 @@
 <div><h2>7 times faster to show a long reply</h2><dl class="bars"><dt>agentry-ui</dt><dd><span class="bar ours speed"></span><b>32 ms</b></dd><dt>Streamdown</dt><dd><span class="bar"></span>224 ms</dd></dl><p>A 100 KB reply, measured Dec 28, 2026, on a 4-core Intel Xeon</p></div>
 <div><h2>A smaller chat to download</h2><dl class="bars"><dt>agentry-ui</dt><dd><span class="bar ours size"></span><b>{{chat}} KB</b></dd><dt>CopilotKit</dt><dd><span class="bar"></span>710 KB</dd></dl><p>Compressed, without React, measured Jan 2, 2027. CopilotKit does more.</p></div>
 </section>
-<a class="all soft inside" href="under-the-hood.html"><span>See what happens under the hood, in 3D</span><code>text → bytes → instructions → page</code></a>
 </main>
 <footer><p>Free to use, MIT licence</p><p><a href="storybook/">Storybook</a><a href="https://github.com/abhirupa-tech/agentry-ui-web">GitHub</a><a href="licences.txt">Licences</a></p></footer>
 </div>

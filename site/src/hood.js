@@ -161,4 +161,6 @@ new ResizeObserver(() => { if (!scene) return; goal = aim(step); if (performance
 
 load(SAMPLE);
 go(0, { jump: true });
-document.documentElement.dataset.ready = '';
+// Out of sight, it stops, so it never slows down the live test further down.
+new IntersectionObserver(([e]) => { if (!e.isIntersecting && $('#play').getAttribute('aria-pressed') === 'true') stop(); }).observe($('#under-the-hood'));
+$('#under-the-hood').dataset.ready = '';

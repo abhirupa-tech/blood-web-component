@@ -25,7 +25,7 @@ const test = base.extend<{ problems: string[] }>({
 test.skip(!process.env.CI && !existsSync(new URL('../site-dist/index.html', import.meta.url)), 'Build it first: npm run site');
 
 const violations = (page: any) => page.evaluate(async () => (await (globalThis as any).axe.run(document, { iframes: false })).violations.map((v: any) => `${v.id}: ${v.nodes.map((n: any) => `${n.target.join(' ')} ${n.failureSummary}`).slice(0, 3).join(' | ')}`));
-const open = async (page: any, path: string) => { await page.goto(`/site-dist/${path}`); await page.waitForSelector('html[data-ready]'); };
+const open = async (page: any, path: string, ready = 'html[data-ready]') => { await page.goto(`/site-dist/${path}`); await page.waitForSelector(ready); };
 /** Tiles whose component is cut off. The thread and table scroll, so they may be. */
 const cut = (page: any) => page.$$eval('.tile:not(.t-thread, .t-table)', (tiles: Element[]) => tiles.filter((t) => t.scrollHeight > t.clientHeight + 1 || t.firstElementChild!.scrollHeight > t.firstElementChild!.clientHeight + 3).map((t) => t.className));
 const overflow = (page: any) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -76,7 +76,7 @@ test('under the hood: every step shows real values, on a screen and on a phone',
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await open(page, 'under-the-hood.html');
+    await open(page, 'index.html', '#under-the-hood[data-ready]');
     const steps = page.locator('#steps button'), real = page.locator('#readout');
     for (const [i, text] of ['16 pieces', '0 ways out', '20 instructions', 'plain text, not in the list', 'Refund approved', 'instead of'].entries()) {
       await steps.nth(i).click();
@@ -93,10 +93,11 @@ test('under the hood: every step shows real values, on a screen and on a phone',
 
 test('under the hood: your own text goes through the real engine, whatever it is', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await open(page, 'under-the-hood.html');
+  await open(page, 'index.html', '#under-the-hood[data-ready]');
   const odd = ['Hello', '[a]: https://example.com', '```js\nlet a = 1', '| a | b |\n| - | - |\n| 1 | 2 |', '> - 1. deep\n>   - 👩‍💻 ok', '![x](https://example.com/x.png) [y](javascript:alert(1))', 'שלום **עולם**', '-'.repeat(220), 'a\u0000b <iframe src=x>', '文'.repeat(200)];
+  await page.getByText('Try your own text').click();
   for (const text of odd) {
-    await page.getByLabel('Try your own text').fill(text);
+    await page.locator('#own').fill(text);
     await page.getByRole('button', { name: 'Use this text' }).click();
     for (let i = 1; i < 6; i++) { await page.getByRole('button', { name: 'Next step' }).click(); await page.waitForTimeout(30); }
     await expect(page.locator('#step-title')).toHaveText('Only the change moves');
@@ -112,7 +113,7 @@ test('under the hood: your own text goes through the real engine, whatever it is
 
 test('under the hood: without WebGL the steps still work', async ({ page }) => {
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, { apply: (f, self, args) => (args[0] === 'webgl2' ? null : Reflect.apply(f, self, args)) }); });
-  await open(page, 'under-the-hood.html');
+  await open(page, 'index.html', '#under-the-hood[data-ready]');
   await expect(page.locator('.no-3d')).toBeVisible();
   await page.getByRole('button', { name: 'Next step' }).click();
   await expect(page.locator('#readout')).toContainText('0 ways out');

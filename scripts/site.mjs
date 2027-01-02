@@ -20,7 +20,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'race'), { recursive: true });
 mkdirSync(join(out, 'fonts'));
 cpSync(join(root, 'dist'), join(out, 'agentry-ui'), { recursive: true, filter: (f) => !f.includes('/types') }); // the library, exactly as published
-for (const f of ['index.html', 'components.html', 'under-the-hood.html', 'site.css']) writeFileSync(join(out, f), fill(readFileSync(join(site, f), 'utf8')));
+for (const f of ['index.html', 'components.html', 'site.css']) writeFileSync(join(out, f), fill(readFileSync(join(site, f), 'utf8')));
 for (const f of ['icon.svg', 'redirect.js']) cpSync(join(site, f), join(out, f));
 cpSync(join(modules, '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2'), join(out, 'fonts/instrument-sans.woff2'));
 cpSync(join(modules, '@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2'), join(out, 'fonts/dm-mono.woff2'));
