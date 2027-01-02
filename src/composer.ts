@@ -25,7 +25,7 @@ li button { flex: none; display: grid; place-items: center; inline-size: 2em; bl
 @media (forced-colors: active) { li, .row .main { border: 1px solid; } }
 `;
 
-/** A chat box. It never sends anything itself: your app listens for `agentry-send`. */
+/** A chat input. It never sends anything itself: your app listens for `agentry-send`. */
 export class AgentryComposer extends AgentryElement {
   #text = h('textarea', { part: 'input', rows: '1', 'aria-label': 'Message', placeholder: 'Message' });
   #picker = h('input', { type: 'file', multiple: '', hidden: '' });

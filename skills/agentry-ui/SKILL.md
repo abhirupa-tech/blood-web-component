@@ -68,7 +68,7 @@ Send `resume` to your server and check it there again.
 
 ## A whole chat
 
-`<agentry-chat>` is the thread, messages and chat box in one tag. Your app keeps the connection to the agent: it sends what `agentry-send` holds, and passes the agent's AG-UI events to `handle(event)`.
+`<agentry-chat>` is the thread, messages and chat input in one tag. Your app keeps the connection to the agent: it sends what `agentry-send` holds, and passes the agent's AG-UI events to `handle(event)`.
 
 ```js example
 import 'agentry-ui/chat';

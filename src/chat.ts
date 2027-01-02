@@ -16,7 +16,7 @@ import type { UrlPolicy } from './shell/policy.ts';
 export interface ToolView { name: string; status: string; args: unknown; result: unknown }
 
 const css = `
-:host { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; gap: calc(var(--_space) * .75); contain: layout style; } /* the chat box's shadow reaches past the edge */
+:host { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; gap: calc(var(--_space) * .75); contain: layout style; } /* the chat input's shadow reaches past the edge */
 agentry-suggestions, agentry-composer { flex: none; }
 .failed { margin: 0; font-size: .875em; color: var(--_danger); }
 `;
@@ -83,7 +83,7 @@ export class AgentryChat extends AgentryElement {
     this.working = false;
   }
 
-  /** Suggested prompts. Picking one fills the chat box, for the person to check and send. */
+  /** Suggested prompts. Picking one fills the chat input, for the person to check and send. */
   get suggestions(): readonly string[] { return this.#suggestions.suggestions; }
   set suggestions(list: readonly string[]) { this.#suggestions.suggestions = list; this.#suggestions.hidden ||= this.working; }
 

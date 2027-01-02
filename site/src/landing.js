@@ -3,7 +3,7 @@ import './agentry-ui/index.js';
 import { $, el, latest, type } from './dom.js';
 import './race.js';
 
-const TEXT = 'The order arrived 12 days ago, so it can be refunded [1].';
+const TEXT = '### Order 1042 can be refunded\n\nIt arrived **12 days ago**, and returns are open for 30 days [1].\n\n| Item | Paid |\n| --- | ---: |\n| Coat hook | €25 |\n| Tea set | €15 |\n\nThe full **€40** goes back to the original card.';
 const SOURCES = [{ id: '1', title: 'Returns policy', url: 'https://example.com/returns' }, { id: '2', title: 'Order 1042', url: 'https://shop.example.com/orders/1042' }];
 const set = (id, props) => Object.assign($(`#${id}`), props);
 const streaming = latest();
@@ -19,7 +19,7 @@ set('reasoning', { value: 'The order is 12 days old and returns are open for 30.
 set('suggestions', { suggestions: ['Refund order 1042', 'Where is my order?', 'Change the address', 'Talk to a person'] });
 $('#suggestions').addEventListener('agentry-suggest', (e) => { const box = $('#composer'); box.value = e.detail.text; box.focus({ preventScroll: true }); });
 set('message', { from: 'user' });
-set('composer', { placeholder: 'Ask about an order' });
+set('composer', { placeholder: 'Ask about an order', attach: true });
 $('#composer').addEventListener('agentry-send', (e) => { said = e.detail.text; ask(); });
 set('diff', { oldText: 'client: orders\nretries: 1\ntimeout: 30\nregion: eu\n', newText: 'client: orders\nretries: 3\ntimeout: 60\nregion: eu\n' });
 set('json', { value: { order: { id: 1042, paid: 40, card: true }, returns: { days: 30 } } });

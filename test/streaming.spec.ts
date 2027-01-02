@@ -14,6 +14,7 @@ test('any chunking ends in the same page as setting the value', async ({ strict:
     // Render synchronously instead of once a frame, so thousands of steps finish quickly.
     let due: (() => void) | null = null;
     globalThis.requestAnimationFrame = (f) => { due = () => f(0); return 0; };
+    el.smooth = false; // text shows as it arrives, so each step can be compared
     const out: unknown[] = [];
     let steps = 0;
     for (const doc of docs) {
@@ -84,6 +85,7 @@ test('selection, scroll and nodes survive while text streams in', async ({ stric
     const frame = () => new Promise(requestAnimationFrame);
     const el = document.querySelector('agentry-markdown')!;
     el.reset();
+    el.smooth = false;
     el.append('first paragraph\n\nsecond grows');
     await frame(); await frame();
     const content = el.shadowRoot!.querySelector('.content')!;
@@ -98,7 +100,7 @@ test('text appended after finish() keeps what came before', async ({ strict: pag
   await mount(page, 'markdown', 'agentry-markdown', { value: '# a\n\nb' });
   await settled(page);
   await page.evaluate(() => { const el = document.querySelector('agentry-markdown')!; el.append('c'); el.finish(); });
-  expect(await html(page)).toBe('<h1>a</h1><p>bc</p>');
+  await expect.poll(() => html(page)).toBe('<h1>a</h1><p>bc</p>');
 });
 
 test('moving the element keeps its content', async ({ strict: page }) => {
@@ -106,11 +108,56 @@ test('moving the element keeps its content', async ({ strict: page }) => {
   await page.evaluate(() => { const el = document.querySelector('agentry-markdown')!; el.append('# a'); });
   await settled(page);
   await page.evaluate(() => { const el = document.querySelector('agentry-markdown')!; const s = document.createElement('section'); document.body.append(s); s.append(el); el.append('b'); el.finish(); });
-  expect(await html(page)).toBe('<h1>ab</h1>');
+  await expect.poll(() => html(page)).toBe('<h1>ab</h1>');
 });
 
 test('a stopped reply is marked', async ({ strict: page }) => {
   await mount(page, 'markdown', 'agentry-markdown', { value: 'half' });
   await page.evaluate(() => { document.querySelector('agentry-markdown')!.incomplete = true; });
   await expect(page.locator('agentry-markdown .notice')).toHaveText('This message stopped before it was finished.');
+});
+
+/** Sends `text` in uneven bursts and notes what is on the page in every frame. */
+const burst = (page: import('@playwright/test').Page, text: string, gap = 60) => page.evaluate(async ([text, gap]) => {
+  const el = document.querySelector('agentry-markdown')!, content = el.shadowRoot!.querySelector('.content') as HTMLElement;
+  el.reset();
+  const seen: string[] = [];
+  let watching = true;
+  const watch = () => { seen.push(content.innerText); if (watching) requestAnimationFrame(watch); };
+  watch();
+  for (let i = 0, n = 0; i < text.length; n++) {
+    const size = [3, 19, 7, 26, 1][n % 5]!;
+    el.append(text.slice(i, i += size));
+    await new Promise((r) => setTimeout(r, gap * (0.5 + (n % 3) / 2)));
+  }
+  el.finish();
+  while (content.ariaBusy !== 'false') await new Promise(requestAnimationFrame);
+  watching = false;
+  return { seen: [...new Set(seen)], busy: content.ariaBusy, html: content.innerHTML };
+}, [text, gap] as const);
+
+test('arriving text flows in: no raw markup, nothing taken back, and the right page at the end', async ({ strict: page }) => {
+  await mount(page, 'markdown', 'agentry-markdown', { value: 'x' });
+  await settled(page);
+  const text = '## Order 1042\n\nIt arrived **12 days ago**, and [returns](https://example.com/returns) are open for `30 days`.\n- To the *original* card\n- In three days\n\n| Item | Paid |\n| --- | ---: |\n| Coat hook | €25 |\n| Tea set | €15 |\n\nThe full **€40** 👩‍👩‍👧 goes back.';
+  const { seen, html: shown } = await burst(page, text);
+  expect(seen.length).toBeGreaterThan(10);
+  expect(seen.filter((t) => /[*`|[\]#]|---/.test(t))).toEqual([]);
+  const letters = seen.map((t) => t.replace(/\s/g, ''));
+  for (let i = 1; i < letters.length; i++) expect(letters[i]!.startsWith(letters[i - 1]!)).toBe(true);
+  await page.evaluate((text) => { document.querySelector('agentry-markdown')!.value = text; }, text);
+  expect(shown).toBe(await html(page));
+});
+
+test('an agent that pauses inside unfinished markup is still shown', async ({ strict: page }) => {
+  await mount(page, 'markdown', 'agentry-markdown');
+  await page.evaluate(() => { document.querySelector('agentry-markdown')!.append('Wait for **this'); });
+  await expect.poll(() => html(page)).toBe('<p>Wait for **this</p>');
+});
+
+test('people who prefer less motion get text as it arrives', async ({ strict: page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await mount(page, 'markdown', 'agentry-markdown', { value: 'x' });
+  await settled(page);
+  expect(await page.evaluate(() => { const el = document.querySelector('agentry-markdown')!; el.reset(); el.append('a **b** c'); el.finish(); return el.shadowRoot!.querySelector('.content')!.innerHTML; })).toBe('<p>a <strong>b</strong> c</p>');
 });

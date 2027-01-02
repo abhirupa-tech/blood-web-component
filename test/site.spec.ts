@@ -46,7 +46,7 @@ test('the landing page: approving the refund changes the other components', asyn
   await expect(page.locator('#plan')).toContainText('You said no');
 });
 
-test('the landing page: a suggestion fills the chat box, and sending it starts over', async ({ page }) => {
+test('the landing page: a suggestion fills the chat input, and sending it starts over', async ({ page }) => {
   await open(page, 'index.html');
   await page.locator('#suggestions').getByRole('button', { name: 'Change the address' }).click();
   await page.keyboard.press('Enter');
@@ -127,7 +127,7 @@ test('the chat is marked as work in progress', async ({ page }) => {
   await expect(page.locator('#wip')).toBeHidden();
 });
 
-test('the line around the focused chat box is never cut off', async ({ page }) => {
+test('the line around the focused chat input is never cut off', async ({ page }) => {
   await open(page, 'components.html#chat');
   // A plain mouse click: WebKit names the outer element for text boxes this deep, which Playwright's own click refuses.
   const box = page.locator('agentry-chat textarea');
@@ -242,13 +242,13 @@ for (const lang of ['html', 'react', 'vue']) {
       if (lang === 'html') body = source.replaceAll(/'agentry-ui\/([\w-]+)'/g, "'/dist/$1.js'");
       else {
         const entry = lang === 'react' ? `${source}\nimport { createElement } from 'react'; import { createRoot } from 'react-dom/client'; createRoot(document.querySelector('#app')).render(createElement(Example));` : `import { createApp } from 'vue'; import App from 'example.vue'; createApp(App).mount('#app');`;
-        const out = await build({ stdin: { contents: entry, loader: 'jsx', resolveDir: process.cwd() }, bundle: true, write: false, format: 'esm', jsx: 'automatic', logLevel: 'error', plugins: [vue, library], define: { 'process.env.NODE_ENV': '"production"', __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false', SOURCE: JSON.stringify(source.replace('<script setup>', '<script setup>\nconst { sendToAgent, fillChatBox } = globalThis;')) } });
+        const out = await build({ stdin: { contents: entry, loader: 'jsx', resolveDir: process.cwd() }, bundle: true, write: false, format: 'esm', jsx: 'automatic', logLevel: 'error', plugins: [vue, library], define: { 'process.env.NODE_ENV': '"production"', __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false', SOURCE: JSON.stringify(source.replace('<script setup>', '<script setup>\nconst { sendToAgent, fillChatInput } = globalThis;')) } });
         script = out.outputFiles[0]!.text;
       }
       await page.unrouteAll();
       await page.route('**/test/example.js', (r) => r.fulfill({ contentType: 'text/javascript', body: script }));
       await page.route('**/test/orders.csv', (r) => r.fulfill({ contentType: 'text/csv', body: 'Order,Item,Arrived,Paid\n1,Lamp,today,40' }));
-      await page.route('**/test/example.html', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><meta charset="utf-8"><title>x</title><script>globalThis.sendToAgent = (d) => { globalThis.sent = d; }; globalThis.fillChatBox = sendToAgent;</script>${body}` }));
+      await page.route('**/test/example.html', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><meta charset="utf-8"><title>x</title><script>globalThis.sendToAgent = (d) => { globalThis.sent = d; }; globalThis.fillChatInput = sendToAgent;</script>${body}` }));
       await page.goto('/test/example.html');
       const element = page.locator(`agentry-${c.name}`).first();
       for (const [k, v] of Object.entries(c.props)) await expect(element, `${c.name}.${k}`).toHaveJSProperty(k, k === 'args' ? JSON.stringify(v) : v); // tool calls keep their inputs as text

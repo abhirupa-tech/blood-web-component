@@ -31,7 +31,7 @@ Parsing runs in [Blood](https://github.com/anomalyco/blood), compiled to WebAsse
 | `<agentry-tool-call>` | A tool call’s inputs, status and result | TypeScript |
 | `<agentry-request>` | Approvals and questions | TypeScript |
 | `<agentry-message>` | One message, from the person or the agent | TypeScript |
-| `<agentry-composer>` | A chat box with files, Send and Stop | TypeScript |
+| `<agentry-composer>` | A chat input with files, Send and Stop | TypeScript |
 | `<agentry-thread>` | A conversation that follows new text | TypeScript |
 | `<agentry-suggestions>` | Prompts to start from | TypeScript |
 | `<agentry-plan>` | The agent’s steps, ticked off as it works | TypeScript |

@@ -21,6 +21,15 @@
               "description": "The whole document. Setting it replaces the document and ends any stream."
             },
             {
+              "kind": "field",
+              "name": "smooth",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Lets arriving text flow in evenly and fade in. Turn it off to show text the moment it arrives. People who prefer less motion always get that.",
+              "default": "true"
+            },
+            {
               "kind": "method",
               "name": "append",
               "parameters": [
@@ -1223,7 +1232,7 @@
           "customElement": true,
           "name": "AgentryComposer",
           "tagName": "agentry-composer",
-          "description": "A chat box. It never sends anything itself: your app listens for `agentry-send`.",
+          "description": "A chat input. It never sends anything itself: your app listens for `agentry-send`.",
           "members": [
             {
               "kind": "field",
