@@ -16,6 +16,18 @@ await refund({ order: 1042, amount: 40 });
 \`\`\``;
 
 /**
+ * A tool call in each state: its result, and what an app could show under it. `says` is the agent's Markdown, `pills` are replies.
+ * A pill answers a question or picks a way on. It never approves the call: that takes `<agentry-request>`.
+ */
+export const CALL_STATES = {
+  running: { result: null },
+  waiting: { result: null, says: '**Which Ana do you mean?** Two customers have that name, so I need to know whose orders to search.', pills: ['Ana Silva', 'Ana Costa', 'Search both'] },
+  done: { result: 'Found 2 orders.', says: 'Ana has **2 open orders**: 1042, a desk lamp, and 1038, an oak shelf. Which one is this about?', pills: ['Order 1042', 'Order 1038', 'Both'] },
+  failed: { result: 'The order service did not answer within 30 seconds.', says: 'I couldn’t search the orders, because **the order service didn’t answer**. Nothing was changed.\n\nThere are two ways around it:\n\n- **Try again** in a minute.\n- **Give me the order number**, and I’ll open that order directly.', pills: ['Try again', 'I have the order number', 'Talk to a person'] },
+};
+
+/**
+ * `states` holds, for each status, the example's result and what an app could show under it.
  * `props` is the example, `children` its content, `on` what an app listens for, `keys` how it works by keyboard.
  * `stream` names the text property that Replay sends in pieces.
  */
@@ -29,7 +41,7 @@ export const COMPONENTS = [
   { group: 'Conversation', name: 'message', title: 'Message', text: 'One message, from the person or from the agent.', props: { from: 'user', working: false }, children: ['Refund order 1042, please'], keys: 'Nothing to operate. Screen readers hear who wrote it.' },
   { group: 'Conversation', name: 'composer', title: 'Chat box', text: 'Where people write, attach files, send and stop.', props: { placeholder: 'Ask about an order', attach: true, working: false }, on: { 'agentry-send': 'sendToAgent(event.detail)' }, keys: 'Enter sends, and Shift+Enter adds a line.' },
   { group: 'Conversation', name: 'suggestions', title: 'Suggestions', text: 'Prompts to start from. Picking one tells your app its text, and sends nothing.', props: { suggestions: ['Refund order 1042', 'Where is my order?', 'Change the address', 'Talk to a person'] }, on: { 'agentry-suggest': 'fillChatBox(event.detail.text)' }, keys: 'Tab to a prompt, then Enter.' },
-  { group: 'Agent work', name: 'tool-call', title: 'Tool call', text: 'Shows which tool the agent used, what it sent and what came back. It never runs the tool.', props: { name: 'search_orders', status: 'done', open: true, args: { status: 'open', limit: 5 }, result: 'Found 2 orders.' }, keys: 'Tab to the arrow, then Enter or Space opens the details.' },
+  { group: 'Agent work', name: 'tool-call', title: 'Tool call', text: 'Shows which tool the agent used, what it sent and what came back. It never runs the tool.', props: { name: 'search_orders', status: 'done', open: true, args: { status: 'open', limit: 5 }, result: CALL_STATES.done.result }, states: CALL_STATES, keys: 'Tab to the arrow, then Enter or Space opens the details.' },
   { group: 'Agent work', name: 'request', title: 'Approval', text: 'Asks a person before the agent acts. The full details are shown, and no answer is preselected.',
     props: { toolCalls: [{ id: 't1', name: 'send_refund', args: { order: 1042, amount: '40.00 EUR', to: 'Original card' } }], requests: [{ id: 'r1', reason: 'tool_call', toolCallId: 't1', message: 'Order 1042 is within the returns window.', responseSchema: approval }] },
     on: { 'agentry-response': 'sendToAgent(event.detail.resume)' }, keys: 'Tab to an answer, then Enter. Nothing is approved by Enter alone.' },
