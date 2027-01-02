@@ -1,5 +1,6 @@
 import { Builder, type Pending } from './shell/builder.ts';
 import { AgentryElement, define, h, nextFrame } from './shell/element.ts';
+import { Fade, Spring, still, stop } from './shell/flow.ts';
 import { activateLink, linkCss, watchLinks } from './shell/links.ts';
 import { current, loadModule } from './shell/loader.ts';
 import type { Module } from './shell/memory.ts';
@@ -11,6 +12,11 @@ export { setModuleUrl } from './shell/loader.ts';
 
 /** 2 MB of text. Longer documents are shown as plain text. */
 const MAX_SOURCE = 2 * 1024 * 1024;
+
+/** How hard the springs pull, per second: text stays about 0.15 s behind while it arrives, and catches up faster at the end. */
+const FOLLOW = 13, CATCH_UP = 26, FADE = 11;
+/** Unfinished markup is held back for at most this long, in milliseconds. */
+const HOLD = 500;
 
 const css = `
 :host { font-size: .9375em; line-height: 1.6; }
@@ -36,6 +42,13 @@ hr { border: 0; border-block-start: 1px solid var(--_line); margin-block: 1.5em;
 .image.blocked { display: inline-block; padding: .1em .7em; border: 1px dashed color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--_small); font-size: .9em; color: var(--_quiet); }
 .cite { padding: 0 .5em; min-inline-size: 24px; font-size: .73em; line-height: 1.5; border: 0; background: var(--_soft); color: var(--_quiet); }
 ${linkCss}
+${Fade.css}
+/* Browsers disagree on what currentColor means in a highlight, so the fade needs the colours by name. */
+.live a { --_base: var(--_accent); } .live :is(blockquote, th) { --_base: var(--agentry-muted, color-mix(in srgb, var(--_text) 68%, transparent)); }
+/* What isn't text fades in by itself. */
+.live :is(pre, .scroll, tr, hr, blockquote, li, .inline, .cite, .image) { animation: appear .35s ease-out; }
+@keyframes appear { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .live * { animation: none !important; } }
 `;
 
 /** Shows Markdown from an agent, all at once or as it arrives. */
@@ -56,6 +69,14 @@ export class AgentryMarkdown extends AgentryElement {
   #sources: readonly Source[] = [];
   #incomplete = false;
   #reported = new Set<string>();
+  #smooth = true;
+  #ending = false; // finished, with some text still on its way in
+  #edge = 0; // how much of the text may be shown by now
+  #flow = new Spring();
+  #ink = new Spring();
+  #fade = new Fade();
+  #time = 0;
+  #held = 0;
   #retry = () => this.retry();
 
   constructor() {
@@ -67,13 +88,14 @@ export class AgentryMarkdown extends AgentryElement {
   }
 
   connectedCallback(): void {
-    this.upgrade('urlPolicy', 'sources', 'value', 'incomplete');
+    this.upgrade('smooth', 'urlPolicy', 'sources', 'value', 'incomplete');
     addEventListener('online', this.#retry);
     if (this.#waiting) this.#schedule();
   }
 
   disconnectedCallback(): void {
     removeEventListener('online', this.#retry);
+    this.#settle();
     if (this.#session) this.#close();
   }
 
@@ -82,13 +104,15 @@ export class AgentryMarkdown extends AgentryElement {
   set value(text: string) {
     this.reset();
     this.#source = this.#waiting = String(text ?? '');
+    this.#jump();
     this.#flush();
   }
 
-  /** Adds text to the end. It appears on the next frame. */
+  /** Adds text to the end. It starts to appear on the next frame. */
   override append(...chunks: string[]): void {
     const chunk = chunks.join('');
     if (!chunk) return;
+    this.#ending = false;
     if (!this.#streaming) {
       this.#streaming = true;
       // Readers hear the finished text once, not every fragment.
@@ -104,7 +128,13 @@ export class AgentryMarkdown extends AgentryElement {
   /** Ends the stream: the last block's links and citations become active. */
   finish(): void {
     if (!this.#streaming) return;
-    this.#streaming = false;
+    if (this.#flowing() && this.#edge < this.#source.length) { this.#ending = true; return this.#schedule(); }
+    this.#end();
+  }
+
+  #end(): void {
+    this.#streaming = this.#ending = false;
+    this.#jump();
     this.#flush();
     this.#content.ariaBusy = 'false';
   }
@@ -114,12 +144,21 @@ export class AgentryMarkdown extends AgentryElement {
     this.#builder.clear();
     this.#plain = null;
     this.#source = this.#waiting = '';
-    this.#streaming = false;
+    this.#streaming = this.#ending = false;
+    this.#jump();
+    this.#settle();
     this.#broken = 0;
     this.#reported.clear();
     this.#content.ariaLive = this.#content.ariaBusy = null;
     this.incomplete = false;
     this.#say('');
+  }
+
+  /** Lets arriving text flow in evenly and fade in. Without it, text shows as soon as it arrives, as it also does for people who prefer less motion. */
+  get smooth(): boolean { return this.#smooth; }
+  set smooth(smooth: boolean) {
+    this.#smooth = !!smooth;
+    if (!smooth) { if (this.#ending) this.#end(); this.#settle(); if (this.#waiting) this.#schedule(); }
   }
 
   /** Which hosts links and images may use. Only your code can set this; content can't. */
@@ -150,7 +189,46 @@ export class AgentryMarkdown extends AgentryElement {
   #schedule(): void {
     if (this.#scheduled) return;
     this.#scheduled = true;
-    nextFrame(() => { this.#scheduled = false; if (this.#waiting) this.#flush(); });
+    nextFrame(() => { this.#scheduled = false; this.#step(); });
+  }
+
+  #flowing(): boolean { return this.#smooth && this.isConnected && !still(); }
+
+  /** Everything received may be shown. */
+  #jump(): void { this.#edge = this.#source.length; this.#flow.rest(this.#edge); this.#ink.rest(this.#edge); }
+
+  /** Ends the fading. */
+  #settle(): void { this.#fade.clear(); this.#ink.rest(this.#edge); this.#content.classList.remove('live'); this.#time = 0; }
+
+  /** One frame: lets a little more text in, and darkens what is already there. */
+  #step(): void {
+    const all = this.#source.length;
+    if (!this.#flowing()) {
+      if (this.#ending) return this.#end();
+      this.#jump();
+      this.#settle();
+      if (this.#waiting) this.#flush();
+      return;
+    }
+    const now = performance.now(), seconds = this.#time ? Math.min((now - this.#time) / 1000, 0.1) : 1 / 60;
+    this.#time = now;
+    const before = this.#edge;
+    const want = Math.ceil(this.#flow.move(all, this.#ending ? CATCH_UP : FOLLOW, seconds) - 0.01);
+    if (want > before) this.#edge = stop(this.#source, before, want, this.#ending);
+    // An agent can pause in the middle of a bold word. Don't keep that to ourselves for long.
+    if (this.#edge > before || want <= before) this.#held = now;
+    else if (now - this.#held > HOLD) this.#edge = Math.min(want, all);
+    if (!this.#content.classList.contains('live')) {
+      this.#content.classList.add('live');
+      for (const name of ['--_text', '--_base']) this.#content.style.setProperty(name, getComputedStyle(this.#content).color);
+    }
+    if (this.#edge > before || !this.#session) this.#flush();
+    if (this.#ending && this.#edge === all) { this.#streaming = this.#ending = false; this.#flush(); this.#content.ariaBusy = 'false'; }
+    const faint = this.#edge - this.#ink.move(this.#edge, FADE, seconds);
+    this.#fade.draw(this.#content, faint);
+    if (this.#edge < all || faint >= 1) this.#schedule();
+    else if (!this.#streaming) this.#settle();
+    else this.#time = 0;
   }
 
   #rebuild(): void {
@@ -172,6 +250,7 @@ export class AgentryMarkdown extends AgentryElement {
     // Another element's content crashed the shared module. Start over without blaming this one.
     if (this.#module?.dead) this.#close();
     if (!this.#session && !this.#waiting) return; // already shown
+    const open = this.#waiting.length - (this.#source.length - this.#edge); // the part that may be shown
     const module = this.#module ?? current('md');
     if (this.#broken > 1 || (!module && this.#broken)) return this.#showSource();
     if (!module) {
@@ -180,7 +259,7 @@ export class AgentryMarkdown extends AgentryElement {
       return;
     }
     // An emoji can be split between two chunks; keep its first half until the rest arrives.
-    const split = this.#streaming && /[\ud800-\udbff]$/.test(this.#waiting) ? this.#waiting.length - 1 : this.#waiting.length;
+    const split = this.#streaming && open > 0 && /[\ud800-\udbff]/.test(this.#waiting[open - 1]!) ? open - 1 : open;
     const chunk = this.#waiting.slice(0, split);
     try {
       if (!this.#session) {
@@ -220,6 +299,7 @@ export class AgentryMarkdown extends AgentryElement {
   }
 
   #showSource(): void {
+    this.#jump(); // plain text doesn't flow
     if (!this.#plain) {
       this.#builder.clear();
       this.#plain = document.createTextNode('');

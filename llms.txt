@@ -14,11 +14,12 @@ Import one element per file: `import 'agentry-ui/markdown'` defines `<agentry-ma
 - `agentry-ui/tool-call`, `<agentry-tool-call>`: `name`, `status`, `args`, `result`
 - `agentry-ui/request`, `<agentry-request>`: `toolCalls`, then `requests`; listen for `agentry-response`
 - `agentry-ui/message`, `<agentry-message>`: `from` (`agent` or `user`), `working`; put text or elements inside
-- `agentry-ui/composer`, `<agentry-composer>`: `working`, `attach`; listen for `agentry-send` and `agentry-stop`
+- `agentry-ui/composer`, `<agentry-composer>`: `working`, `attach`, `menu` (lines of the plus menu), `commands` (`{ name, text }`, typed after a slash); listen for `agentry-send`, `agentry-pick` and `agentry-stop`
+- `agentry-ui/menu`, `<agentry-menu>`: the plus menu by itself; `items` with `id`, `label`, `note`, `hint`, `icon`, `checked`, `disabled`; listen for `agentry-pick`
 - `agentry-ui/thread`, `<agentry-thread>`: put messages inside; `scrollToLatest()`
 - `agentry-ui/suggestions`, `<agentry-suggestions>`: `suggestions` (strings); listen for `agentry-suggest`
 - `agentry-ui/plan`, `<agentry-plan>`: `steps` with `label`, `status` (`waiting`, `running`, `done` or `failed`) and `note`
-- `agentry-ui/chat`, `<agentry-chat>`: a complete chat; pass AG-UI events to `handle(event)`; `suggestions` fill the chat box, `replies` send on tap; listen for `agentry-send`, `agentry-stop` and `agentry-response`
+- `agentry-ui/chat`, `<agentry-chat>`: a complete chat; pass AG-UI events to `handle(event)`; `suggestions` fill the chat input, `replies` send on tap; listen for `agentry-send`, `agentry-stop` and `agentry-response`
 - `agentry-ui/table`, `<agentry-table>`: `loadCsv(bytesOrText)`, `columns`, `sort`, `filter`
 
 ## Agent protocols

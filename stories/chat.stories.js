@@ -1,6 +1,6 @@
 import { el } from './dom.js';
 
-export default { title: 'Components/Chat', component: 'agentry-chat', args: { placeholder: 'Ask about an order', suggestions: ['Refund order 1042', 'Where is my order?'], replies: ['Yes', 'Wait', 'What does it cost?'] } };
+export default { title: 'Components/Chat', component: 'agentry-chat', args: { placeholder: 'Ask about an order', attach: true, suggestions: ['Refund order 1042', 'Where is my order?'], replies: ['Yes', 'Wait', 'What does it cost?'] } };
 
 /** A complete chat with a pretend agent, which answers through AG-UI events. */
 export const Default = {

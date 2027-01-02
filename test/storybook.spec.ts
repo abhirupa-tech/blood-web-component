@@ -20,6 +20,11 @@ for (const { id, title, name, type } of stories.filter((s) => s.type === 'story'
       const root = page.locator(type === 'docs' ? '#storybook-docs' : '#storybook-root');
       await expect(root.locator(':scope > *').first()).toBeAttached();
       await page.waitForTimeout(700); // modules load and short streams start
+      // Letters that are still fading in are faint for a moment, so wait until the text has arrived.
+      await page.waitForFunction(() => {
+        const live = (root: ParentNode): boolean => !!root.querySelector('.live') || [...root.querySelectorAll('*')].some((e) => e.shadowRoot && live(e.shadowRoot));
+        return !live(document);
+      });
       await page.addScriptTag({ path: axe });
       const found = await root.evaluate(async (root) => (await (globalThis as any).axe.run(root, { rules: { region: { enabled: false } } })).violations.map((v: any) => `${v.id}: ${v.nodes.map((n: any) => `${n.target.join(' ')} ${n.failureSummary}`).slice(0, 3).join(' | ')}`));
       expect(found, scheme).toEqual([]);
@@ -33,7 +38,7 @@ test('the menu lists one page per component, without its examples', async ({ pag
   const menu = page.locator('#storybook-explorer-tree');
   await expect(menu.locator('[data-item-id="security-lab--lab"]')).toBeVisible();
   const pages = stories.filter((s) => s.title.startsWith('Components/') && s.type === 'docs').map((s) => s.id);
-  expect(pages).toHaveLength(14);
+  expect(pages).toHaveLength(15);
   const shown = await menu.locator('[data-item-id^="components-"]').evaluateAll((items) => items.map((i) => (i as HTMLElement).dataset.itemId));
   expect(shown.sort()).toEqual(pages.sort());
 });

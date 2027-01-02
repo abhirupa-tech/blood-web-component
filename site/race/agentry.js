@@ -3,6 +3,7 @@ import { lane } from './lane.js';
 
 await lane(async (host) => {
   const chat = document.createElement('agentry-chat');
+  chat.smooth = false; // the fade-in takes time on purpose, and this measures speed
   host.append(chat);
   const run = { threadId: 't', runId: 'r' };
   const shown = () => chat.shadowRoot.querySelectorAll('agentry-markdown');

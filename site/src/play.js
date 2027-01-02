@@ -123,6 +123,22 @@ function control({ name, type: { text: kind } = { text: '' }, description }) {
     error.textContent = '';
     change(name, next);
   } });
+  const offered = now.lines?.[name];
+  if (offered) {
+    // A switch for each line. The box below holds the same list, for changing the words.
+    const key = (line) => line.id ?? line, title = (line) => line.label ?? { files: 'Add files or photos', commands: 'Slash commands' }[line];
+    const has = (line) => props[name].some((l) => key(l) === key(line));
+    const boxes = offered.map((line, i) => el('input', { id: `${id}-${i}`, type: 'checkbox', checked: has(line), onchange: (e) => {
+      const keep = props[name].filter((l) => key(l) !== key(line)), rank = (l) => { const at = offered.findIndex((o) => key(o) === key(l)); return at < 0 ? offered.length : at; };
+      change(name, e.target.checked ? [...keep, line].sort((a, b) => rank(a) - rank(b)) : keep);
+      input.value = JSON.stringify(props[name], null, 2);
+      error.textContent = '';
+    } }));
+    input.addEventListener('input', () => { if (!error.textContent) boxes.forEach((b, i) => { b.checked = has(offered[i]); }); });
+    input.rows = 9;
+    return el('div', { className: 'field', role: 'group', 'aria-label': words(name) }, el('span', { className: 'name', 'aria-hidden': 'true' }, words(name)), help,
+      ...boxes.map((b, i) => el('label', { className: 'switch', htmlFor: b.id }, title(offered[i]), b)), el('label', { htmlFor: id, className: 'help' }, `${words(name)} as JSON`), input, error);
+  }
   if (input.localName === 'textarea') input.rows = Math.min(9, String(show).split('\n').length + 1);
   if (numeric) input.type = 'number';
   return el('div', { className: 'field' }, el('label', { htmlFor: id }, words(name)), input, error, help);

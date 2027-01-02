@@ -58,6 +58,7 @@ test('links in the last block are inactive until the stream moves on', async ({ 
     const frames = async () => { await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); };
     const count = () => el.shadowRoot!.querySelectorAll('a[href]').length;
     el.reset();
+    el.smooth = false;
     el.append('[a](https://a.example)'); await frames(); const first = count();
     el.append('\n\nnext [b](https://b.example)'); await frames(); const second = count();
     el.finish();

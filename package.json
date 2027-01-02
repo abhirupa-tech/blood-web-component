@@ -74,6 +74,10 @@
       "types": "./dist/types/thread.d.ts",
       "default": "./dist/thread.js"
     },
+    "./menu": {
+      "types": "./dist/types/menu.d.ts",
+      "default": "./dist/menu.js"
+    },
     "./suggestions": {
       "types": "./dist/types/suggestions.d.ts",
       "default": "./dist/suggestions.js"
