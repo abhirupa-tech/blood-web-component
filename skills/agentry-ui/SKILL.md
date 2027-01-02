@@ -18,7 +18,7 @@ for (const chunk of ['Hello **wor', 'ld**']) reply.append(chunk);
 reply.finish();
 ```
 
-If the connection drops, set `reply.incomplete = true`. Don't rebuild the element for each chunk.
+Markdown that is still unfinished, such as `**wor`, stays hidden until the rest arrives or `finish()` is called, so always call `finish()`. If the connection drops, call it and set `reply.incomplete = true`. Don't rebuild the element for each chunk.
 
 ## Citations
 

@@ -21,7 +21,7 @@ function decode(bytes) {
 export async function engine() {
   const file = await fetch(new URL('./agentry-ui/md.wasm', import.meta.url)), compiled = await WebAssembly.compile(await file.arrayBuffer());
   const module = new Module(await WebAssembly.instantiate(compiled, {}));
-  const append = (session, text) => module.run('wc_md_append', [session], [text], [], 'wc_md_read', decode);
+  const append = (session, text) => module.run('wc_md_append', [session], [text], [0], 'wc_md_read', decode);
   const fresh = (use) => { const s = module.call('wc_md_open'); try { return use(s); } finally { module.call('wc_md_free', s); } };
   return {
     imports: WebAssembly.Module.imports(compiled).length,
@@ -30,7 +30,7 @@ export async function engine() {
     /** How long one reading takes here, in milliseconds. Browsers blur their clocks, so this is the average of many. */
     time(text) {
       const many = 200, from = performance.now();
-      for (let i = 0; i < many; i++) fresh((s) => module.run('wc_md_append', [s], [text], [], 'wc_md_read', () => 0));
+      for (let i = 0; i < many; i++) fresh((s) => module.run('wc_md_append', [s], [text], [0], 'wc_md_read', () => 0));
       return (performance.now() - from) / many;
     },
   };
