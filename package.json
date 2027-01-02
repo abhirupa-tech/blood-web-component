@@ -6,7 +6,7 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/abhirupa-tech/blood-web-component.git"
+    "url": "git+https://github.com/abhirupa-tech/agentry-ui-web.git"
   },
   "keywords": [
     "web-components",

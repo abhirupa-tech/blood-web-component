@@ -5,7 +5,7 @@ import '../diff.ts';
 import '../markdown.ts';
 import '../table.ts';
 
-export const CATALOG_ID = 'https://abhirupa-tech.github.io/blood-web-component/a2ui/v1/catalog.json';
+export const CATALOG_ID = 'https://abhirupa-tech.github.io/agentry-ui-web/a2ui/v1/catalog.json';
 
 type Props = Record<string, unknown>;
 interface Component { tag: string; props: string[]; update(el: HTMLElement, props: Props): void }

@@ -32,4 +32,4 @@ Import one element per file: `import 'agentry-ui/markdown'` defines `<agentry-ma
 ## More
 
 - [Skill with tested examples](skills/agentry-ui/SKILL.md)
-- [Storybook](https://abhirupa-tech.github.io/blood-web-component/)
+- [Storybook](https://abhirupa-tech.github.io/agentry-ui-web/)

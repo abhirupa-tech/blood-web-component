@@ -6,6 +6,6 @@ export default {
   // The performance page runs the real benchmark files, and the results page reads the latest results.
   staticDirs: [{ from: '../bench', to: '/bench' }, { from: '../dist', to: '/dist' }, { from: '../results', to: '/results' }],
   core: { disableTelemetry: true },
-  // Works from any folder, such as GitHub Pages' /blood-web-component/.
+  // Works from any folder, such as GitHub Pages' /agentry-ui-web/.
   viteFinal: (config) => ({ ...config, base: './', build: { ...config.build, chunkSizeWarningLimit: 2000 } }),
 };

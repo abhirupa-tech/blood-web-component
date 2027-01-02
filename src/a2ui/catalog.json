@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://abhirupa-tech.github.io/blood-web-component/a2ui/v1/catalog.json",
+  "$id": "https://abhirupa-tech.github.io/agentry-ui-web/a2ui/v1/catalog.json",
   "protocolVersion": "1.0",
   "title": "agentry-ui catalog",
   "description": "Components that show agent output: formatted text, code changes and data.",
-  "catalogId": "https://abhirupa-tech.github.io/blood-web-component/a2ui/v1/catalog.json",
+  "catalogId": "https://abhirupa-tech.github.io/agentry-ui-web/a2ui/v1/catalog.json",
   "instructions": "Use AgentryMarkdown for replies, reports and lists. Use AgentryDiff to show how a file or text changed; pass both full texts, never a patch. Use AgentryTable for data with many rows. Remote images are blocked unless the app allows their host, and HTML is shown as text, so use neither. These components only display content: to ask a person for approval, pause the run with an AG-UI interrupt.",
   "components": {
     "AgentryMarkdown": {
