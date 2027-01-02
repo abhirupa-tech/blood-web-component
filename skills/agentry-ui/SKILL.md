@@ -85,6 +85,24 @@ chat.addEventListener('agentry-send', (event) => {
 
 Cancel the run on `agentry-stop`, and continue it with `event.detail.resume` on `agentry-response`. To show your own element for a tool's result, set `chat.tools = { get_weather: 'weather-card' }`.
 
+### Reply pills
+
+`replies` shows up to four short answers under the latest message. A tap sends one at once, as an ordinary `agentry-send`. `suggestions` only fill the chat input.
+
+```js example
+import 'agentry-ui/chat';
+
+const chat = document.createElement('agentry-chat');
+chat.style.height = '60vh';
+document.body.append(chat);
+chat.add('agent', 'Order 1042 can be returned until 20 January. Shall I start the return?');
+chat.replies = ['Yes', 'Wait', 'What does it cost?'];
+```
+
+- Set them after the message they answer, for example after `RUN_FINISHED`. The next message removes them.
+- To fit them to the conversation, have your server ask a model for short replies. Check the list before you set it: a tap sends the text in the person's name.
+- Never use them to approve an action. Use `<agentry-request>`.
+
 ### Build the chat yourself
 
 `<agentry-composer>` never sends anything itself. Your app does, when it hears `agentry-send`.
@@ -191,3 +209,5 @@ adapter.handle({ type: 'RUN_FINISHED', threadId: 't', runId: 'r' });
 ## Theming
 
 Elements follow the page's `color-scheme`. If the app has its own dark mode switch, set `color-scheme: dark` along with it, or the elements stay light. Set `--agentry-accent`, `--agentry-radius` and `--agentry-space` on `:root` or a parent. If you set `--agentry-background`, set `--agentry-text` too.
+
+Messages take `--agentry-agent-background`, `--agentry-agent-text`, `--agentry-user-background` and `--agentry-user-text`. Pills take `--agentry-suggestion-background`, `-text`, `-border` and `-radius`. For agent messages without a bubble, set `--agentry-agent-background: transparent` and `--agentry-agent-padding: 0`.

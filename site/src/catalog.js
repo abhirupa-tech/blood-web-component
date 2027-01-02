@@ -33,7 +33,7 @@ const FILES = { id: 'files', label: 'Add files or photos', icon: 'files' };
  */
 export const COMPONENTS = [
   { group: 'Conversation', name: 'chat', title: 'Chat', wip: true, text: 'A complete conversation in one tag. Your app keeps the connection to the agent.', tall: true,
-    props: { placeholder: 'Ask about an order', attach: true, menu: ['files', 'commands', LINES[2], LINES[4]], commands: COMMANDS, suggestions: ['Refund order 1042', 'Where is my order?'] }, lines: { menu: ['files', 'commands', ...LINES] },
+    props: { placeholder: 'Ask about an order', attach: true, menu: ['files', 'commands', LINES[2], LINES[4]], commands: COMMANDS, suggestions: ['Refund order 1042', 'Where is my order?'], replies: ['Yes', 'Wait', 'What does it cost?'] }, lines: { menu: ['files', 'commands', ...LINES] },
     on: { 'agentry-send': 'sendToAgent(event.detail.text)' }, keys: 'Enter sends, and Shift+Enter adds a line. Stop can be reached with Tab.' },
   { group: 'Conversation', name: 'thread', title: 'Thread', text: 'Follows new text while you read along, and stays put when you scroll up.', tall: true, props: { label: 'Order 1042' },
     children: [['agentry-message', { from: 'user' }, 'Can I still return order 1042?'], ['agentry-message', {}, 'Yes. It arrived 12 days ago, and returns are open for 30 days.'], ['agentry-message', { from: 'user' }, 'How long does the refund take?'], ['agentry-message', {}, 'Usually 3 to 5 days after we get the lamp back.'], ['agentry-message', { from: 'user' }, 'Do I need the original box?'], ['agentry-message', {}, 'No. Any sturdy box works. Put the receipt inside, so we can match it to your order.']],

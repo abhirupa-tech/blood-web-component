@@ -8,6 +8,7 @@ ${iconCss}:host { display: flex; flex-direction: column; flex: 1 1 auto; min-blo
 .scroll:focus-visible { outline-offset: -2px; }
 .list { padding: .25em; }
 ::slotted(:not(:first-child)) { margin-block-start: calc(var(--_space) * 1.5); }
+::slotted(agentry-suggestions:not(:first-child)) { margin-block-start: calc(var(--_space) * .75); } /* close to the message they answer */
 .latest { position: absolute; inset-block-end: .75em; inset-inline: 0; margin-inline: auto; inline-size: fit-content; display: flex; align-items: center; gap: .4em; font-size: .8125em; color: var(--_ink); background: var(--_card); box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 4px 14px rgb(0 0 0 / .1); }
 .latest:hover:not(:disabled) { background: color-mix(in srgb, var(--_ink) 6%, var(--_card)); }
 `;
@@ -58,6 +59,9 @@ export class AgentryThread extends AgentryElement {
     this.#follow(true);
     this.#scroll.scrollTo({ top: this.#scroll.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
+
+  /** Moves the keyboard to the conversation, where the arrow keys scroll. */
+  override focus(options?: FocusOptions): void { this.#scroll.focus(options); }
 
   #left(): number { return this.#scroll.scrollHeight - this.#scroll.clientHeight - this.#scroll.scrollTop; }
 

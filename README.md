@@ -55,6 +55,15 @@ The elements use your page's font and follow its light or dark mode, through the
 
 - The accent's lightness is limited in each mode, so text stays readable whatever colour you choose.
 - To set colours yourself, use `--agentry-background` with `--agentry-text`, and `--agentry-surface`, `--agentry-border`, `--agentry-muted`, `--agentry-danger` and `--agentry-shadow`. Check the contrast of your own colours.
+- Messages and pills have variables of their own:
+
+  | Variable | Changes |
+  | --- | --- |
+  | `--agentry-agent-background`, `--agentry-agent-text` | The agent’s messages, in a light tint of the accent by default |
+  | `--agentry-agent-padding` | The space around them. `0` with a `transparent` background shows them flat on the page |
+  | `--agentry-user-background`, `--agentry-user-text` | The person’s messages |
+  | `--agentry-suggestion-background`, `-text`, `-border`, `-radius` | Suggestions and reply pills |
+
 - For anything else, style a named part, such as `agentry-tool-call::part(status)`.
 
 Storybook has a theme builder that writes this CSS for you.

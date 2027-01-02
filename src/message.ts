@@ -2,9 +2,11 @@ import { AgentryElement, define, h } from './shell/element.ts';
 
 const css = `
 /* Not clipped, so focus rings of the content stay whole. */
-:host { contain: layout style; }
-.body { line-height: 1.5; }
-.user { inline-size: fit-content; max-inline-size: min(85%, 36em); padding: calc(var(--_space) * .6) var(--_space); font-size: .9375em; color: var(--_ink); background: var(--agentry-surface, light-dark(#f2f2f3, #232326)); border-radius: var(--_radius); white-space: pre-wrap; }
+:host { contain: layout style; --_tint: var(--agentry-accent, #4a7fd0); --_pad: calc(var(--_space) * .6) var(--_space); }
+.body { line-height: 1.5; border-radius: var(--_radius); }
+/* See-through, so it suits any page. It keeps the full width: tables need the room, and the edge stays still while text streams in. */
+.agent { padding: var(--agentry-agent-padding, var(--_pad)); color: var(--agentry-agent-text, inherit); background: var(--agentry-agent-background, light-dark(color-mix(in srgb, oklch(from var(--_tint) min(l, .6) c h) 7%, transparent), color-mix(in srgb, oklch(from var(--_tint) max(l, .75) c h) 11%, transparent))); }
+.user { inline-size: fit-content; max-inline-size: min(85%, 36em); padding: var(--_pad); font-size: .9375em; color: var(--agentry-user-text, var(--_ink)); background: var(--agentry-user-background, var(--agentry-surface, light-dark(#ebebee, #29292d))); white-space: pre-wrap; }
 .end { inline-size: fit-content; margin-inline-start: auto; }
 ::slotted(*) { white-space: normal; }
 ::slotted(:not(:first-child)) { margin-block-start: .75em; }
@@ -17,7 +19,7 @@ const css = `
   .dots :nth-child(2) { animation-delay: .15s; } .dots :nth-child(3) { animation-delay: .3s; }
   @keyframes wait { 0%, 60%, 100% { opacity: .35; } 30% { opacity: 1; } }
 }
-@media (forced-colors: active) { .user { border: 1px solid; } .dots i { background: CanvasText; } }
+@media (forced-colors: active) { .body { border: 1px solid; } .dots i { background: CanvasText; } }
 `;
 
 /** One message in a conversation. Put text or any elements inside it. */

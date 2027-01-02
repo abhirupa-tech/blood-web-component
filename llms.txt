@@ -19,7 +19,7 @@ Import one element per file: `import 'agentry-ui/markdown'` defines `<agentry-ma
 - `agentry-ui/thread`, `<agentry-thread>`: put messages inside; `scrollToLatest()`
 - `agentry-ui/suggestions`, `<agentry-suggestions>`: `suggestions` (strings); listen for `agentry-suggest`
 - `agentry-ui/plan`, `<agentry-plan>`: `steps` with `label`, `status` (`waiting`, `running`, `done` or `failed`) and `note`
-- `agentry-ui/chat`, `<agentry-chat>`: a complete chat; pass AG-UI events to `handle(event)`; listen for `agentry-send`, `agentry-stop` and `agentry-response`
+- `agentry-ui/chat`, `<agentry-chat>`: a complete chat; pass AG-UI events to `handle(event)`; `suggestions` fill the chat input, `replies` send on tap; listen for `agentry-send`, `agentry-stop` and `agentry-response`
 - `agentry-ui/table`, `<agentry-table>`: `loadCsv(bytesOrText)`, `columns`, `sort`, `filter`
 
 ## Agent protocols
@@ -30,6 +30,7 @@ Import one element per file: `import 'agentry-ui/markdown'` defines `<agentry-ma
 ## Rules
 
 - Never copy `urlPolicy`, `sources` or `src` from agent output. They decide what is trusted.
+- Only the app sets `chat.replies`: a tap sends one in the person's name. Never use them for approvals.
 - The server must check every answer from `<agentry-request>` again.
 - A strict Content Security Policy needs `'wasm-unsafe-eval'` in `script-src`.
 

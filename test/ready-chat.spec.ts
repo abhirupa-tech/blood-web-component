@@ -41,6 +41,22 @@ test.describe('suggestions', () => {
     await set(page, 'agentry-suggestions', { suggestions: [] });
     await expect(page.locator('agentry-suggestions')).toBeHidden();
   });
+
+  test('an app can change their colours and corners, and hovering keeps the background', async ({ strict: page }) => {
+    await mount(page, 'suggestions', 'agentry-suggestions', { suggestions: ['Yes'] });
+    await page.evaluate(() => { for (const [k, v] of Object.entries({ background: 'rgb(0, 0, 200)', text: 'rgb(255, 255, 255)', border: 'rgb(1, 2, 3)', radius: '3px' })) document.querySelector('agentry-suggestions')!.style.setProperty(`--agentry-suggestion-${k}`, v); });
+    const button = page.getByRole('button');
+    await expect(button).toHaveCSS('background-color', 'rgb(0, 0, 200)');
+    await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await expect(button).toHaveCSS('border-top-color', 'rgb(1, 2, 3)');
+    await expect(button).toHaveCSS('border-top-left-radius', '3px');
+    await button.hover();
+    await page.waitForTimeout(250); // the colour fades in
+    const [red, , blue] = await button.evaluate((el) => { const c = document.createElement('canvas').getContext('2d')!; c.fillStyle = getComputedStyle(el).backgroundColor; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; });
+    expect(red).toBeGreaterThan(0);
+    expect(red).toBeLessThan(40);
+    expect(blue).toBeGreaterThan(190);
+  });
 });
 
 test.describe('chat', () => {
@@ -111,9 +127,82 @@ test.describe('chat', () => {
     await expect(box(page)).toBeFocused();
     expect(await heard(page)).toEqual([]);
     await handle(page, run);
-    await expect(page.locator('agentry-suggestions')).toBeHidden(); // nothing to suggest while the agent works
+    await expect(page.locator('[part=suggestions]')).toBeHidden(); // nothing to suggest while the agent works
     await handle(page, done);
-    await expect(page.locator('agentry-suggestions')).toBeVisible();
+    await expect(page.locator('[part=suggestions]')).toBeVisible();
+  });
+
+  const replies = (page: Page) => page.getByRole('list', { name: 'Suggested replies' }).getByRole('button');
+
+  test('a reply is sent with one tap, and leaves a draft alone', async ({ strict: page }) => {
+    await start(page, { suggestions: ['Where is my order?'] });
+    await handle(page, run, ...text('m1', 'Shall I refund it?'));
+    await set(page, 'agentry-chat', { replies: ['Yes', ' ', 'Wait', '<b>x</b>', 'four', 'five'] });
+    await expect(replies(page)).toHaveCount(0); // not while the agent works
+    await handle(page, done);
+    await expect(replies(page)).toHaveText(['Yes', 'Wait', '<b>x</b>', 'four']);
+    await expect(page.locator('[part=suggestions]')).toBeHidden(); // those fill the box instead, so the two never mix
+    expect(await page.evaluate(() => { const c = document.querySelector('agentry-chat')!.shadowRoot!; return c.querySelector('[part=replies]')!.getBoundingClientRect().top >= c.querySelector('agentry-message')!.getBoundingClientRect().bottom; })).toBe(true);
+    await box(page).fill('a draft');
+    await page.evaluate(() => { const w = globalThis as any; w.picked = 0; document.addEventListener('agentry-suggest', () => w.picked++); });
+    await replies(page).first().click();
+    expect(await heard(page)).toEqual([['agentry-send', { text: 'Yes', files: [] }]]);
+    expect(await page.evaluate(() => (globalThis as any).picked)).toBe(0); // the app hears one event, not two
+    await expect(messages(page)).toHaveText([/Shall I refund it/, /^Yes/]);
+    await expect(box(page)).toHaveValue('a draft');
+    await expect(replies(page)).toHaveCount(0);
+    expect(await page.evaluate(() => document.querySelector('agentry-chat')!.shadowRoot!.activeElement?.localName)).toBe('agentry-thread');
+    await expect(page.locator('[part=suggestions]')).toBeVisible();
+  });
+
+  test('replies go with the message they answer, and return if the app refuses one', async ({ strict: page }) => {
+    await start(page);
+    const offer = async () => { await set(page, 'agentry-chat', { replies: ['Yes'] }); await expect(replies(page)).toHaveCount(1); };
+    await handle(page, run, ...text('m1', 'Shall I?'), done);
+    await offer();
+    await page.evaluate(() => { (globalThis as any).refuse = true; });
+    await replies(page).click();
+    await expect(messages(page)).toHaveCount(1);
+    await expect(replies(page)).toHaveText(['Yes']);
+    await page.evaluate(() => { (globalThis as any).refuse = false; });
+    await box(page).fill('No');
+    await box(page).press('Enter');
+    await expect(replies(page)).toHaveCount(0);
+    await offer();
+    await handle(page, run, done);
+    await expect(replies(page)).toHaveCount(0);
+    await offer();
+    await handle(page, { type: 'RUN_ERROR' });
+    await expect(replies(page)).toHaveCount(0);
+    await offer();
+    await page.evaluate(() => document.querySelector('agentry-chat')!.clear());
+    await expect(replies(page)).toHaveCount(0);
+    await page.evaluate(() => document.querySelector('agentry-chat')!.add('agent', 'Shall I?'));
+    await offer();
+    await set(page, 'agentry-chat', { replies: null });
+    await expect(replies(page)).toHaveCount(0);
+  });
+
+  test('an app that answers a reply at once can offer the next ones', async ({ strict: page }) => {
+    await start(page);
+    await page.evaluate(() => {
+      const chat = document.querySelector('agentry-chat')!;
+      chat.add('agent', 'Shall I?');
+      chat.replies = ['Yes'];
+      chat.addEventListener('agentry-send', () => { chat.add('agent', 'Done. Anything else?'); chat.replies = ['No, thanks']; });
+    });
+    await replies(page).click();
+    await expect(messages(page)).toHaveText([/Shall I/, /^Yes/, /Anything else/]);
+    await expect(replies(page)).toHaveText(['No, thanks']);
+  });
+
+  test('a reply never answers an approval', async ({ strict: page }) => {
+    await start(page);
+    await handle(page, run, { ...done, outcome: { type: 'interrupt', interrupts: [{ id: 'i1', reason: 'confirmation', message: 'Refund it?', responseSchema: { type: 'object', properties: { approved: { type: 'boolean' } }, required: ['approved'] } }] } });
+    await set(page, 'agentry-chat', { replies: ['Yes'] });
+    await replies(page).click();
+    expect(await heard(page)).toEqual([['agentry-send', { text: 'Yes', files: [] }]]);
+    await expect(page.getByRole('button', { name: /approve/i })).toBeVisible();
   });
 
   test('the app’s own component shows a tool it names, with plain data', async ({ strict: page }) => {

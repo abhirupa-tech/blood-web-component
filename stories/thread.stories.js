@@ -12,10 +12,15 @@ export const Chat = {
   render: () => {
     const thread = el('agentry-thread'), composer = el('agentry-composer', { placeholder: 'Ask about an order', attach: true });
     const say = (from, ...content) => { const m = el('agentry-message', { from }, ...content); thread.append(m); return m; };
+    const pills = el('agentry-suggestions', { label: 'Suggested replies' });
+    const offer = (...suggestions) => { pills.suggestions = suggestions; thread.append(pills); };
     let turn = 0;
     composer.addEventListener('agentry-stop', () => { turn++; });
-    composer.addEventListener('agentry-send', async (e) => {
-      const { text, files } = e.detail, mine = ++turn;
+    pills.addEventListener('agentry-suggest', (e) => void send(e.detail.text));
+    composer.addEventListener('agentry-send', (e) => void send(e.detail.text, e.detail.files));
+    const send = async (text, files = []) => {
+      const mine = ++turn;
+      pills.remove();
       say('user', [text, ...files.map((f) => `Attached: ${f.name}`)].filter(Boolean).join('\n'));
       const reply = el('agentry-markdown'), message = say('agent', reply);
       message.working = composer.working = true;
@@ -29,9 +34,11 @@ export const Chat = {
       }
       reply.finish();
       message.working = composer.working = false;
-    });
+      if (mine === turn) offer('How do I print the label?', 'Thanks');
+    };
     say('user', 'Can I still return order 1042?');
     say('agent', el('agentry-tool-call', { name: 'get_order', status: 'done', args: { order: 1042 }, result: 'Delivered 12 days ago.' }), el('agentry-markdown', { value: REPLIES[0] }));
+    offer('Start the return', 'Wait', 'What does it cost?');
     return el('div', { className: 'talk' }, thread, composer);
   },
 };
