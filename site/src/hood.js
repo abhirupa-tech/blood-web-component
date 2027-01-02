@@ -38,27 +38,28 @@ function between(a, b, t) {
   for (const n of NUMBERS) out[n] = a[n] + (b[n] - a[n]) * k;
   out.colour = a.colour.map((c, i) => c + (b.colour[i] - c) * k);
   // A longer way goes higher, like a card being passed along.
-  out.z += Math.sin(Math.PI * k) * Math.min(Math.hypot(b.x - a.x, b.y - a.y) * 0.16, 5);
+  out.z += Math.sin(Math.PI * k) * Math.min(Math.hypot(b.x - a.x, b.y - a.y) * 0.14, 1.8);
   return out;
 }
 const aim = (s) => { const v = scene.views[s], c = { at: v.at, turn: v.turn, lift: v.lift }; return { ...c, far: fit(c, v.size, canvas.clientWidth / Math.max(canvas.clientHeight, 1)) }; };
 const mix = (a, b, k) => ({ at: a.at.map((v, i) => v + (b.at[i] - v) * k), turn: a.turn + (b.turn - a.turn) * k, lift: a.lift + (b.lift - a.lift) * k, far: a.far + (b.far - a.far) * k });
 const draw = () => { if (!asked && gl) { asked = true; requestAnimationFrame(frame); } };
 
+const everything = () => [...scene.table, ...scene.things, ...scene.glass];
 function frame(now) {
   asked = false;
   if (!scene) return;
   const since = now - began, k = Math.min(since / (MOVE + SPREAD * 0.5), 1);
   camera = mix(from, goal, ease(Math.max(k, 0)));
-  for (const t of scene.things) t.now = between(t.was, t.steps[step], (since - t.order * SPREAD) / MOVE);
+  for (const t of everything()) t.now = between(t.was, t.steps[step], (since - t.order * SPREAD) / MOVE);
   const shown = scene.things.filter((t) => t.now.w > 0.01).map((t) => (hot.has(t) ? { ...t.now, colour: [0.761, 0.318, 0.165], z: t.now.z + 0.25, solid: Math.max(t.now.solid, step > 3 ? 0 : 1) } : t.now));
-  gl.draw([scene.table, shown, scene.glass], { ...camera, turn: camera.turn + turned, lift: Math.min(Math.max(camera.lift + tipped, 0.35), 1.5) });
+  gl.draw([scene.table.map((t) => t.now), shown, scene.glass.map((t) => t.now).filter((t) => t.solid > 0.01)], { ...camera, turn: camera.turn + turned, lift: Math.min(Math.max(camera.lift + tipped, 0.35), 1.5) });
   if (since < MOVE + SPREAD) draw();
 }
 
 function go(next, { jump = false } = {}) {
   const t = performance.now();
-  for (const thing of scene.things) thing.was = jump ? thing.steps[next] : thing.now ?? thing.steps[step];
+  for (const thing of everything()) thing.was = jump ? thing.steps[next] : thing.now ?? thing.steps[step];
   step = next;
   goal = aim(step);
   from = jump || !camera ? goal : camera;
@@ -145,7 +146,7 @@ $('#own-reset').addEventListener('click', () => { own.value = SAMPLE; $('#own-fo
 // Drag, or use the arrow keys, to look around. Up and down stay free for scrolling on a phone.
 let held = null;
 canvas.addEventListener('pointerdown', (e) => { held = { x: e.clientX, y: e.clientY, turned, tipped }; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', (e) => { if (!held) return; turned = held.turned + (e.clientX - held.x) * 0.006; if (e.pointerType === 'mouse') tipped = held.tipped + (e.clientY - held.y) * 0.004; draw(); });
+canvas.addEventListener('pointermove', (e) => { if (!held) return; turned = Math.min(Math.max(held.turned + (e.clientX - held.x) * 0.006, -1.3), 1.3); if (e.pointerType === 'mouse') tipped = held.tipped + (e.clientY - held.y) * 0.004; draw(); });
 for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, () => { held = null; });
 canvas.addEventListener('keydown', (e) => {
   const [a, b] = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key] ?? [];
