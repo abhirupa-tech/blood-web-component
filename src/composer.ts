@@ -107,10 +107,10 @@ export class AgentryComposer extends AgentryElement {
   set label(label: string) { this.#text.setAttribute('aria-label', String(label || 'Message')); }
 
   /** Lets people add files, by button, paste or drop. Off by default, so no file is taken that your app would ignore. */
-  get attach(): boolean { return this.#attaching || this.#choices.includes('files'); }
+  get attach(): boolean { return this.#attaching || this.#choices.some((c) => key(c) === 'files'); }
   set attach(attach: boolean) { this.#attaching = !!attach; this.#offer(); }
 
-  /** The lines of the plus menu, in your order: `'files'`, `'commands'` and your own. Without any there is no menu. */
+  /** The lines of the plus menu, in your order: `'files'`, `'commands'` and your own. Without any there is no menu. To change the words or icon of a built-in line, pass it as an item with the same `id`. */
   get menu(): readonly ('files' | 'commands' | MenuItem)[] { return this.#choices; }
   set menu(menu: readonly ('files' | 'commands' | MenuItem)[]) { this.#choices = [...(menu ?? [])]; this.#offer(); }
 
@@ -135,7 +135,7 @@ export class AgentryComposer extends AgentryElement {
 
   /** One plus: a menu if there is something to choose, otherwise straight to the files. */
   #offer(): void {
-    this.#menu.items = this.#choices.flatMap((c) => (typeof c !== 'string' ? [c] : c === 'commands' && !this.#commands.length ? [] : Object.hasOwn(BUILT_IN, c) ? [BUILT_IN[c]] : []));
+    this.#menu.items = this.#choices.flatMap((c) => (key(c) === 'commands' && !this.#commands.length ? [] : typeof c !== 'string' ? [c] : Object.hasOwn(BUILT_IN, c) ? [BUILT_IN[c]] : []));
     this.#attach.hidden = !this.#attaching || !this.#menu.hidden;
   }
 
@@ -205,6 +205,9 @@ export class AgentryComposer extends AgentryElement {
     this.#text.style.blockSize = `${this.#text.scrollHeight}px`;
   }
 }
+
+/** Your app can name a built-in line itself, as `{ id: 'files', label: 'Upload a receipt' }`. */
+const key = (line: string | MenuItem): string => (typeof line === 'string' ? line : line.id);
 
 /** Whether a file fits an `accept` list. The picker checks this itself; paste and drop don't. */
 function accepts(accept: string, { name, type }: File): boolean {

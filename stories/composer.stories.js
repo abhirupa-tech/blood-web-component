@@ -5,7 +5,7 @@ export const Empty = {};
 export const WithMenu = {
   name: 'With menu and commands',
   args: {
-    menu: ['files', 'commands', { id: 'web', label: 'Search the web', icon: 'globe', checked: true }, { id: 'plugins', label: 'Plugins', icon: 'plugin', hint: 'Soon', disabled: true }],
+    menu: ['files', 'commands', { id: 'photo', label: 'Take a photo', icon: 'camera' }, { id: 'plugins', label: 'Plugins', icon: 'plugin', hint: 'Soon', disabled: true }],
     commands: [{ name: 'refund', text: 'Refund an order' }, { name: 'track', text: 'Find a parcel' }],
   },
 };

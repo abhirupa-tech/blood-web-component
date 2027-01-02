@@ -137,7 +137,7 @@ function control({ name, type: { text: kind } = { text: '' }, description }) {
     input.addEventListener('input', () => { if (!error.textContent) boxes.forEach((b, i) => { b.checked = has(offered[i]); }); });
     input.rows = 9;
     return el('div', { className: 'field', role: 'group', 'aria-label': words(name) }, el('span', { className: 'name', 'aria-hidden': 'true' }, words(name)), help,
-      ...boxes.map((b, i) => el('label', { className: 'switch', htmlFor: b.id }, title(offered[i]), b)), el('label', { htmlFor: id, className: 'help' }, `${words(name)} as JSON`), input, error);
+      ...boxes.map((b, i) => el('label', { className: 'switch', htmlFor: b.id }, title(offered[i]), b)), el('label', { htmlFor: id, className: 'help' }, `${words(name)} as JSON. Change the words here, or add lines of your own.`), input, error);
   }
   if (input.localName === 'textarea') input.rows = Math.min(9, String(show).split('\n').length + 1);
   if (numeric) input.type = 'number';

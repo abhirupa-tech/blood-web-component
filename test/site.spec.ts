@@ -225,7 +225,8 @@ test('the input menu is put together with switches, and the code follows', async
   await lines.getByLabel('Plugins').uncheck();
   await lines.getByLabel('Take a photo').check();
   await page.locator('#stage').getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(page.locator('#stage').getByRole('menu').first()).toHaveText(/Add files or photos.*Slash commands.*Take a photo.*Search the web/);
+  await expect(page.locator('#stage').getByRole('menu').first()).toHaveText(/Add files or photos.*Slash commands.*Take a photo.*Saved replies/);
+  await expect(lines.getByLabel(/Search the web|Add an order/)).toHaveCount(0);
   await expect(page.locator('#stage').getByText('Plugins')).toHaveCount(0);
   await expect(page.locator('#code')).toContainText("label: 'Take a photo'");
   await lines.getByLabel('Menu as JSON').fill('[{ "id": "x", "label": "My own line" }]');

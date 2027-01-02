@@ -14,7 +14,7 @@ Import one element per file: `import 'agentry-ui/markdown'` defines `<agentry-ma
 - `agentry-ui/tool-call`, `<agentry-tool-call>`: `name`, `status`, `args`, `result`
 - `agentry-ui/request`, `<agentry-request>`: `toolCalls`, then `requests`; listen for `agentry-response`
 - `agentry-ui/message`, `<agentry-message>`: `from` (`agent` or `user`), `working`; put text or elements inside
-- `agentry-ui/composer`, `<agentry-composer>`: `working`, `attach`, `menu` (lines of the plus menu), `commands` (`{ name, text }`, typed after a slash); listen for `agentry-send`, `agentry-pick` and `agentry-stop`
+- `agentry-ui/composer`, `<agentry-composer>`: `working`, `attach`, `menu` (lines of the plus menu, all chosen by your app: `'files'`, `'commands'` and your own items; an item with `id: 'files'` or `'commands'` renames that line), `commands` (`{ name, text }`, typed after a slash); listen for `agentry-send`, `agentry-pick` and `agentry-stop`
 - `agentry-ui/menu`, `<agentry-menu>`: the plus menu by itself; `items` with `id`, `label`, `note`, `hint`, `icon`, `checked`, `disabled`; listen for `agentry-pick`
 - `agentry-ui/thread`, `<agentry-thread>`: put messages inside; `scrollToLatest()`
 - `agentry-ui/suggestions`, `<agentry-suggestions>`: `suggestions` (strings); listen for `agentry-suggest`
