@@ -47,12 +47,20 @@ a { color: inherit; } button, input, textarea { font: inherit; color: inherit; }
 
 /* The live test */
 #race { margin-top: 112px; scroll-margin-top: 24px; }
+.stage { position: relative; display: flex; flex-direction: column; scroll-margin-top: 76px; }
+.poster { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; border-radius: 32px; } .poster .button { gap: 10px; min-height: 60px; padding: 0 34px 0 28px; border-radius: 30px; font-size: 18px; } .poster svg { width: 24px; fill: currentColor; }
+/* Until someone presses Play, the chats load out of sight. They keep a place on the screen, because browsers slow down frames that are off it. */
+#race:not(.playing) .stage { height: 340px; overflow: hidden; } #race:not(.playing) .stage > :not(.poster) { visibility: hidden; } #race:not(.playing) .lanes { grid-template-columns: repeat(3, minmax(0, 1fr)); } .playing .poster { display: none; }
+@media (prefers-reduced-motion: no-preference) { .playing :is(.lane, .ask) { animation: spawn .6s cubic-bezier(.2, .8, .3, 1) backwards; } .playing .lane:nth-child(2) { animation-delay: .15s; } .playing .lane:nth-child(3) { animation-delay: .3s; } .playing .ask { animation-delay: .45s; } }
+@keyframes spawn { from { opacity: 0; transform: translateY(36px) scale(.96); } }
+.pointer { position: absolute; right: 36px; top: 50%; width: 30px; fill: #1d2126; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; filter: drop-shadow(0 3px 5px rgb(40 46 54 / .35)); opacity: 0; pointer-events: none; }
+.ask .button { transition: transform .12s; } .ask .pressed { transform: scale(.93); background: #4f5965; }
 .lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .lane { min-width: 0; padding: 22px 8px 20px; border-radius: 32px; background: var(--soft); transition: background-color .4s, box-shadow .4s; } .lane h3, .lane p { padding-inline: 18px; } .lane h3 { font-size: 17px; }
-.lane iframe { display: block; width: 100%; height: 420px; margin: 14px 0; border: 0; border-radius: 22px; background: #fff; }
+.lane iframe { display: block; width: 100%; height: clamp(240px, 100vh - 400px, 420px); margin: 14px 0; border: 0; border-radius: 22px; background: #fff; }
 .lane-state { font-size: 20px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .lane-freeze { min-height: 1.5em; color: var(--quiet); font-variant-numeric: tabular-nums; }
 .lane.first { background: #fbeee7; box-shadow: 0 0 0 2px var(--rust); } .lane.first h3::after { content: 'First'; float: right; padding: 2px 12px; border-radius: 12px; background: var(--rust); color: #fff; font-size: 13px; } .lane.first .lane-freeze { color: #5a5f67; }
-.ask { display: flex; align-items: center; gap: 12px; max-width: 760px; margin: 28px auto 0; padding: 8px 8px 8px 26px; border-radius: 34px; background: #fff; box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px -26px rgb(70 80 92 / .4); } .ask p { flex: 1; min-width: 0; } .ask .button { flex: none; min-width: 112px; }
+.ask { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; max-width: 760px; margin: 28px auto 0; padding: 8px 8px 8px 26px; border-radius: 34px; background: #fff; box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px -26px rgb(70 80 92 / .4); } .ask p { flex: 1; min-width: 0; } .ask .button { flex: none; min-width: 112px; }
 #race-result { min-height: 3em; margin: 20px auto 0; max-width: 760px; text-align: center; font-size: 18px; } #race .how { max-width: 760px; margin: 8px auto 0; }
 
 .numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 48px 64px; margin-top: 96px; } .numbers > div { padding-top: 28px; border-top: 1px solid var(--line); } .numbers h2 { font-size: 26px; line-height: 1.15; font-weight: 400; letter-spacing: -.03em; } .numbers p { font-size: 14px; color: var(--quiet); }
@@ -60,7 +68,9 @@ a { color: inherit; } button, input, textarea { font: inherit; color: inherit; }
 .bar { height: 8px; border-radius: 4px; background: #e7e6e4; } .bar.ours { background: var(--rust); } .bar.speed { width: 14.3%; } .bar.size { width: {{chatShare}}%; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: 88px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 15px; } footer p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; } footer a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 1100px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; } .tile { grid-area: auto; min-height: 200px; } .t-markdown, .t-table, .t-thread { grid-column: 1/-1; } .t-thread { height: 340px; } }
-@media (max-width: 760px) { .lanes { grid-template-columns: minmax(0, 1fr); } .lane iframe { height: 260px; } }
+/* On a phone the question comes first and the chats are low enough to all be on the screen, so none of them is slowed down for being off it. */
+@media (max-width: 760px) { .stage { scroll-margin-top: 12px; } .lanes { grid-template-columns: minmax(0, 1fr); gap: 10px; } .ask { order: -1; margin: 0 0 12px; padding-left: 20px; }
+  .playing .lane { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 10px 8px; border-radius: 26px; } .lane h3, .lane p { padding-inline: 12px; } .lane iframe { grid-column: 1/-1; height: 110px; margin: 8px 0; border-radius: 18px; } .lane-state { grid-area: 1/2; font-size: 15px; letter-spacing: 0; } .lane-freeze { grid-column: 1/-1; font-size: 14px; } .lane.first h3::after { float: none; margin-left: 10px; } }
 @media (max-width: 640px) { .page { padding-inline: 16px; } .hero { padding: 56px 0 44px; } .bento { grid-template-columns: minmax(0, 1fr); } .tile { padding: 24px 22px 20px; } .t-diff, .t-call { padding-inline: 0; } .t-call h3, .t-diff h3 { padding-inline: 22px; } .t-call { padding-inline: 10px; } }
 
 /* Under the hood */

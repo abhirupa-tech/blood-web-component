@@ -220,9 +220,11 @@ test('the live test sends one answer to all three and marks the one that was fir
   test.slow();
   await open(page, 'index.html');
   await page.locator('#race').scrollIntoViewIfNeeded();
-  await expect(page.locator('#race-send')).toBeEnabled({ timeout: 30_000 });
+  await expect(page.locator('.lane').first()).toBeHidden();
+  await page.getByRole('button', { name: 'Play the live test' }).click();
+  await expect(page.locator('.lane').first()).toBeVisible();
   expect(await page.$$eval('.lane', (l) => l.map((x) => (x as HTMLElement).dataset.name))).toEqual(['Streamdown', 'agentry-ui', 'CopilotKit']);
-  await page.locator('#race-send').click();
+  // Nobody presses Send here: the drawn pointer does.
   await expect(page.locator('#race-send')).toHaveText('Send again', { timeout: 60_000 });
   const lanes = await page.$$eval('.lane', (l) => l.map((x) => ({ first: x.classList.contains('first'), seconds: parseFloat(/[\d.]+/.exec(x.querySelector('.lane-state')!.textContent!)![0]) })));
   const best = Math.min(...lanes.map((l) => l.seconds));
@@ -231,6 +233,18 @@ test('the live test sends one answer to all three and marks the one that was fir
   expect(lanes.filter((l) => l.first).length).toBeLessThanOrEqual(1);
   for (const f of page.frames().slice(1)) await expect(f.locator('#chat')).toContainText('That is the whole report.');
   // Chats watch their own size to scroll along. WebKit reports it when that takes one more frame. Nothing is lost, and anything else still fails.
+  problems.splice(0, problems.length, ...problems.filter((p) => p !== 'error: ResizeObserver loop completed with undelivered notifications.'));
+});
+
+test('the live test on a phone keeps all three chats on the screen, and works without motion', async ({ page, problems }) => {
+  test.slow();
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'index.html');
+  await page.getByRole('button', { name: 'Play the live test' }).click();
+  await expect(page.locator('#race-send')).toHaveText('Send again', { timeout: 60_000 });
+  for (const frame of await page.locator('.lane iframe').all()) await expect(frame).toBeInViewport();
+  expect(await overflow(page)).toBe(0);
   problems.splice(0, problems.length, ...problems.filter((p) => p !== 'error: ResizeObserver loop completed with undelivered notifications.'));
 });
 
