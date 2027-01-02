@@ -91,19 +91,43 @@ test('under the hood: every step shows real values, on a screen and on a phone',
   }
 });
 
+for (const webgl of [true, false]) test(`under the hood: takes 40% of a large screen, and fits on a small one${webgl ? '' : ', without WebGL'}`, async ({ page }) => {
+  if (!webgl) await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, { apply: (f, self, args) => (args[0] === 'webgl2' ? null : Reflect.apply(f, self, args)) }); });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'index.html', '#under-the-hood[data-ready]');
+  // Firefox has no WebGL in CI, so there the note takes the place of the 3D view.
+  const flat = await page.evaluate(() => document.documentElement.classList.contains('flat'));
+  if (!webgl) expect(flat).toBe(true);
+  for (const [width, height, most] of [[1920, 1080, 0.4], [1280, 720, 0.4], [1000, 700, 0.4], [768, 1024, 0.8], [390, 844, 0.85], [360, 640, 1]] as const) {
+    await page.setViewportSize({ width, height });
+    for (let i = 0; i < 6; i++) {
+      await page.locator('#steps button').nth(i).click();
+      const at = await page.evaluate(() => {
+        const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+        return { tall: box('#under-the-hood').height, scene: box('#scene').height, spare: box('.step').bottom - box('#step-text').bottom };
+      });
+      expect(at.tall, `step ${i + 1}, ${width}px`).toBeLessThanOrEqual(height * most + 0.5);
+      if (flat) await expect(page.locator('.no-3d')).toBeVisible(); else expect(at.scene).toBeGreaterThan(160);
+      expect(at.spare, 'the explanation is never cut off').toBeGreaterThanOrEqual(-0.5);
+    }
+  }
+});
+
 test('under the hood: your own text goes through the real engine, whatever it is', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'index.html', '#under-the-hood[data-ready]');
   const odd = ['Hello', '[a]: https://example.com', '```js\nlet a = 1', '| a | b |\n| - | - |\n| 1 | 2 |', '> - 1. deep\n>   - 👩‍💻 ok', '![x](https://example.com/x.png) [y](javascript:alert(1))', 'שלום **עולם**', '-'.repeat(220), 'a\u0000b <iframe src=x>', '文'.repeat(200)];
-  await page.getByText('Try your own text').click();
   for (const text of odd) {
+    await page.getByText('Try your own text').click();
     await page.locator('#own').fill(text);
     await page.getByRole('button', { name: 'Use this text' }).click();
     for (let i = 1; i < 6; i++) { await page.getByRole('button', { name: 'Next step' }).click(); await page.waitForTimeout(30); }
     await expect(page.locator('#step-title')).toHaveText('Only the change moves');
   }
   await expect(page.getByRole('button', { name: 'Next step' })).toBeDisabled();
+  await page.getByText('Try your own text').click();
   await page.getByRole('button', { name: 'Use the example' }).click();
+  await expect(page.locator('#own')).toBeHidden(); // out of the way of the result
   await expect(page.locator('#readout')).toContainText('16 pieces');
   await page.locator('#play').click();
   await expect(page.locator('#step-title')).toHaveText('Into a sealed module');
