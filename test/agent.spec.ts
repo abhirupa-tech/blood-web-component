@@ -27,6 +27,7 @@ test('the details of a tool call can be closed and opened again', async ({ stric
   await details.press('Enter');
   await expect(el.locator('pre')).toBeHidden();
   await page.evaluate(() => { document.querySelector('agentry-tool-call')!.args = { a: 1 }; }); // news doesn't reopen it
+  await expect(el.locator('agentry-json')).toHaveCount(1); // the tree loads after the plain text
   await expect(el.locator('agentry-json')).toBeHidden();
   await details.click();
   await expect(el.locator('pre')).toHaveText('Found 2');

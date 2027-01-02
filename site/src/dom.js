@@ -11,6 +11,10 @@ export function el(tag, props = {}, ...children) {
 }
 /** A description with its `code` shown as code. */
 export const prose = (text) => text.split('`').map((t, i) => (i % 2 ? el('code', {}, t) : t));
+/** What an app could show under a component, greyed out. `inert` keeps it out of reach of clicks, Tab and screen readers. Null when there is nothing to show. */
+export const around = ({ says, pills } = {}) => (says ? el('div', { className: 'around' },
+  el('p', {}, 'Greyed out: not part of this component. Your app can show what comes next here.'),
+  el('div', { inert: true }, el('agentry-markdown', { value: says }), el('agentry-suggestions', { suggestions: pills }))) : null);
 export const $ = (selector, from = document) => from.querySelector(selector);
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const pause = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -169,7 +169,7 @@ for (const name of names) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto('about:blank');
       await open(page, `components.html#${name}${query}`);
-      const example = page.locator('#stage > *');
+      const example = page.locator('#stage > :first-child');
       await expect(example).toBeVisible();
       await page.waitForTimeout(300); // tables and Markdown load
       expect((await example.boundingBox())!.height).toBeGreaterThan(20);
@@ -186,7 +186,7 @@ for (const name of names) {
 
 test('controls change the example and its code, and broken JSON keeps the last value', async ({ page }) => {
   await open(page, 'components.html#tool-call');
-  const example = page.locator('#stage > *');
+  const example = page.locator('#stage > :first-child');
   await page.getByRole('button', { name: 'Failed', exact: true }).click();
   await expect(example).toHaveJSProperty('status', 'failed');
   await expect(page.locator('#code')).toContainText("status: 'failed'");
@@ -195,6 +195,28 @@ test('controls change the example and its code, and broken JSON keeps the last v
   await expect(example).toHaveJSProperty('args', '{"status":"open","limit":5}');
   await page.getByLabel('Args', { exact: true }).fill('{ "a": 1 }');
   await expect(example).toHaveJSProperty('args', '{"a":1}');
+});
+
+test('each tool call state shows what comes next, greyed out and out of reach', async ({ page }) => {
+  await open(page, 'components.html#tool-call');
+  const call = page.locator('#stage > agentry-tool-call'), next = page.locator('#stage .around');
+  const pick = (name: string) => page.locator('#properties').getByRole('button', { name, exact: true }).click();
+  await expect(next).toContainText('Which one is this about?');
+  await pick('Failed');
+  await expect(call).toContainText('did not answer within 30 seconds'); // the reason
+  await expect(next).toContainText('There are two ways around it');
+  await expect(next.locator('agentry-suggestions')).toContainText('Try again');
+  await expect(page.getByLabel('Result', { exact: true })).toHaveValue(/did not answer/);
+  await pick('Waiting');
+  await expect(call).toHaveJSProperty('result', null);
+  await expect(next).toContainText('Which Ana do you mean?');
+  expect(await next.locator('agentry-suggestions').evaluate((s) => { const b = s.shadowRoot!.querySelector('button')!; b.focus(); return s.shadowRoot!.activeElement === b; })).toBe(false);
+  await expect(page.locator('#code')).not.toContainText('Ana'); // it isn't part of the component
+  await pick('Running');
+  await expect(next).toHaveCount(0);
+  await page.getByLabel('Result', { exact: true }).fill('My own result');
+  await pick('Done');
+  await expect(call).toContainText('My own result');
 });
 
 test('the input menu is put together with switches, and the code follows', async ({ page }) => {
