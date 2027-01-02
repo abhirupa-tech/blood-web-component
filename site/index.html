@@ -21,12 +21,12 @@
 
 <section id="under-the-hood" aria-labelledby="hood-title">
 <div class="lead"><h2 id="hood-title">Under the hood</h2><p>Follow one reply from your agent to the page.</p></div>
+<details class="how"><summary>Try your own text</summary><form id="own-form" class="own"><label for="own">The same engine reads it, here in your browser. Nothing is sent anywhere.</label><textarea id="own" rows="5" spellcheck="false"></textarea><div><button type="submit" class="button">Use this text</button><button type="button" id="own-reset" class="plain">Use the example</button></div></form></details>
 <div class="step" aria-live="polite"><h3 id="step-title"></h3><p id="step-text"></p></div>
 <canvas id="scene" role="img" aria-label="The letters of the reply as tiles on a table, moving from step to step. The text above says what happens."></canvas>
 <p class="no-3d">Your browser can’t show the 3D view, but the steps and their real values are all below.</p>
 <div class="walk"><button type="button" id="play" class="button" aria-pressed="false">Play</button><ol id="steps"></ol><div class="turn"><button type="button" id="back" class="round" aria-label="Previous step"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button><button type="button" id="next" class="round" aria-label="Next step"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button></div></div>
-<div class="story"><section id="readout" aria-label="The real values"></section></div>
-<details class="how"><summary>Try your own text</summary><form id="own-form" class="own"><label for="own">The same engine reads it, here in your browser. Nothing is sent anywhere.</label><textarea id="own" rows="5" spellcheck="false"></textarea><div><button type="submit" class="button">Use this text</button><button type="button" id="own-reset" class="plain">Use the example</button></div></form></details>
+<div class="story"><section id="readout" tabindex="0" aria-label="The real values"></section></div>
 </section>
 
 <section id="components" aria-labelledby="components-title">
