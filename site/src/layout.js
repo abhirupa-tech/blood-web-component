@@ -32,7 +32,7 @@ export function arrange(text, more, { first, patch }, atlas) {
   const things = [];
   const print = (label, font, high) => { const g = atlas.get(label, font); return { rect: g.rect, pw: g.wide * high, ph: high }; };
   /** A letter as part of a word: as wide as it really is, so its neighbours join up. */
-  const joined = (ch, high, tall) => { const g = atlas.get(ch === ' ' ? '\u2002' : ch), wide = (ch === ' ' ? 0.2 : g.advance) * high; return { ...base, ...(ch === ' ' ? {} : { rect: g.rect, pw: g.wide * high, ph: high }), w: wide + 0.015, h: tall, round: 0.03, wide }; };
+  const joined = (ch, high, tall) => { const g = atlas.get(ch === ' ' ? '\u2002' : ch), wide = (ch === ' ' ? 0.2 : g.advance) * high; return { ...base, ...(ch === ' ' ? {} : { rect: g.rect, pw: g.wide * high, ph: high }), w: wide + 0.03, h: tall, round: 0.01, wide }; };
   const still = { rect: [0, 0, 0, 0], pw: 1, ph: 1 };
   const base = { z: 0.12, w: 0.92, h: 0.92, deep: 0.26, round: 0.2, colour: WHITE, solid: 1, ...still };
   const gone = (s) => ({ ...s, w: 0, h: 0, deep: 0, solid: 0, pw: 0, ph: 0 });
@@ -152,9 +152,10 @@ export function arrange(text, more, { first, patch }, atlas) {
   // One table for every step. It only changes its size, so the eye can stay on the letters.
   const sizes = [s0, s1, s2, s3, s4, s4];
   const slab = ({ w, h }, pad, colour, deep = 0.2) => ({ ...base, x: 0, y: 0, z: -deep, w: w + pad * 2, h: h + pad * 2, deep, round: 1.1, colour });
-  const table = [{ order: 0, steps: sizes.map((s, i) => slab(s, i === 1 ? 1 : 1.5, i > 3 ? WHITE : STONE, i > 3 ? 0.5 : 0.2)) }];
+  const table = [{ order: 0, steps: sizes.map((s, i) => slab(s, i === 1 ? 1.7 : 1.5, i > 3 ? WHITE : STONE, i > 3 ? 0.5 : 0.2)) }];
   const cover = { ...base, x: 0, y: 0, z: 0, w: s1.w + 1.1, h: s1.h + 1.1, deep: 2, round: 0.8, colour: [0.55, 0.6, 0.66], solid: 0.09 }, off = { ...cover, z: 4, solid: 0 };
   const glass = [{ order: 1, steps: [off, cover, off, off, off, off] }];
-  const views = sizes.map((s, i) => ({ at: [0, 0, 0], size: { w: s.w + 3, h: s.h + 3, tall: i === 1 ? 2 : 1 }, lift: 1.08, turn: -0.2 }));
+  // Seen straight from above: flat to read, while light, height and shadows stay real.
+  const views = sizes.map((s, i) => ({ at: [0, 0, 0], size: { w: s.w + 3, h: s.h + 3, tall: i === 1 ? 2 : 1 }, lift: Math.PI / 2, turn: 0 }));
   return { things, table, glass, views, kept: patch.kept };
 }
